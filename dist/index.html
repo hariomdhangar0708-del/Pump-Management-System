@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Petrol Pump Daily Sales &amp; DSM System (Offline)</title>
+  <style>
+    :root {
+      --main-header-h: 44px;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #1e3a8a;
+      --primary-light: #eff6ff;
+      --emerald: #047857;
+      --emerald-light: #ecfdf5;
+      --amber: #b45309;
+      --amber-light: #fffbeb;
+      --purple: #6d28d9;
+      --purple-light: #f5f3ff;
+      --rose: #be123c;
+      --rose-light: #fff1f2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); font-size: 13px; padding-bottom: 40px; }
+
+    /* Ultra-Compact Slim Header */
+    header#main-header {
+      position: sticky; top: 0; z-index: 60;
+      background: #0f172a; color: #fff;
+      padding: 5px 8px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 4px; flex-wrap: wrap;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    .hdr-left, .hdr-right { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .hdr-btn {
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      padding: 4px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex; align-items: center; gap: 3px;
+      white-space: nowrap;
+    }
+    .hdr-btn:hover { background: rgba(255,255,255,0.2); }
+    .hdr-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .hdr-btn.save { background: #059669; border-color: #10b981; }
+    .hdr-btn.new-shift { background: #2563eb; border-color: #60a5fa; }
+    .hdr-btn.reset { background: #dc2626; border-color: #f87171; }
+    .app-title { font-weight: 700; font-size: 12px; color: #f8fafc; margin-left: 2px; user-select: none; }
+
+    /* Hamburger Drawer */
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 80; display: none;
+    }
+    .drawer-backdrop.open { display: block; }
+    .drawer {
+      position: fixed; top: 0; left: 0; bottom: 0; width: 280px; max-width: 85vw;
+      background: #fff; z-index: 90; padding: 14px;
+      box-shadow: 4px 0 20px rgba(0,0,0,0.25);
+      display: flex; flex-direction: column; gap: 7px;
+      overflow-y: auto;
+      transform: translateX(-100%); transition: transform 0.2s ease;
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-hdr { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 2px; }
+    .drawer-item {
+      width: 100%; text-align: left; padding: 9px 10px;
+      border: 1px solid var(--border); border-radius: 6px;
+      background: #f8fafc; color: var(--text); font-weight: 600; font-size: 12px;
+      cursor: pointer; display: flex; align-items: center; gap: 8px;
+    }
+    .drawer-item:hover { background: var(--primary-light); border-color: #93c5fd; color: var(--primary); }
+
+    /* Shift Info & Tabs */
+    .container { max-width: 1360px; margin: 0 auto; padding: 8px; }
+    .shift-bar {
+      background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 10px; margin-bottom: 8px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px;
+    }
+    .field-grp label { display: block; font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 2px; }
+    .field-grp input, .field-grp select {
+      width: 100%; padding: 5px 7px; border: 1px solid var(--border); border-radius: 5px; font-size: 12px; background: #fff;
+    }
+
+    /* Quick Rate Bar */
+    .rate-bar {
+      background: #fffbeb; border: 1px solid #fcd34d; border-radius: 8px;
+      padding: 6px 10px; margin-bottom: 8px;
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .rate-chip { display: flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; }
+    .rate-chip input { width: 68px; padding: 3px 5px; border: 1px solid #f59e0b; border-radius: 4px; font-weight: 700; text-align: right; }
+
+    /* Navigation Tabs */
+    .tabs { display: flex; gap: 4px; margin-bottom: 8px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 6px 11px; border-radius: 6px; border: 1px solid var(--border);
+      background: #fff; color: var(--text); font-weight: 700; font-size: 12px; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Cards & Sticky Table Headers */
+    .section-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+      margin-bottom: 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    .sticky-block {
+      position: sticky;
+      top: var(--main-header-h);
+      z-index: 30;
+      background: #fff;
+      border-top-left-radius: 8px;
+      border-top-right-radius: 8px;
+    }
+    .sec-title-bar {
+      padding: 6px 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+    }
+    .sec-title-bar.ms { background: #eff6ff; color: #1e3a8a; }
+    .sec-title-bar.speed { background: #fffbeb; color: #92400e; }
+    .sec-title-bar.hsd { background: #ecfdf5; color: #065f46; }
+    .sec-title-bar.oil { background: #f5f3ff; color: #5b21b6; }
+    .sec-title-bar.dsm { background: #f8fafc; color: #0f172a; }
+    .sec-title-bar.party { background: #fff1f2; color: #9f1239; }
+
+    .sec-actions { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .mini-btn {
+      padding: 3px 7px; border-radius: 4px; border: 1px solid currentColor;
+      background: #fff; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .mini-btn.danger { color: #dc2626; border-color: #fca5a5; background: #fef2f2; }
+    .mini-btn.add { color: #047857; border-color: #6ee7b7; background: #ecfdf5; }
+
+    /* Compact Grid Tables (Fits without horizontal scroll) */
+    .grid-header, .grid-row, .grid-footer {
+      display: grid;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 6px;
+    }
+    .fuel-grid {
+      grid-template-columns: 36px minmax(95px, 1.3fr) repeat(2, minmax(68px, 1fr)) 62px 52px 64px 58px minmax(72px, 1fr) 28px;
+    }
+    .oil-grid {
+      grid-template-columns: 36px minmax(95px, 1.2fr) minmax(90px, 1.1fr) repeat(2, minmax(60px, 0.9fr)) 54px 58px minmax(70px, 1fr) 28px;
+    }
+    .dsm-grid {
+      grid-template-columns: 34px minmax(105px, 1.4fr) repeat(7, minmax(64px, 1fr)) 28px;
+    }
+    .party-grid {
+      grid-template-columns: 36px minmax(110px, 1.4fr) minmax(105px, 1.2fr) minmax(78px, 1fr) minmax(90px, 1.3fr) 28px;
+    }
+    @media (max-width: 768px) {
+      .table-scroll-wrap { overflow-x: auto; }
+      .fuel-grid, .oil-grid, .dsm-grid, .party-grid { min-width: 680px; }
+    }
+    .grid-header {
+      background: #1e293b; color: #f8fafc;
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+      border-bottom: 1px solid #334155;
+    }
+    .grid-row { border-bottom: 1px solid #e2e8f0; background: #fff; font-size: 12px; }
+    .grid-row:nth-child(even) { background: #f8fafc; }
+    .grid-footer { background: #e2e8f0; font-weight: 800; font-size: 12px; border-top: 2px solid #94a3b8; }
+
+    .cell-inp {
+      width: 100%; padding: 4px 5px; border: 1px solid #cbd5e1; border-radius: 4px;
+      font-size: 12px; background: #fff; text-align: right;
+    }
+    .cell-inp.left { text-align: left; }
+    .cell-inp:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37,99,235,0.15); }
+    .num-ro { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .del-btn {
+      background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5;
+      border-radius: 4px; width: 24px; height: 24px; cursor: pointer; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    /* Searchable DSM Dropdown */
+    .dsm-select-wrap { position: relative; width: 100%; }
+    .dsm-trigger {
+      width: 100%; padding: 4px 6px; border: 1px solid #cbd5e1; border-radius: 4px;
+      background: #fff; text-align: left; font-size: 11.5px; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .dsm-menu {
+      position: absolute; top: 100%; left: 0; min-width: 175px; max-height: 210px;
+      background: #fff; border: 1px solid #94a3b8; border-radius: 6px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.18); z-index: 75; display: none; flex-direction: column;
+    }
+    .dsm-menu.open { display: flex; }
+    .dsm-search {
+      padding: 5px 7px; border: none; border-bottom: 1px solid #e2e8f0; font-size: 12px; outline: none;
+    }
+    .dsm-list { overflow-y: auto; max-height: 165px; }
+    .dsm-opt { padding: 5px 8px; font-size: 12px; cursor: pointer; }
+    .dsm-opt:hover { background: #eff6ff; color: #1d4ed8; font-weight: 600; }
+
+    /* Summary Cards */
+    .summary-strip {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 10px;
+    }
+    .sum-box {
+      background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
+    }
+    .sum-lbl { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .sum-val { font-size: 16px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 95;
+      display: none; align-items: center; justify-content: center; padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-backdrop.top-confirm { z-index: 120; }
+    .modal-box {
+      background: #fff; border-radius: 10px; max-width: 560px; width: 100%;
+      max-height: 85vh; display: flex; flex-direction: column;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.3); overflow: hidden;
+    }
+    .modal-hdr {
+      padding: 10px 14px; background: #0f172a; color: #fff;
+      display: flex; justify-content: space-between; align-items: center; font-weight: 700;
+    }
+    .modal-body { padding: 12px 14px; overflow-y: auto; }
+    .modal-ftr { padding: 8px 14px; background: #f8fafc; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 6px; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 16px; right: 16px; background: #0f172a; color: #fff;
+      padding: 8px 14px; border-radius: 6px; font-size: 12px; font-weight: 600;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25); z-index: 150; display: none;
+    }
+    .toast.show { display: block; }
+
+    /* Master Setup Grid */
+    .master-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+    .tag-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .tag-chip {
+      background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 14px;
+      padding: 4px 10px; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; font-weight: 600;
+    }
+    .tag-chip button {
+      border: none; background: #fee2e2; color: #dc2626; font-weight: 800; cursor: pointer;
+      width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 10px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ultra-Compact Header (Title is read-only here; editable only from Master Setup) -->
+  <header id="main-header">
+    <div class="hdr-left">
+      <button type="button" class="hdr-btn" onclick="toggleDrawer(true)" title="Menu">☰ Menu</button>
+      <button type="button" class="hdr-btn save" onclick="saveCurrentShift(true)">💾 Save</button>
+      <span class="app-title" id="header-brand-title">⛽ Pump Ledger (Offline)</span>
+    </div>
+    <div class="hdr-right">
+      <button type="button" class="hdr-btn" id="btn-undo" onclick="undoAction()" disabled>↩ Undo</button>
+      <button type="button" class="hdr-btn" id="btn-redo" onclick="redoAction()" disabled>↪ Redo</button>
+      <button type="button" class="hdr-btn new-shift" onclick="startNewShift()">✨ New Shift</button>
+      <button type="button" class="hdr-btn reset" onclick="confirmAction('Reset Current Shift?', 'This will clear all readings and entries in the current shift form. Saved Shifts & Master lists remain safe.', resetCurrentShift)">🔄 Reset All</button>
+    </div>
+  </header>
+
+  <!-- Left Drawer Menu -->
+  <div class="drawer-backdrop" id="drawer-backdrop" onclick="toggleDrawer(false)"></div>
+  <aside class="drawer" id="drawer">
+    <div class="drawer-hdr">
+      <strong>⛽ Shift &amp; Data Menu</strong>
+      <button type="button" class="del-btn" onclick="toggleDrawer(false)">✕</button>
+    </div>
+    <button type="button" class="drawer-item" onclick="toggleDrawer(false); openSavedShiftsModal()">📂 Saved Shifts DB (<span id="saved-count">0</span>)</button>
+    <button type="button" class="drawer-item" onclick="toggleDrawer(false); startNewShift()">✨ New Shift (Auto-Save &amp; Carry Closing)</button>
+    <button type="button" class="drawer-item" onclick="toggleDrawer(false); saveCurrentShift(true)">💾 Save / Update Current Shift</button>
+    <button type="button" class="drawer-item" onclick="toggleDrawer(false); saveAsLocalFile()">📥 Save As (Backup File to System)</button>
+    <button type="button" class="drawer-item" onclick="toggleDrawer(false); triggerOpenLocalFile()">📤 Open File (Load from System)</button>
+    <button type="button" class="drawer-item" id="menu-demo-btn" style="display:none;" onclick="toggleDrawer(false); loadDemoData()">🧪 Load Demo Sample Data</button>
+    <button type="button" class="drawer-item" onclick="toggleDrawer(false); exportCSV()">📊 Export Shift Report (CSV / Excel)</button>
+    <button type="button" class="drawer-item" onclick="toggleDrawer(false); window.print()">🖨️ Print Shift Sheet</button>
+  </aside>
+
+  <!-- Hidden File Input for Open File -->
+  <input type="file" id="open-backup-input" accept=".json" style="display:none;" onchange="handleOpenLocalFile(event)" />
+
+  <div class="container">
+    <!-- Shift Metadata -->
+    <div class="shift-bar">
+      <div class="field-grp">
+        <label>Date</label>
+        <input type="date" id="meta-date" onchange="updateMeta('date', this.value)" />
+      </div>
+      <div class="field-grp">
+        <label>Shift Name</label>
+        <select id="meta-shift" onchange="updateMeta('shiftName', this.value)">
+          <option value="Morning Shift (A)">Morning Shift (A)</option>
+          <option value="Evening Shift (B)">Evening Shift (B)</option>
+          <option value="Night Shift (C)">Night Shift (C)</option>
+          <option value="Full Day (24 Hr)">Full Day (24 Hr)</option>
+        </select>
+      </div>
+      <div class="field-grp">
+        <label>Supervisor / Manager</label>
+        <input type="text" id="meta-supervisor" placeholder="Supervisor Name" onchange="updateMeta('supervisor', this.value)" />
+      </div>
+      <div class="field-grp">
+        <label>Shift Notes</label>
+        <input type="text" id="meta-notes" placeholder="Optional remarks..." onchange="updateMeta('notes', this.value)" />
+      </div>
+    </div>
+
+    <!-- Quick Common Rate Bar -->
+    <div class="rate-bar">
+      <strong style="font-size:11.5px;color:#92400e;">⚡ Quick Rates (₹/L):</strong>
+      <div class="rate-chip">MS: <input type="number" step="0.01" id="qrate-MS" onchange="updateQuickRate('MS', this.value)" /></div>
+      <div class="rate-chip">Speed: <input type="number" step="0.01" id="qrate-Speed" onchange="updateQuickRate('Speed', this.value)" /></div>
+      <div class="rate-chip">HSD: <input type="number" step="0.01" id="qrate-HSD" onchange="updateQuickRate('HSD', this.value)" /></div>
+      <button type="button" class="mini-btn" style="color:#92400e;" onclick="applyQuickRatesToAll()">Apply Rates to All Nozzles</button>
+    </div>
+
+    <!-- Summary Strip -->
+    <div class="summary-strip" id="summary-strip"></div>
+
+    <!-- Main Navigation Tabs -->
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="tab-btn-sales" onclick="switchTab('sales')">1. Daily Sales Sheet</button>
+      <button type="button" class="tab-btn" id="tab-btn-dsm" onclick="switchTab('dsm')">2. DSM Wise Report</button>
+      <button type="button" class="tab-btn" id="tab-btn-party" onclick="switchTab('party')">3. Party Deposit &amp; Credit</button>
+      <button type="button" class="tab-btn" id="tab-btn-master" onclick="switchTab('master')">⚙️ 4. Master Setup</button>
+    </div>
+
+    <!-- TAB 1: DAILY SALES SHEET -->
+    <div id="tab-sales"></div>
+
+    <!-- TAB 2: DSM WISE REPORT -->
+    <div id="tab-dsm" style="display:none;"></div>
+
+    <!-- TAB 3: PARTY DEPOSIT & CREDIT -->
+    <div id="tab-party" style="display:none;"></div>
+
+    <!-- TAB 4: MASTER SETUP -->
+    <div id="tab-master" style="display:none;"></div>
+  </div>
+
+  <!-- Saved Shifts Modal -->
+  <div class="modal-backdrop" id="saved-modal">
+    <div class="modal-box">
+      <div class="modal-hdr">
+        <span>📂 Saved Shifts Database</span>
+        <button type="button" class="del-btn" onclick="closeSavedShiftsModal()">✕</button>
+      </div>
+      <div class="modal-body" id="saved-shifts-list"></div>
+      <div class="modal-ftr">
+        <button type="button" class="mini-btn" onclick="closeSavedShiftsModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top-Layer Confirmation Modal (z-index: 120, always above Saved Shifts DB) -->
+  <div class="modal-backdrop top-confirm" id="confirm-modal">
+    <div class="modal-box" style="max-width:400px;">
+      <div class="modal-hdr" style="background:#991b1b;">
+        <span id="confirm-title">Confirm Action</span>
+        <button type="button" class="del-btn" onclick="closeConfirmModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-msg" style="line-height:1.5;color:#1e293b;"></p>
+      </div>
+      <div class="modal-ftr">
+        <button type="button" class="mini-btn" onclick="closeConfirmModal()">Cancel</button>
+        <button type="button" class="mini-btn danger" id="confirm-yes-btn">Yes, Proceed</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'petrol_pump_offline_v2';
+    const SAVED_KEY = 'petrol_pump_saved_shifts_v2';
+    const MASTER_KEY = 'petrol_pump_master_v2';
+
+    const DEFAULT_MASTER = {
+      appTitle: '⛽ Pump Ledger (Offline)',
+      showDemoInMenu: false,
+      dsms: ['Ramesh', 'Suresh', 'Mahesh', 'Dinesh', 'Lokesh', 'Vikas'],
+      parties: ['Self Cash', 'HDFC Fleet Card', 'BPCL SmartFleet', 'PhonePe / UPI', 'Shivam Transport', 'Narmada Traders'],
+      paymentModes: ['Cash', 'Credit (उधारी)', 'UPI / QR', 'Fleet Card', 'Swipe / POS', 'Bank Transfer'],
+      rates: { MS: 106.50, Speed: 111.20, HSD: 92.40 }
+    };
+
+    function createEmptyShift(rates) {
+      const r = rates || DEFAULT_MASTER.rates;
+      return {
+        id: 'shift_' + Date.now(),
+        meta: {
+          date: new Date().toISOString().slice(0, 10),
+          shiftName: 'Morning Shift (A)',
+          supervisor: '',
+          notes: ''
+        },
+        rates: { ...r },
+        nozzles: {
+          MS: [
+            { id: 'ms1', dsm: '', opening: '', closing: '', test: '0', rate: r.MS },
+            { id: 'ms2', dsm: '', opening: '', closing: '', test: '0', rate: r.MS }
+          ],
+          Speed: [
+            { id: 'sp1', dsm: '', opening: '', closing: '', test: '0', rate: r.Speed }
+          ],
+          HSD: [
+            { id: 'hsd1', dsm: '', opening: '', closing: '', test: '0', rate: r.HSD },
+            { id: 'hsd2', dsm: '', opening: '', closing: '', test: '0', rate: r.HSD }
+          ]
+        },
+        oil: [
+          { id: 'oil1', dsm: '', item: '2T / 4T Pouch', opening: '', closing: '', test: '0', rate: 65 }
+        ],
+        dsmEntries: [
+          { id: 'de1', dsm: '', cashDeposit: '', creditAmount: '' }
+        ],
+        partyEntries: [
+          { id: 'pe1', party: 'Self Cash', mode: 'Cash', amount: '', remarks: '' }
+        ]
+      };
+    }
+
+    function loadMasterSafe() {
+      try {
+        const raw = localStorage.getItem(MASTER_KEY) || localStorage.getItem('petrol_pump_master_v1');
+        const parsed = raw ? JSON.parse(raw) : {};
+        return {
+          appTitle: typeof parsed.appTitle === 'string' && parsed.appTitle.trim() ? parsed.appTitle : DEFAULT_MASTER.appTitle,
+          showDemoInMenu: Boolean(parsed.showDemoInMenu),
+          dsms: Array.isArray(parsed.dsms) ? parsed.dsms : [...DEFAULT_MASTER.dsms],
+          parties: Array.isArray(parsed.parties) ? parsed.parties : [...DEFAULT_MASTER.parties],
+          paymentModes: Array.isArray(parsed.paymentModes) ? parsed.paymentModes : [...DEFAULT_MASTER.paymentModes],
+          rates: parsed.rates ? { ...DEFAULT_MASTER.rates, ...parsed.rates } : { ...DEFAULT_MASTER.rates }
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_MASTER));
+      }
+    }
+
+    let master = loadMasterSafe();
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem('petrol_pump_offline_v1') || 'null') || createEmptyShift(master.rates);
+    let savedShifts = JSON.parse(localStorage.getItem(SAVED_KEY) || localStorage.getItem('petrol_pump_saved_shifts_v1') || '[]');
+    let activeTab = 'sales';
+    let undoStack = [];
+    let redoStack = [];
+    let pendingConfirmFn = null;
+
+    function saveLocal() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(SAVED_KEY, JSON.stringify(savedShifts));
+      localStorage.setItem(MASTER_KEY, JSON.stringify(master));
+      const cntEl = document.getElementById('saved-count');
+      if (cntEl) cntEl.textContent = savedShifts.length;
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function pushHistory() {
+      undoStack.push(JSON.stringify(state));
+      if (undoStack.length > 35) undoStack.shift();
+      redoStack = [];
+      updateUndoRedoBtns();
+    }
+
+    function updateUndoRedoBtns() {
+      document.getElementById('btn-undo').disabled = undoStack.length === 0;
+      document.getElementById('btn-redo').disabled = redoStack.length === 0;
+    }
+
+    function undoAction() {
+      if (!undoStack.length) return;
+      redoStack.push(JSON.stringify(state));
+      state = JSON.parse(undoStack.pop());
+      saveLocal();
+      renderAll();
+      showToast('Undo applied');
+    }
+
+    function redoAction() {
+      if (!redoStack.length) return;
+      undoStack.push(JSON.stringify(state));
+      state = JSON.parse(redoStack.pop());
+      saveLocal();
+      renderAll();
+      showToast('Redo applied');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById('drawer').classList.toggle('open', open);
+      document.getElementById('drawer-backdrop').classList.toggle('open', open);
+    }
+
+    function confirmAction(title, msg, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-msg').textContent = msg;
+      pendingConfirmFn = onConfirm;
+      document.getElementById('confirm-modal').classList.add('open');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.remove('open');
+      pendingConfirmFn = null;
+    }
+
+    document.getElementById('confirm-yes-btn').onclick = function() {
+      if (pendingConfirmFn) pendingConfirmFn();
+      closeConfirmModal();
+    };
+
+    function num(v) {
+      const n = parseFloat(v);
+      return isNaN(n) ? 0 : n;
+    }
+
+    function fmt(n) {
+      return Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function calcNozzleRow(row) {
+      const op = num(row.opening);
+      const cl = num(row.closing);
+      const tst = num(row.test);
+      const rt = num(row.rate);
+      const gross = row.closing !== '' ? Math.max(0, cl - op) : 0;
+      const actual = Math.max(0, gross - tst);
+      const amount = actual * rt;
+      return { gross, actual, amount };
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      ['sales', 'dsm', 'party', 'master'].forEach(t => {
+        document.getElementById('tab-' + t).style.display = (t === tab) ? 'block' : 'none';
+        document.getElementById('tab-btn-' + t).classList.toggle('active', t === tab);
+      });
+      renderAll();
+    }
+
+    function updateMeta(key, val) {
+      pushHistory();
+      state.meta[key] = val;
+      saveLocal();
+    }
+
+    function updateQuickRate(prod, val) {
+      pushHistory();
+      state.rates[prod] = num(val);
+      saveLocal();
+    }
+
+    function applyQuickRatesToAll() {
+      pushHistory();
+      ['MS', 'Speed', 'HSD'].forEach(p => {
+        const r = num(state.rates[p]);
+        state.nozzles[p].forEach(row => row.rate = r);
+      });
+      saveLocal();
+      renderAll();
+      showToast('All nozzle rates updated');
+    }
+
+    /* Save Shift (In-place update) */
+    function saveCurrentShift(notify = true) {
+      const idx = savedShifts.findIndex(s => s.id === state.id);
+      const snapshot = JSON.parse(JSON.stringify(state));
+      snapshot.savedAt = new Date().toLocaleString('en-IN');
+      if (idx >= 0) {
+        savedShifts[idx] = snapshot;
+      } else {
+        savedShifts.unshift(snapshot);
+      }
+      saveLocal();
+      if (notify) showToast('Shift saved / updated in Database');
+    }
+
+    /* Save As & Open File (Local System Backup & Restore) */
+    function saveAsLocalFile() {
+      saveCurrentShift(false);
+      const backupPayload = {
+        app: 'PetrolPumpOfflineSystem',
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        master: master,
+        currentShift: state,
+        savedShifts: savedShifts
+      };
+      const jsonStr = JSON.stringify(backupPayload, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const safeTitle = (master.appTitle || 'Pump_Ledger').replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'Pump_Ledger';
+      const fileName = `${safeTitle}_${state.meta.date || 'Backup'}.json`;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      showToast('Saved to system: ' + fileName);
+    }
+
+    function triggerOpenLocalFile() {
+      const inp = document.getElementById('open-backup-input');
+      if (inp) {
+        inp.value = '';
+        inp.click();
+      }
+    }
+
+    function handleOpenLocalFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (!data || (!data.currentShift && !data.master && !data.meta)) {
+            showToast('Invalid backup file format');
+            return;
+          }
+          pushHistory();
+          if (data.master) {
+            master = {
+              appTitle: data.master.appTitle || DEFAULT_MASTER.appTitle,
+              showDemoInMenu: Boolean(data.master.showDemoInMenu),
+              dsms: Array.isArray(data.master.dsms) ? data.master.dsms : [...DEFAULT_MASTER.dsms],
+              parties: Array.isArray(data.master.parties) ? data.master.parties : [...DEFAULT_MASTER.parties],
+              paymentModes: Array.isArray(data.master.paymentModes) ? data.master.paymentModes : [...DEFAULT_MASTER.paymentModes],
+              rates: data.master.rates ? { ...DEFAULT_MASTER.rates, ...data.master.rates } : { ...DEFAULT_MASTER.rates }
+            };
+          }
+          if (data.currentShift) {
+            state = data.currentShift;
+          } else if (data.meta && data.nozzles) {
+            state = data;
+          }
+          if (Array.isArray(data.savedShifts)) {
+            savedShifts = data.savedShifts;
+          }
+          saveLocal();
+          renderAll();
+          showToast('File loaded successfully from system!');
+        } catch (err) {
+          showToast('Error reading file: invalid JSON');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /* New Shift: Auto-save current shift & carry closing -> opening */
+    function startNewShift() {
+      saveCurrentShift(false);
+      pushHistory();
+      const prev = JSON.parse(JSON.stringify(state));
+      const fresh = createEmptyShift(master.rates);
+      ['MS', 'Speed', 'HSD'].forEach(prod => {
+        fresh.nozzles[prod] = prev.nozzles[prod].map((r, i) => ({
+          id: prod.toLowerCase() + '_' + Date.now() + '_' + i,
+          dsm: '',
+          opening: r.closing !== '' ? r.closing : r.opening,
+          closing: '',
+          test: '0',
+          rate: master.rates[prod]
+        }));
+      });
+      fresh.oil = prev.oil.map((r, i) => ({
+        id: 'oil_' + Date.now() + '_' + i,
+        dsm: '',
+        item: r.item,
+        opening: r.closing !== '' ? r.closing : r.opening,
+        closing: '',
+        test: '0',
+        rate: r.rate
+      }));
+      state = fresh;
+      saveLocal();
+      renderAll();
+      showToast('Previous shift saved & Closing carried to Opening!');
+    }
+
+    function resetCurrentShift() {
+      pushHistory();
+      const currentId = state.id;
+      state = createEmptyShift(master.rates);
+      state.id = currentId;
+      saveLocal();
+      renderAll();
+      showToast('Current shift cleared');
+    }
+
+    function prevClosingToOpening(prod) {
+      if (!savedShifts.length) {
+        showToast('No saved shift found in DB');
+        return;
+      }
+      const last = savedShifts[0];
+      pushHistory();
+      if (prod === 'oil') {
+        state.oil.forEach((r, idx) => {
+          if (last.oil && last.oil[idx] && last.oil[idx].closing !== '') {
+            r.opening = last.oil[idx].closing;
+          }
+        });
+      } else {
+        state.nozzles[prod].forEach((r, idx) => {
+          if (last.nozzles && last.nozzles[prod] && last.nozzles[prod][idx] && last.nozzles[prod][idx].closing !== '') {
+            r.opening = last.nozzles[prod][idx].closing;
+          }
+        });
+      }
+      saveLocal();
+      renderAll();
+      showToast(prod + ' opening updated from last saved shift');
+    }
+
+    /* Searchable DSM Dropdown Helper */
+    function renderDsmDropdown(uid, currentVal, onSelectCode) {
+      const optsHtml = master.dsms.map(name => {
+        const safeJs = String(name).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        return `<div class="dsm-opt" onclick="${onSelectCode}('${safeJs}')">${escapeHtml(name)}</div>`;
+      }).join('');
+      return `
+        <div class="dsm-select-wrap" onclick="event.stopPropagation()">
+          <button type="button" class="dsm-trigger" onclick="toggleDsmMenu('${uid}')">
+            <span>${escapeHtml(currentVal) || '-- DSM --'}</span><span>▾</span>
+          </button>
+          <div class="dsm-menu" id="dsm-menu-${uid}">
+            <input type="text" class="dsm-search" placeholder="नाम खोजें..." oninput="filterDsmMenu('${uid}', this.value)" onclick="event.stopPropagation()" />
+            <div class="dsm-list" id="dsm-list-${uid}">
+              <div class="dsm-opt" style="color:#64748b;" onclick="${onSelectCode}('')">-- Clear --</div>
+              ${optsHtml}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleDsmMenu(uid) {
+      document.querySelectorAll('.dsm-menu').forEach(m => {
+        if (m.id !== 'dsm-menu-' + uid) m.classList.remove('open');
+      });
+      const menu = document.getElementById('dsm-menu-' + uid);
+      if (menu) {
+        menu.classList.toggle('open');
+        const inp = menu.querySelector('input');
+        if (inp && menu.classList.contains('open')) {
+          inp.value = '';
+          filterDsmMenu(uid, '');
+          setTimeout(() => inp.focus(), 20);
+        }
+      }
+    }
+
+    function filterDsmMenu(uid, q) {
+      const list = document.getElementById('dsm-list-' + uid);
+      if (!list) return;
+      const query = q.toLowerCase();
+      Array.from(list.children).forEach(el => {
+        el.style.display = el.textContent.toLowerCase().includes(query) ? 'block' : 'none';
+      });
+    }
+
+    document.addEventListener('click', () => {
+      document.querySelectorAll('.dsm-menu').forEach(m => m.classList.remove('open'));
+    });
+
+    /* Row Mutations */
+    function addNozzle(prod) {
+      pushHistory();
+      state.nozzles[prod].push({
+        id: prod.toLowerCase() + '_' + Date.now(),
+        dsm: '', opening: '', closing: '', test: '0', rate: state.rates[prod] || master.rates[prod]
+      });
+      saveLocal(); renderAll();
+    }
+
+    function removeNozzle(prod, idx) {
+      confirmAction('Delete Nozzle Row?', `Remove ${prod} Nozzle #${idx + 1}?`, () => {
+        pushHistory();
+        state.nozzles[prod].splice(idx, 1);
+        saveLocal(); renderAll();
+      });
+    }
+
+    function clearNozzles(prod) {
+      confirmAction(`Clear All ${prod} Rows?`, `Remove all rows in ${prod} section?`, () => {
+        pushHistory();
+        state.nozzles[prod] = [];
+        saveLocal(); renderAll();
+      });
+    }
+
+    function updateNozzle(prod, idx, field, val) {
+      pushHistory();
+      state.nozzles[prod][idx][field] = val;
+      saveLocal();
+      if (field === 'dsm') renderAll(); else renderSummaryAndTotalsOnly();
+    }
+
+    function setNozzleDsm(prod, idx, name) {
+      updateNozzle(prod, idx, 'dsm', name);
+    }
+
+    function addOil() {
+      pushHistory();
+      state.oil.push({ id: 'oil_' + Date.now(), dsm: '', item: '2T / 4T Oil', opening: '', closing: '', test: '0', rate: 65 });
+      saveLocal(); renderAll();
+    }
+
+    function removeOil(idx) {
+      confirmAction('Delete Oil Row?', `Remove Oil Row #${idx + 1}?`, () => {
+        pushHistory();
+        state.oil.splice(idx, 1);
+        saveLocal(); renderAll();
+      });
+    }
+
+    function clearOil() {
+      confirmAction('Clear All Oil Rows?', 'Remove all rows in Oil / Lubricants section?', () => {
+        pushHistory();
+        state.oil = [];
+        saveLocal(); renderAll();
+      });
+    }
+
+    function updateOil(idx, field, val) {
+      pushHistory();
+      state.oil[idx][field] = val;
+      saveLocal();
+      if (field === 'dsm') renderAll(); else renderSummaryAndTotalsOnly();
+    }
+
+    function setOilDsm(idx, name) {
+      updateOil(idx, 'dsm', name);
+    }
+
+    /* DSM Report Mutations */
+    function addDsmRow() {
+      pushHistory();
+      state.dsmEntries.push({ id: 'de_' + Date.now(), dsm: '', cashDeposit: '', creditAmount: '' });
+      saveLocal(); renderAll();
+    }
+
+    function removeDsmRow(idx) {
+      confirmAction('Delete DSM Row?', `Remove DSM row #${idx + 1}?`, () => {
+        pushHistory();
+        state.dsmEntries.splice(idx, 1);
+        saveLocal(); renderAll();
+      });
+    }
+
+    function clearDsmRows() {
+      confirmAction('Clear All DSM Rows?', 'Remove all manual rows in DSM Wise Report?', () => {
+        pushHistory();
+        state.dsmEntries = [];
+        saveLocal(); renderAll();
+      });
+    }
+
+    function updateDsmEntry(idx, field, val) {
+      pushHistory();
+      state.dsmEntries[idx][field] = val;
+      saveLocal();
+      renderAll();
+    }
+
+    function setDsmReportName(idx, name) {
+      updateDsmEntry(idx, 'dsm', name);
+    }
+
+    /* Party Mutations */
+    function addPartyRow() {
+      pushHistory();
+      state.partyEntries.push({ id: 'pe_' + Date.now(), party: '', mode: 'Cash', amount: '', remarks: '' });
+      saveLocal(); renderAll();
+    }
+
+    function removePartyRow(idx) {
+      confirmAction('Delete Party Row?', `Remove Party entry #${idx + 1}?`, () => {
+        pushHistory();
+        state.partyEntries.splice(idx, 1);
+        saveLocal(); renderAll();
+      });
+    }
+
+    function clearPartyRows() {
+      confirmAction('Clear All Party Entries?', 'Remove all entries in Party Deposit & Credit?', () => {
+        pushHistory();
+        state.partyEntries = [];
+        saveLocal(); renderAll();
+      });
+    }
+
+    function updatePartyEntry(idx, field, val) {
+      pushHistory();
+      state.partyEntries[idx][field] = val;
+      saveLocal();
+      renderSummaryAndTotalsOnly();
+    }
+
+    /* Renderers */
+    function renderSummaryAndTotalsOnly() {
+      renderSummary();
+      if (activeTab === 'sales') renderSalesTab();
+      if (activeTab === 'dsm') renderDsmTab();
+      if (activeTab === 'party') renderPartyTab();
+    }
+
+    function renderSummary() {
+      let msAmt = 0, spAmt = 0, hsdAmt = 0, oilAmt = 0;
+      let msL = 0, spL = 0, hsdL = 0;
+
+      state.nozzles.MS.forEach(r => { const c = calcNozzleRow(r); msAmt += c.amount; msL += c.actual; });
+      state.nozzles.Speed.forEach(r => { const c = calcNozzleRow(r); spAmt += c.amount; spL += c.actual; });
+      state.nozzles.HSD.forEach(r => { const c = calcNozzleRow(r); hsdAmt += c.amount; hsdL += c.actual; });
+      state.oil.forEach(r => { const c = calcNozzleRow(r); oilAmt += c.amount; });
+
+      const totalSales = msAmt + spAmt + hsdAmt + oilAmt;
+      let totalParty = 0;
+      state.partyEntries.forEach(p => { totalParty += num(p.amount); });
+
+      document.getElementById('summary-strip').innerHTML = `
+        <div class="sum-box"><div class="sum-lbl">MS (${fmt(msL)} L)</div><div class="sum-val" style="color:#1e3a8a;">₹ ${fmt(msAmt)}</div></div>
+        <div class="sum-box"><div class="sum-lbl">Speed (${fmt(spL)} L)</div><div class="sum-val" style="color:#b45309;">₹ ${fmt(spAmt)}</div></div>
+        <div class="sum-box"><div class="sum-lbl">HSD (${fmt(hsdL)} L)</div><div class="sum-val" style="color:#047857;">₹ ${fmt(hsdAmt)}</div></div>
+        <div class="sum-box"><div class="sum-lbl">Oil / Lubes</div><div class="sum-val" style="color:#6d28d9;">₹ ${fmt(oilAmt)}</div></div>
+        <div class="sum-box" style="background:#eff6ff;border-color:#93c5fd;"><div class="sum-lbl">Total Shift Sales</div><div class="sum-val" style="color:#1d4ed8;">₹ ${fmt(totalSales)}</div></div>
+        <div class="sum-box" style="background:#ecfdf5;border-color:#6ee7b7;"><div class="sum-lbl">Total Deposit + Credit</div><div class="sum-val" style="color:#047857;">₹ ${fmt(totalParty)}</div></div>
+      `;
+    }
+
+    function renderFuelSection(prod, cls, label) {
+      const rows = state.nozzles[prod] || [];
+      let sumGross = 0, sumTest = 0, sumActual = 0, sumAmt = 0;
+
+      const rowsHtml = rows.map((r, idx) => {
+        const c = calcNozzleRow(r);
+        sumGross += c.gross; sumTest += num(r.test); sumActual += c.actual; sumAmt += c.amount;
+        return `
+          <div class="grid-row fuel-grid">
+            <div style="font-weight:700;text-align:center;">${idx + 1}</div>
+            <div>${renderDsmDropdown(prod + '_' + idx, r.dsm, `setNozzleDsm.bind(null, '${prod}', ${idx})`)}</div>
+            <div><input type="number" step="0.01" class="cell-inp" value="${escapeHtml(r.opening)}" onchange="updateNozzle('${prod}', ${idx}, 'opening', this.value)" /></div>
+            <div><input type="number" step="0.01" class="cell-inp" value="${escapeHtml(r.closing)}" onchange="updateNozzle('${prod}', ${idx}, 'closing', this.value)" /></div>
+            <div class="num-ro">${fmt(c.gross)}</div>
+            <div><input type="number" step="0.01" class="cell-inp" value="${escapeHtml(r.test)}" onchange="updateNozzle('${prod}', ${idx}, 'test', this.value)" /></div>
+            <div class="num-ro" style="color:#1d4ed8;">${fmt(c.actual)}</div>
+            <div><input type="number" step="0.01" class="cell-inp" value="${escapeHtml(r.rate)}" onchange="updateNozzle('${prod}', ${idx}, 'rate', this.value)" /></div>
+            <div class="num-ro" style="font-weight:800;">₹ ${fmt(c.amount)}</div>
+            <div style="text-align:center;"><button type="button" class="del-btn" onclick="removeNozzle('${prod}', ${idx})" title="Delete">✕</button></div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="section-card">
+          <div class="table-scroll-wrap">
+            <div class="sticky-block">
+              <div class="sec-title-bar ${cls}">
+                <strong>⛽ ${label}</strong>
+                <div class="sec-actions">
+                  <button type="button" class="mini-btn" onclick="prevClosingToOpening('${prod}')">📥 Prev Closing → Opening</button>
+                  <button type="button" class="mini-btn add" onclick="addNozzle('${prod}')">+ Add Nozzle</button>
+                  <button type="button" class="mini-btn danger" onclick="clearNozzles('${prod}')">Clear All Rows</button>
+                </div>
+              </div>
+              <div class="grid-header fuel-grid">
+                <div style="text-align:center;">Noz</div>
+                <div>DSM Name</div>
+                <div style="text-align:right;">Opening</div>
+                <div style="text-align:right;">Closing</div>
+                <div style="text-align:right;">Sales</div>
+                <div style="text-align:right;">P.Test</div>
+                <div style="text-align:right;">Actual (L)</div>
+                <div style="text-align:right;">Rate</div>
+                <div style="text-align:right;">Amount (₹)</div>
+                <div style="text-align:center;">Del</div>
+              </div>
+            </div>
+            ${rowsHtml || '<div style="padding:10px;text-align:center;color:#64748b;">No nozzles added. Click "+ Add Nozzle".</div>'}
+            <div class="grid-footer fuel-grid">
+              <div></div><div>Sub-Total (${prod})</div><div></div><div></div>
+              <div class="num-ro">${fmt(sumGross)}</div>
+              <div class="num-ro">${fmt(sumTest)}</div>
+              <div class="num-ro" style="color:#1d4ed8;">${fmt(sumActual)} L</div>
+              <div></div>
+              <div class="num-ro">₹ ${fmt(sumAmt)}</div>
+              <div></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSalesTab() {
+      let oilAct = 0, oilAmt = 0;
+      const oilRowsHtml = state.oil.map((r, idx) => {
+        const c = calcNozzleRow(r);
+        oilAct += c.actual; oilAmt += c.amount;
+        return `
+          <div class="grid-row oil-grid">
+            <div style="font-weight:700;text-align:center;">${idx + 1}</div>
+            <div>${renderDsmDropdown('oil_' + idx, r.dsm, `setOilDsm.bind(null, ${idx})`)}</div>
+            <div><input type="text" class="cell-inp left" value="${escapeHtml(r.item)}" onchange="updateOil(${idx}, 'item', this.value)" /></div>
+            <div><input type="number" step="1" class="cell-inp" value="${escapeHtml(r.opening)}" onchange="updateOil(${idx}, 'opening', this.value)" /></div>
+            <div><input type="number" step="1" class="cell-inp" value="${escapeHtml(r.closing)}" onchange="updateOil(${idx}, 'closing', this.value)" /></div>
+            <div class="num-ro">${fmt(c.actual)}</div>
+            <div><input type="number" step="0.01" class="cell-inp" value="${escapeHtml(r.rate)}" onchange="updateOil(${idx}, 'rate', this.value)" /></div>
+            <div class="num-ro" style="font-weight:800;">₹ ${fmt(c.amount)}</div>
+            <div style="text-align:center;"><button type="button" class="del-btn" onclick="removeOil(${idx})">✕</button></div>
+          </div>
+        `;
+      }).join('');
+
+      const oilSection = `
+        <div class="section-card">
+          <div class="table-scroll-wrap">
+            <div class="sticky-block">
+              <div class="sec-title-bar oil">
+                <strong>🛢️ Oil &amp; Lubricants</strong>
+                <div class="sec-actions">
+                  <button type="button" class="mini-btn" onclick="prevClosingToOpening('oil')">📥 Prev Closing → Opening</button>
+                  <button type="button" class="mini-btn add" onclick="addOil()">+ Add Oil</button>
+                  <button type="button" class="mini-btn danger" onclick="clearOil()">Clear All Rows</button>
+                </div>
+              </div>
+              <div class="grid-header oil-grid">
+                <div style="text-align:center;">#</div>
+                <div>DSM Name</div>
+                <div>Product / Grade</div>
+                <div style="text-align:right;">Opening</div>
+                <div style="text-align:right;">Closing</div>
+                <div style="text-align:right;">Sold Qty</div>
+                <div style="text-align:right;">Rate</div>
+                <div style="text-align:right;">Amount (₹)</div>
+                <div style="text-align:center;">Del</div>
+              </div>
+            </div>
+            ${oilRowsHtml || '<div style="padding:10px;text-align:center;color:#64748b;">No oil rows.</div>'}
+            <div class="grid-footer oil-grid">
+              <div></div><div>Sub-Total (Oil)</div><div></div><div></div><div></div>
+              <div class="num-ro">${fmt(oilAct)}</div><div></div>
+              <div class="num-ro">₹ ${fmt(oilAmt)}</div><div></div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('tab-sales').innerHTML =
+        renderFuelSection('MS', 'ms', 'MS (Petrol) Nozzles') +
+        renderFuelSection('Speed', 'speed', 'Speed (Power Petrol) Nozzles') +
+        renderFuelSection('HSD', 'hsd', 'HSD (Diesel) Nozzles') +
+        oilSection;
+    }
+
+    function renderDsmTab() {
+      const dsmStats = {};
+      const ensure = (name) => {
+        if (!name) return null;
+        if (!dsmStats[name]) dsmStats[name] = { msAmt: 0, spAmt: 0, hsdAmt: 0, oilAmt: 0, msL: 0, spL: 0, hsdL: 0 };
+        return dsmStats[name];
+      };
+
+      let totMsL = 0, totSpL = 0, totHsdL = 0;
+      state.nozzles.MS.forEach(r => {
+        const c = calcNozzleRow(r); totMsL += c.actual;
+        const s = ensure(r.dsm); if (s) { s.msAmt += c.amount; s.msL += c.actual; }
+      });
+      state.nozzles.Speed.forEach(r => {
+        const c = calcNozzleRow(r); totSpL += c.actual;
+        const s = ensure(r.dsm); if (s) { s.spAmt += c.amount; s.spL += c.actual; }
+      });
+      state.nozzles.HSD.forEach(r => {
+        const c = calcNozzleRow(r); totHsdL += c.actual;
+        const s = ensure(r.dsm); if (s) { s.hsdAmt += c.amount; s.hsdL += c.actual; }
+      });
+      state.oil.forEach(r => {
+        const c = calcNozzleRow(r);
+        const s = ensure(r.dsm); if (s) { s.oilAmt += c.amount; }
+      });
+
+      const activeNames = Object.keys(dsmStats);
+      const existingNames = new Set(state.dsmEntries.map(e => e.dsm).filter(Boolean));
+      activeNames.forEach(nm => {
+        if (!existingNames.has(nm)) {
+          state.dsmEntries.push({ id: 'de_auto_' + nm, dsm: nm, cashDeposit: '', creditAmount: '' });
+        }
+      });
+
+      let sumOil = 0, sumCredit = 0, sumCash = 0, sumGrand = 0;
+
+      const rowsHtml = state.dsmEntries.map((entry, idx) => {
+        const st = dsmStats[entry.dsm] || { msAmt: 0, spAmt: 0, hsdAmt: 0, oilAmt: 0 };
+        const total = st.msAmt + st.spAmt + st.hsdAmt + st.oilAmt;
+        const cred = num(entry.creditAmount);
+        const netCash = total - cred;
+
+        sumOil += st.oilAmt;
+        sumCredit += cred;
+        sumCash += netCash;
+        sumGrand += total;
+
+        return `
+          <div class="grid-row dsm-grid">
+            <div style="font-weight:700;text-align:center;">${idx + 1}</div>
+            <div>${renderDsmDropdown('dsmrep_' + idx, entry.dsm, `setDsmReportName.bind(null, ${idx})`)}</div>
+            <div class="num-ro">₹ ${fmt(st.msAmt)}</div>
+            <div class="num-ro">₹ ${fmt(st.spAmt)}</div>
+            <div class="num-ro">₹ ${fmt(st.hsdAmt)}</div>
+            <div class="num-ro">₹ ${fmt(st.oilAmt)}</div>
+            <div><input type="number" step="0.01" class="cell-inp" placeholder="0.00" value="${escapeHtml(entry.creditAmount)}" onchange="updateDsmEntry(${idx}, 'creditAmount', this.value)" /></div>
+            <div class="num-ro" style="color:#047857;">₹ ${fmt(netCash)}</div>
+            <div class="num-ro" style="font-weight:800;">₹ ${fmt(total)}</div>
+            <div style="text-align:center;"><button type="button" class="del-btn" onclick="removeDsmRow(${idx})">✕</button></div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('tab-dsm').innerHTML = `
+        <div class="section-card">
+          <div class="table-scroll-wrap">
+            <div class="sticky-block">
+              <div class="sec-title-bar dsm">
+                <strong>👷 DSM Wise Sales &amp; Settlement Report</strong>
+                <div class="sec-actions">
+                  <button type="button" class="mini-btn add" onclick="addDsmRow()">+ Add DSM Row</button>
+                  <button type="button" class="mini-btn danger" onclick="clearDsmRows()">Clear All Rows</button>
+                </div>
+              </div>
+              <div class="grid-header dsm-grid">
+                <div style="text-align:center;">S.No</div>
+                <div>DSM Name</div>
+                <div style="text-align:right;">MS Sales (₹)</div>
+                <div style="text-align:right;">Speed (₹)</div>
+                <div style="text-align:right;">HSD Sales (₹)</div>
+                <div style="text-align:right;">Oil (₹)</div>
+                <div style="text-align:right;">Credit (₹)</div>
+                <div style="text-align:right;">Net Cash (₹)</div>
+                <div style="text-align:right;">Total (₹)</div>
+                <div style="text-align:center;">Del</div>
+              </div>
+            </div>
+            ${rowsHtml || '<div style="padding:12px;text-align:center;color:#64748b;">No DSM rows yet.</div>'}
+            <div class="grid-footer dsm-grid">
+              <div></div>
+              <div>Sub-Total (Fuel in L)</div>
+              <div class="num-ro" style="color:#1e3a8a;">${fmt(totMsL)} L</div>
+              <div class="num-ro" style="color:#b45309;">${fmt(totSpL)} L</div>
+              <div class="num-ro" style="color:#047857;">${fmt(totHsdL)} L</div>
+              <div class="num-ro">₹ ${fmt(sumOil)}</div>
+              <div class="num-ro" style="color:#be123c;">₹ ${fmt(sumCredit)}</div>
+              <div class="num-ro" style="color:#047857;">₹ ${fmt(sumCash)}</div>
+              <div class="num-ro">₹ ${fmt(sumGrand)}</div>
+              <div></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPartyTab() {
+      let totalAmt = 0;
+      const partyOpts = master.parties.map(p => `<option value="${escapeHtml(p)}">`).join('');
+
+      const rowsHtml = state.partyEntries.map((r, idx) => {
+        totalAmt += num(r.amount);
+        const modeOpts = master.paymentModes.map(m =>
+          `<option value="${escapeHtml(m)}" ${r.mode === m ? 'selected' : ''}>${escapeHtml(m)}</option>`
+        ).join('');
+        return `
+          <div class="grid-row party-grid">
+            <div style="font-weight:700;text-align:center;">${idx + 1}</div>
+            <div>
+              <input type="text" list="party-datalist" class="cell-inp left" placeholder="Party / Account Name" value="${escapeHtml(r.party)}" onchange="updatePartyEntry(${idx}, 'party', this.value)" />
+            </div>
+            <div>
+              <select class="cell-inp left" onchange="updatePartyEntry(${idx}, 'mode', this.value)">${modeOpts}</select>
+            </div>
+            <div>
+              <input type="number" step="0.01" class="cell-inp" placeholder="0.00" value="${escapeHtml(r.amount)}" onchange="updatePartyEntry(${idx}, 'amount', this.value)" />
+            </div>
+            <div>
+              <input type="text" class="cell-inp left" placeholder="Slip / Ref / Notes" value="${escapeHtml(r.remarks)}" onchange="updatePartyEntry(${idx}, 'remarks', this.value)" />
+            </div>
+            <div style="text-align:center;"><button type="button" class="del-btn" onclick="removePartyRow(${idx})">✕</button></div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('tab-party').innerHTML = `
+        <datalist id="party-datalist">${partyOpts}</datalist>
+        <div class="section-card">
+          <div class="table-scroll-wrap">
+            <div class="sticky-block">
+              <div class="sec-title-bar party">
+                <strong>💳 Party Deposit, Cash &amp; Credit Ledger</strong>
+                <div class="sec-actions">
+                  <button type="button" class="mini-btn add" onclick="addPartyRow()">+ Add Entry</button>
+                  <button type="button" class="mini-btn danger" onclick="clearPartyRows()">Clear All Rows</button>
+                </div>
+              </div>
+              <div class="grid-header party-grid">
+                <div style="text-align:center;">S.No</div>
+                <div>Party Name</div>
+                <div>Payment Mode</div>
+                <div style="text-align:right;">Amount (₹)</div>
+                <div>Remarks / Slip No</div>
+                <div style="text-align:center;">Del</div>
+              </div>
+            </div>
+            ${rowsHtml || '<div style="padding:12px;text-align:center;color:#64748b;">No entries added.</div>'}
+            <div class="grid-footer party-grid">
+              <div></div><div>Total Party Deposit &amp; Credit</div><div></div>
+              <div class="num-ro" style="color:#047857;">₹ ${fmt(totalAmt)}</div>
+              <div></div><div></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMasterTab() {
+      const dsmTags = master.dsms.map((d, i) => `<span class="tag-chip">${escapeHtml(d)} <button type="button" onclick="removeMasterItem('dsms', ${i})" title="Remove">×</button></span>`).join('');
+      const partyTags = master.parties.map((p, i) => `<span class="tag-chip">${escapeHtml(p)} <button type="button" onclick="removeMasterItem('parties', ${i})" title="Remove">×</button></span>`).join('');
+
+      document.getElementById('tab-master').innerHTML = `
+        <div class="master-grid">
+          <div class="section-card" style="padding:12px;">
+            <h3 style="font-size:14px;margin-bottom:8px;color:#0f172a;">🏷️ Pump / Header Title &amp; Menu Settings</h3>
+            <div class="field-grp" style="margin-bottom:8px;">
+              <label>Header Brand / Pump Name (Edit Only Here)</label>
+              <div style="display:flex;gap:6px;">
+                <input type="text" id="master-app-title" class="cell-inp left" value="${escapeHtml(master.appTitle)}" placeholder="e.g. ⛽ Bharat Petroleum - Taheri Stores" />
+                <button type="button" class="mini-btn add" onclick="saveHeaderTitle()">Save Name</button>
+              </div>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <strong style="font-size:12px;">Show "Load Demo Sample Data" in ☰ Menu</strong>
+                <div style="font-size:11px;color:#64748b;">Keep OFF for clean production menu</div>
+              </div>
+              <input type="checkbox" style="width:18px;height:18px;cursor:pointer;" ${master.showDemoInMenu ? 'checked' : ''} onchange="toggleDemoMenuOption(this.checked)" />
+            </div>
+          </div>
+
+          <div class="section-card" style="padding:12px;">
+            <h3 style="font-size:14px;margin-bottom:8px;color:#1e3a8a;">⚙️ Default Product Rates (Auto-Sync)</h3>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px;">
+              <div class="field-grp"><label>MS Rate</label><input type="number" step="0.01" id="mrate-MS" value="${master.rates.MS}" /></div>
+              <div class="field-grp"><label>Speed Rate</label><input type="number" step="0.01" id="mrate-Speed" value="${master.rates.Speed}" /></div>
+              <div class="field-grp"><label>HSD Rate</label><input type="number" step="0.01" id="mrate-HSD" value="${master.rates.HSD}" /></div>
+            </div>
+            <button type="button" class="mini-btn add" style="width:100%;padding:7px;" onclick="saveMasterRates()">Save &amp; Sync Rates Everywhere</button>
+          </div>
+
+          <div class="section-card" style="padding:12px;">
+            <h3 style="font-size:14px;margin-bottom:8px;color:#047857;">👷 DSM Staff Master List (${master.dsms.length})</h3>
+            <div style="display:flex;gap:6px;">
+              <input type="text" id="new-dsm-inp" class="cell-inp left" placeholder="Enter DSM Name..." onkeydown="if(event.key==='Enter'){event.preventDefault();addMasterItem('dsms','new-dsm-inp');}" />
+              <button type="button" class="mini-btn add" onclick="addMasterItem('dsms', 'new-dsm-inp')">+ Add</button>
+            </div>
+            <div class="tag-list">${dsmTags || '<span style="color:#64748b;font-size:12px;">No DSM added yet.</span>'}</div>
+          </div>
+
+          <div class="section-card" style="padding:12px;">
+            <h3 style="font-size:14px;margin-bottom:8px;color:#6d28d9;">🏢 Credit Parties &amp; Accounts Master (${master.parties.length})</h3>
+            <div style="display:flex;gap:6px;">
+              <input type="text" id="new-party-inp" class="cell-inp left" placeholder="Enter Party Name..." onkeydown="if(event.key==='Enter'){event.preventDefault();addMasterItem('parties','new-party-inp');}" />
+              <button type="button" class="mini-btn add" onclick="addMasterItem('parties', 'new-party-inp')">+ Add</button>
+            </div>
+            <div class="tag-list">${partyTags || '<span style="color:#64748b;font-size:12px;">No parties added yet.</span>'}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveHeaderTitle() {
+      const inp = document.getElementById('master-app-title');
+      const val = (inp && inp.value || '').trim();
+      if (!val) {
+        showToast('Please enter a valid header name');
+        return;
+      }
+      master.appTitle = val;
+      saveLocal();
+      applyBrandingAndMenuSettings();
+      showToast('Header title updated!');
+    }
+
+    function toggleDemoMenuOption(checked) {
+      master.showDemoInMenu = Boolean(checked);
+      saveLocal();
+      applyBrandingAndMenuSettings();
+      showToast(checked ? 'Demo Data option enabled in Menu' : 'Demo Data option hidden from Menu');
+    }
+
+    function applyBrandingAndMenuSettings() {
+      const titleEl = document.getElementById('header-brand-title');
+      if (titleEl) titleEl.textContent = master.appTitle || DEFAULT_MASTER.appTitle;
+      document.title = (master.appTitle || 'Petrol Pump System').replace(/^[^\wऀ-ॿ]+/, '') || 'Petrol Pump System';
+      const demoBtn = document.getElementById('menu-demo-btn');
+      if (demoBtn) demoBtn.style.display = master.showDemoInMenu ? 'flex' : 'none';
+    }
+
+    function saveMasterRates() {
+      master.rates.MS = num(document.getElementById('mrate-MS').value);
+      master.rates.Speed = num(document.getElementById('mrate-Speed').value);
+      master.rates.HSD = num(document.getElementById('mrate-HSD').value);
+      state.rates = { ...master.rates };
+      ['MS', 'Speed', 'HSD'].forEach(p => {
+        state.nozzles[p].forEach(r => r.rate = master.rates[p]);
+      });
+      saveLocal();
+      renderAll();
+      showToast('Default rates saved & synced to all nozzles!');
+    }
+
+    function addMasterItem(listKey, inpId) {
+      const inp = document.getElementById(inpId);
+      if (!inp) return;
+      const val = (inp.value || '').trim();
+      if (!val) {
+        showToast('Please type a name first');
+        return;
+      }
+      if (!Array.isArray(master[listKey])) master[listKey] = [];
+      const exists = master[listKey].some(item => item.toLowerCase() === val.toLowerCase());
+      if (exists) {
+        showToast('Already exists: ' + val);
+        return;
+      }
+      master[listKey].push(val);
+      saveLocal();
+      renderMasterTab();
+      showToast('Added: ' + val);
+      const nextInp = document.getElementById(inpId);
+      if (nextInp) nextInp.focus();
+    }
+
+    function removeMasterItem(listKey, idx) {
+      const removed = master[listKey][idx];
+      master[listKey].splice(idx, 1);
+      saveLocal();
+      renderMasterTab();
+      showToast('Removed: ' + removed);
+    }
+
+    /* Saved Shifts DB Modal */
+    function openSavedShiftsModal() {
+      const container = document.getElementById('saved-shifts-list');
+      if (!savedShifts.length) {
+        container.innerHTML = '<p style="text-align:center;color:#64748b;padding:16px;">No saved shifts yet. Click "Save" or "New Shift" to store shifts.</p>';
+      } else {
+        container.innerHTML = savedShifts.map((s, idx) => `
+          <div style="border:1px solid #cbd5e1;border-radius:6px;padding:8px 10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div>
+              <strong>${escapeHtml(s.meta.date)} — ${escapeHtml(s.meta.shiftName)}</strong>
+              <div style="font-size:11px;color:#64748b;">Saved: ${escapeHtml(s.savedAt || 'Recently')} | Sup: ${escapeHtml(s.meta.supervisor || '-')}</div>
+            </div>
+            <div style="display:flex;gap:5px;">
+              <button type="button" class="mini-btn add" onclick="loadSavedShift(${idx})">Load</button>
+              <button type="button" class="mini-btn danger" onclick="deleteSavedShift(${idx})">Delete</button>
+            </div>
+          </div>
+        `).join('');
+      }
+      document.getElementById('saved-modal').classList.add('open');
+    }
+
+    function closeSavedShiftsModal() {
+      document.getElementById('saved-modal').classList.remove('open');
+    }
+
+    function loadSavedShift(idx) {
+      pushHistory();
+      state = JSON.parse(JSON.stringify(savedShifts[idx]));
+      saveLocal();
+      closeSavedShiftsModal();
+      renderAll();
+      showToast('Loaded saved shift');
+    }
+
+    function deleteSavedShift(idx) {
+      const s = savedShifts[idx];
+      confirmAction('Delete Saved Shift?', `Permanently delete "${s.meta.date} - ${s.meta.shiftName}" from database?`, () => {
+        savedShifts.splice(idx, 1);
+        saveLocal();
+        openSavedShiftsModal();
+        showToast('Saved shift deleted');
+      });
+    }
+
+    /* Demo Data & CSV Export */
+    function loadDemoData() {
+      pushHistory();
+      state.meta.supervisor = 'Hariom';
+      state.nozzles.MS = [
+        { id: 'ms1', dsm: 'Ramesh', opening: '12450.00', closing: '13120.50', test: '5', rate: state.rates.MS },
+        { id: 'ms2', dsm: 'Suresh', opening: '8920.00', closing: '9410.00', test: '0', rate: state.rates.MS }
+      ];
+      state.nozzles.Speed = [
+        { id: 'sp1', dsm: 'Ramesh', opening: '3100.00', closing: '3285.00', test: '0', rate: state.rates.Speed }
+      ];
+      state.nozzles.HSD = [
+        { id: 'hsd1', dsm: 'Mahesh', opening: '45200.00', closing: '46850.00', test: '5', rate: state.rates.HSD },
+        { id: 'hsd2', dsm: 'Dinesh', opening: '38110.00', closing: '39420.00', test: '0', rate: state.rates.HSD }
+      ];
+      state.oil = [
+        { id: 'oil1', dsm: 'Suresh', item: 'MAK 4T Plus 900ml', opening: '24', closing: '18', test: '0', rate: 340 }
+      ];
+      state.dsmEntries = [
+        { id: 'de1', dsm: 'Ramesh', cashDeposit: '', creditAmount: '5000' },
+        { id: 'de2', dsm: 'Suresh', cashDeposit: '', creditAmount: '0' },
+        { id: 'de3', dsm: 'Mahesh', cashDeposit: '', creditAmount: '25000' },
+        { id: 'de4', dsm: 'Dinesh', cashDeposit: '', creditAmount: '12000' }
+      ];
+      state.partyEntries = [
+        { id: 'pe1', party: 'Shivam Transport', mode: 'Credit (उधारी)', amount: '25000', remarks: 'Slip #104' },
+        { id: 'pe2', party: 'BPCL SmartFleet', mode: 'Fleet Card', amount: '18500', remarks: 'Batch 12' },
+        { id: 'pe3', party: 'PhonePe / UPI', mode: 'UPI / QR', amount: '34200', remarks: 'QR Settlement' }
+      ];
+      saveLocal();
+      renderAll();
+      showToast('Demo data loaded');
+    }
+
+    function exportCSV() {
+      let csv = `${master.appTitle},${state.meta.date},${state.meta.shiftName},Supervisor: ${state.meta.supervisor}
+
+`;
+      csv += `Product,Nozzle,DSM,Opening,Closing,Gross Sales,Test,Actual Sales (L),Rate,Amount (INR)
+`;
+      ['MS', 'Speed', 'HSD'].forEach(p => {
+        state.nozzles[p].forEach((r, i) => {
+          const c = calcNozzleRow(r);
+          csv += `${p},${i + 1},"${r.dsm}",${r.opening || 0},${r.closing || 0},${c.gross.toFixed(2)},${r.test || 0},${c.actual.toFixed(2)},${r.rate},${c.amount.toFixed(2)}
+`;
+        });
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Shift_Report_${state.meta.date}_${state.meta.shiftName.replace(/\s+/g, '_')}.csv`;
+      a.click();
+    }
+
+    function renderAll() {
+      applyBrandingAndMenuSettings();
+      document.getElementById('meta-date').value = state.meta.date || '';
+      document.getElementById('meta-shift').value = state.meta.shiftName || 'Morning Shift (A)';
+      document.getElementById('meta-supervisor').value = state.meta.supervisor || '';
+      document.getElementById('meta-notes').value = state.meta.notes || '';
+      document.getElementById('qrate-MS').value = state.rates.MS;
+      document.getElementById('qrate-Speed').value = state.rates.Speed;
+      document.getElementById('qrate-HSD').value = state.rates.HSD;
+      document.getElementById('saved-count').textContent = savedShifts.length;
+
+      updateUndoRedoBtns();
+      renderSummary();
+      if (activeTab === 'sales') renderSalesTab();
+      if (activeTab === 'dsm') renderDsmTab();
+      if (activeTab === 'party') renderPartyTab();
+      if (activeTab === 'master') renderMasterTab();
+    }
+
+    /* Dynamic Sticky Header Offset Observer */
+    const hdrEl = document.getElementById('main-header');
+    const syncHeaderHeight = () => {
+      document.documentElement.style.setProperty('--main-header-h', hdrEl.offsetHeight + 'px');
+    };
+    if (window.ResizeObserver) {
+      new ResizeObserver(syncHeaderHeight).observe(hdrEl);
+    }
+    window.addEventListener('resize', syncHeaderHeight);
+    syncHeaderHeight();
+
+    renderAll();
+  </script>
+
+<script>
+// Optional Tauri Desktop Auto-Updater (runs only inside Windows Desktop App)
+window.addEventListener('DOMContentLoaded', async () => {
+  try {
+    if (window.__TAURI__ && window.__TAURI__.updater) {
+      const update = await window.__TAURI__.updater.check();
+      if (update) {
+        const yes = await window.__TAURI__.dialog.ask(
+          `New version ${update.version} is available. Download and install now?`,
+          { title: 'Pump Ledger Update', kind: 'info' }
+        );
+        if (yes) {
+          await update.downloadAndInstall();
+          await window.__TAURI__.process.relaunch();
+        }
+      }
+    }
+  } catch (err) {
+    console.log('Auto-update check skipped:', err);
+  }
+});
+</script>
+</body>
+</html>
