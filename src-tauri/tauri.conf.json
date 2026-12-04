@@ -10,7 +10,7 @@
     "withGlobalTauri": true,
     "windows": [
       {
-        "title": "Pump Ledger - Taheri Stores",
+        "title": "Pump Management System",
         "width": 1280,
         "height": 820,
         "resizable": true
