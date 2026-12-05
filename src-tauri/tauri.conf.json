@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Pump Ledger",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "identifier": "com.taheristores.pumpledger",
   "build": {
     "frontendDist": "../dist"
@@ -13,7 +13,8 @@
         "title": "Pump Management System",
         "width": 1280,
         "height": 820,
-        "resizable": true
+        "resizable": true,
+        "maximized": true
       }
     ],
     "security": {
