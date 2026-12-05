@@ -2207,12 +2207,36 @@
       openHistoryModal();
     }
 
-    function exportJsonBackup() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    async function exportJsonBackup() {
+      const jsonText = JSON.stringify(state, null, 2);
+      const fileName = `Pump_Ledger_${state.meta.date}_${state.meta.shift.replace(/[^a-zA-Z0-9]/g, '_')}.json`;
+      if (window.showSaveFilePicker) {
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: fileName,
+            types: [{
+              description: 'JSON Backup File',
+              accept: { 'application/json': ['.json'] }
+            }]
+          });
+          const writable = await handle.createWritable();
+          await writable.write(jsonText);
+          await writable.close();
+          showToast('💾 Backup saved: ' + handle.name);
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      const blob = new Blob([jsonText], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `Pump_Ledger_${state.meta.date}_${state.meta.shift.replace(/[^a-zA-Z0-9]/g, '_')}.json`;
+      a.download = fileName;
+      document.body.appendChild(a);
       a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      showToast('💾 Backup saved to Downloads: ' + fileName);
     }
 
     function importJsonBackup(event) {
