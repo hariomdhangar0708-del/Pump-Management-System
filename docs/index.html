@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pump Management System — Petrol Pump Daily Sales &amp; DSM Software</title>
+  <style>
+    :root {
+      --bg: #070d1a;
+      --surface: #0f172a;
+      --card: #131c31;
+      --border: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --green: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    body { background: radial-gradient(circle at top, #111c36 0%, var(--bg) 55%); color: var(--text); line-height: 1.6; }
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 24px 18px 64px; }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 20px; border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 12px;
+    }
+    .brand { font-size: 1.2rem; font-weight: 800; display: flex; align-items: center; gap: 9px; letter-spacing: -0.2px; }
+    .badge {
+      background: rgba(16, 185, 129, 0.14); color: var(--green);
+      border: 1px solid rgba(16, 185, 129, 0.35); padding: 4px 12px;
+      border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+    }
+    .hero { text-align: center; padding: 48px 10px 34px; }
+    .hero-tag {
+      display: inline-block; background: rgba(37, 99, 235, 0.16); color: #93c5fd;
+      border: 1px solid rgba(37, 99, 235, 0.35); padding: 4px 12px; border-radius: 999px;
+      font-size: 0.8rem; font-weight: 600; margin-bottom: 16px;
+    }
+    .hero h1 { font-size: clamp(1.9rem, 4.4vw, 2.85rem); line-height: 1.22; margin-bottom: 14px; font-weight: 800; }
+    .hero p { color: var(--muted); max-width: 660px; margin: 0 auto 28px; font-size: 1.04rem; }
+    .cta-row { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .btn-primary {
+      background: var(--accent); color: #fff; text-decoration: none;
+      padding: 14px 28px; border-radius: 10px; font-weight: 700; font-size: 1.03rem;
+      display: inline-flex; align-items: center; gap: 8px;
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.35); transition: background 0.2s, transform 0.15s;
+    }
+    .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+    .btn-secondary {
+      background: var(--card); color: var(--text); text-decoration: none;
+      border: 1px solid var(--border); padding: 14px 22px; border-radius: 10px; font-weight: 600;
+    }
+    .btn-secondary:hover { background: #1a2642; }
+    .meta-note { margin-top: 14px; font-size: 0.86rem; color: var(--muted); }
+
+    /* Live App UI Preview Cards */
+    .preview-sec { margin-top: 42px; }
+    .sec-heading { text-align: center; font-size: 1.35rem; font-weight: 800; margin-bottom: 6px; }
+    .sec-sub { text-align: center; color: var(--muted); font-size: 0.92rem; margin-bottom: 22px; }
+    .shots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+    .shot-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      overflow: hidden; display: flex; flex-direction: column;
+    }
+    .mock-win { background: #f3f4f6; color: #111827; font-size: 11px; padding-bottom: 10px; }
+    .mock-titlebar {
+      background: #0f172a; color: #fff; padding: 6px 10px; font-size: 10.5px;
+      display: flex; justify-content: space-between; align-items: center; font-weight: 700;
+    }
+    .mock-pill {
+      background: #1e293b; border: 1px solid #334155; padding: 2px 7px; border-radius: 4px;
+      font-size: 9.5px; color: #86efac;
+    }
+    .mock-cards {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; padding: 8px 8px 4px;
+    }
+    .mock-stat {
+      background: #fff; border: 1px solid #d1d5db; border-radius: 5px; padding: 5px 6px;
+    }
+    .mock-stat.blue { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+    .mock-stat.green { background: #f0fdf4; border-color: #bbf7d0; color: #15803d; }
+    .mock-stat small { display: block; font-size: 8.5px; color: #6b7280; font-weight: 700; }
+    .mock-stat strong { font-size: 11px; font-weight: 800; }
+    .mock-tbl-wrap { padding: 6px 8px 0; }
+    .mock-tbl-title {
+      background: #fff; border: 1px solid #d1d5db; border-bottom: none;
+      border-radius: 6px 6px 0 0; padding: 5px 8px; font-weight: 800; color: #1e3a8a; font-size: 10.5px;
+    }
+    table.mock-tbl { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #d1d5db; font-size: 9.5px; }
+    table.mock-tbl th { background: #0f172a; color: #fff; padding: 4px 5px; text-align: left; }
+    table.mock-tbl td { padding: 4px 5px; border-bottom: 1px solid #e5e7eb; font-weight: 600; }
+    table.mock-tbl tfoot td { background: #f1f5f9; font-weight: 800; border-top: 1.5px solid #cbd5e1; }
+    .tag-g { background: #dcfce7; color: #15803d; padding: 1px 5px; border-radius: 3px; font-size: 8.5px; font-weight: 700; }
+    .tag-r { background: #fee2e2; color: #b91c1c; padding: 1px 5px; border-radius: 3px; font-size: 8.5px; font-weight: 700; }
+    .shot-cap { padding: 12px 14px; font-size: 0.9rem; font-weight: 700; color: #e2e8f0; border-top: 1px solid var(--border); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 38px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px;
+    }
+    .card h3 { font-size: 1.03rem; margin-bottom: 7px; }
+    .card p { font-size: 0.9rem; color: var(--muted); }
+    .install-box {
+      margin-top: 38px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 24px;
+    }
+    .install-box h2 { font-size: 1.15rem; margin-bottom: 12px; }
+    .install-box ol { padding-left: 20px; color: var(--muted); font-size: 0.94rem; }
+    .install-box li { margin-bottom: 8px; }
+    code { background: #1e293b; color: #e2e8f0; padding: 2px 6px; border-radius: 4px; font-size: 0.86rem; }
+    footer {
+      margin-top: 48px; text-align: center; color: var(--muted); font-size: 0.85rem;
+      border-top: 1px solid var(--border); padding-top: 22px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">⛽ Pump Management System</div>
+      <span class="badge">v2.0.2 • Windows 10 / 11 • Free &amp; Offline</span>
+    </header>
+
+    <section class="hero">
+      <span class="hero-tag">भारत के पेट्रोल पंप डीलर्स और स्टाफ के लिए</span>
+      <h1>पेट्रोल पंप डेली सेल्स, DSM हिसाब और उधारी खाता — अब डेस्कटॉप पर</h1>
+      <p>MS, Speed, HSD नोज़ल रीडिंग, Oil बिक्री, DSM वाइज कैश सेटलमेंट, रियल-टाइम कैलेंडर और पार्टी उधारी—सब कुछ एक हल्के, तेज़ और 100% ऑफलाइन सॉफ्टवेयर में।</p>
+      <div class="cta-row">
+        <a class="btn-primary" href="https://github.com/hariomdhangar0708-del/Pump-Management-System/releases/download/v2.0.2/Pump.Ledger_2.0.2_x64-setup.exe">
+          ⬇ Download for Windows (.exe)
+        </a>
+        <a class="btn-secondary" href="https://github.com/hariomdhangar0708-del/Pump-Management-System/releases/latest">
+          View All Releases
+        </a>
+      </div>
+      <div class="meta-note">64-bit Windows • सिर्फ़ ~3 MB • बिल्ट-इन ऑटो-अपडेट सपोर्ट</div>
+    </section>
+
+    <section class="preview-sec">
+      <h2 class="sec-heading">सॉफ्टवेयर प्रीव्यू (App Screens)</h2>
+      <p class="sec-sub">डाउनलोड करने से पहले देखें कि यह सॉफ्टवेयर अंदर से कैसा दिखता है:</p>
+      <div class="shots-grid">
+        <!-- Screen 1: Daily Sales Sheet -->
+        <div class="shot-card">
+          <div class="mock-win">
+            <div class="mock-titlebar">
+              <span>☰ Menu &nbsp; 💾 Save &nbsp; Pump Ledger</span>
+              <span class="mock-pill">● 📅 Live Clock</span>
+            </div>
+            <div class="mock-cards">
+              <div class="mock-stat"><small>MS (65.99 L)</small><strong>₹ 7,574.99</strong></div>
+              <div class="mock-stat"><small>HSD (1,250 L)</small><strong>₹ 1,15,500</strong></div>
+              <div class="mock-stat blue"><small>TOTAL SALES</small><strong>₹ 1,23,075</strong></div>
+            </div>
+            <div class="mock-tbl-wrap">
+              <div class="mock-tbl-title">⛽ MS (Petrol) Nozzle Readings</div>
+              <table class="mock-tbl">
+                <thead><tr><th>Noz</th><th>DSM</th><th>Open</th><th>Close</th><th>Test</th><th>Net (L)</th><th>Rate</th><th>Amount</th></tr></thead>
+                <tbody>
+                  <tr><td>MS-1</td><td>Ramesh</td><td>2525.01</td><td>2563.00</td><td>5.00</td><td>32.99</td><td>114.79</td><td>₹ 3,786.92</td></tr>
+                  <tr><td>MS-2</td><td>Suresh</td><td>2530.00</td><td>2563.00</td><td>0.00</td><td>33.00</td><td>114.79</td><td>₹ 3,788.07</td></tr>
+                </tbody>
+                <tfoot><tr><td colspan="5">Sub-Total (MS)</td><td>65.99 L</td><td></td><td>₹ 7,574.99</td></tr></tfoot>
+              </table>
+            </div>
+          </div>
+          <div class="shot-cap">1. Daily Sales Sheet — MS, Speed, HSD और Oil रीडिंग</div>
+        </div>
+
+        <!-- Screen 2: DSM Wise Report -->
+        <div class="shot-card">
+          <div class="mock-win">
+            <div class="mock-titlebar">
+              <span>👷 DSM Wise Sales &amp; Settlement</span>
+              <span class="mock-pill">+ Add / - Minus</span>
+            </div>
+            <div class="mock-cards">
+              <div class="mock-stat"><small>RAMESH</small><strong>₹ 68,466</strong></div>
+              <div class="mock-stat"><small>SURESH</small><strong>₹ 54,608</strong></div>
+              <div class="mock-stat green"><small>NET CASH</small><strong>₹ 86,075</strong></div>
+            </div>
+            <div class="mock-tbl-wrap">
+              <div class="mock-tbl-title">👷 DSM Settlement &amp; Adjustments</div>
+              <table class="mock-tbl">
+                <thead><tr><th>DSM</th><th>Net Cash</th><th>Credit</th><th>Total</th></tr></thead>
+                <tbody>
+                  <tr><td>Ramesh</td><td>₹ 43,466.92</td><td>₹ 25,000</td><td>₹ 68,466.92</td></tr>
+                  <tr><td>Suresh</td><td>₹ 42,608.07</td><td>₹ 12,000</td><td>₹ 54,608.07</td></tr>
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td>Total</td>
+                    <td><span class="tag-g">पार्टी जमा +₹ 1,000</span></td>
+                    <td><span class="tag-r">कुल क्रेडिट ₹ 37,000</span></td>
+                    <td>₹ 1,23,075</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+          <div class="shot-cap">2. DSM Wise Report — हर सेल्समैन का नेट कैश और क्रेडिट</div>
+        </div>
+
+        <!-- Screen 3: Party Deposit & Credit -->
+        <div class="shot-card">
+          <div class="mock-win">
+            <div class="mock-titlebar">
+              <span>📒 Party Deposit &amp; Credit</span>
+              <span class="mock-pill">Offline Saved</span>
+            </div>
+            <div class="mock-cards">
+              <div class="mock-stat green"><small>CASH जमा</small><strong>₹ 1,000</strong></div>
+              <div class="mock-stat"><small>CREDIT उधार</small><strong>₹ 37,000</strong></div>
+              <div class="mock-stat blue"><small>TOTAL PARTY</small><strong>₹ 38,000</strong></div>
+            </div>
+            <div class="mock-tbl-wrap">
+              <div class="mock-tbl-title">📒 Party Deposit &amp; Credit Ledger</div>
+              <table class="mock-tbl">
+                <thead><tr><th>Party Name</th><th>Mode</th><th>Amount</th><th>Remark</th></tr></thead>
+                <tbody>
+                  <tr><td>Sharma Transport</td><td>Cash (जमा)</td><td>₹ 1,000</td><td>Old Balance</td></tr>
+                  <tr><td>Patel Construction</td><td>Credit (उधार)</td><td>₹ 37,000</td><td>Diesel Slip</td></tr>
+                </tbody>
+                <tfoot><tr><td colspan="2">Total Party Entries</td><td colspan="2">₹ 38,000.00</td></tr></tfoot>
+              </table>
+            </div>
+          </div>
+          <div class="shot-cap">3. Party Deposit &amp; Credit — पार्टी जमा, उधारी और UPI खाता</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <h3>📊 Daily Sales Sheet</h3>
+        <p>Opening, Closing, Testing और रेट के साथ MS, Speed, HSD व Oil का तुरंत ऑटोमैटिक हिसाब।</p>
+      </div>
+      <div class="card">
+        <h3>👷 DSM Wise Settlement</h3>
+        <p>हर कर्मचारी की बिक्री, क्रेडिट और + Add / - Minus समायोजन के साथ नेट कैश रिपोर्ट।</p>
+      </div>
+      <div class="card">
+        <h3>📅 Real-Time Calendar &amp; Backup</h3>
+        <p>तारीख वाइज शिफ्ट हिस्ट्री, JSON बैकअप/रिस्टोर और 1-क्लिक प्रिंट शिफ्ट शीट।</p>
+      </div>
+      <div class="card">
+        <h3>🔄 Auto-Update Ready</h3>
+        <p>बिना इंटरनेट के चलता है, और ऑनलाइन होने पर नया वर्ज़न खुद एक क्लिक में अपडेट कर देता है।</p>
+      </div>
+    </section>
+
+    <section class="install-box">
+      <h2>कंप्यूटर में इंस्टॉल कैसे करें?</h2>
+      <ol>
+        <li>ऊपर दिए <strong>Download for Windows (.exe)</strong> बटन पर क्लिक करके सेटअप डाउनलोड करें।</li>
+        <li>डाउनलोड हुई <code>Pump.Ledger_2.0.2_x64-setup.exe</code> फ़ाइल पर डबल-क्लिक करें।</li>
+        <li>अगर पहली बार Windows <em>"Windows protected your PC"</em> दिखाए, तो <strong>More info → Run anyway</strong> पर क्लिक करें।</li>
+      </ol>
+    </section>
+
+    <footer>
+      Developed by Hariom Dhangar • <a href="https://github.com/hariomdhangar0708-del/Pump-Management-System" style="color:#60a5fa;text-decoration:none;">GitHub Repository</a>
+    </footer>
+  </div>
+</body>
+</html>
