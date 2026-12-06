@@ -62,9 +62,7 @@
       cursor: pointer;
       white-space: nowrap;
     }
-    .topbar-center-cal:hover {
-      background: #334155;
-    }
+    .topbar-center-cal:hover { background: #334155; }
     .live-dot {
       width: 7px;
       height: 7px;
@@ -111,7 +109,7 @@
     }
     .btn-del:hover { background: #fecaca; }
 
-    /* Non-blocking Toast Banner (replaces blocking alert() in Electron) */
+    /* Non-blocking Toast Banner */
     .toast-banner {
       position: fixed;
       bottom: 16px;
@@ -176,7 +174,7 @@
       background: #f9fafb;
     }
 
-    /* 2-Column / 3-Column Summary Cards */
+    /* Summary Cards */
     .cards-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
@@ -259,7 +257,7 @@
       color: #1e3a8a;
     }
 
-    /* Classic Compact HTML Table (No Wide Gaps) */
+    /* Classic Compact HTML Table */
     .table-wrap {
       width: 100%;
       overflow-x: auto;
@@ -304,9 +302,9 @@
       border-color: #2563eb;
       background: #eff6ff;
     }
-    /* Compact Fixed Widths for Reading Columns (No Wide Space) */
     .col-sn { width: 38px; text-align: center; font-weight: 700; }
     .col-noz { width: 78px; }
+    .col-pt { width: 88px; }
     .col-dsm { width: 135px; }
     .col-read { width: 102px; }
     .col-test { width: 76px; }
@@ -349,10 +347,7 @@
       padding: 2px 7px;
       border-radius: 4px;
     }
-    .dsm-col-center {
-      text-align: center !important;
-      vertical-align: top !important;
-    }
+    .dsm-col-center { text-align: center !important; vertical-align: top !important; }
     .dsm-sign-btn {
       border: 1px solid #86efac;
       background: #dcfce7;
@@ -366,11 +361,7 @@
       min-width: 24px;
       margin-right: 3px;
     }
-    .dsm-sign-btn.minus {
-      border-color: #fecaca;
-      background: #fee2e2;
-      color: #b91c1c;
-    }
+    .dsm-sign-btn.minus { border-color: #fecaca; background: #fee2e2; color: #b91c1c; }
     .dsm-mini-name {
       position: absolute;
       right: 100%;
@@ -395,36 +386,14 @@
       font-weight: 600 !important;
       background: #ffffff !important;
     }
-    .dsm-minus-del {
-      position: absolute;
-      left: 100%;
-      margin-left: 123px;
-    }
-    .dsm-mini-inp {
-      width: 82px !important;
-      text-align: center;
-      padding: 4px 5px !important;
-      font-size: 12px !important;
-    }
-    .dsm-entry-list {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      align-items: center;
-    }
-    .dsm-entry-row {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
+    .dsm-minus-del { position: absolute; left: 100%; margin-left: 123px; }
+    .dsm-mini-inp { width: 82px !important; text-align: center; padding: 4px 5px !important; font-size: 12px !important; }
+    .dsm-entry-list { width: 100%; display: flex; flex-direction: column; gap: 4px; align-items: center; }
+    .dsm-entry-row { position: relative; display: inline-flex; align-items: center; justify-content: center; }
     .dsm-mini-del {
       position: absolute;
       left: 100%;
       margin-left: 4px;
-    }
-    .dsm-mini-del {
       border: 1px solid #fecaca;
       background: #fee2e2;
       color: #b91c1c;
@@ -436,13 +405,7 @@
       line-height: 1.2;
     }
     .dsm-mini-del:hover { background: #fecaca; }
-    .dsm-action-pair {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      margin-top: 2px;
-    }
+    .dsm-action-pair { display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin-top: 2px; }
     .dsm-mini-add {
       min-width: 68px;
       width: 68px;
@@ -458,34 +421,12 @@
       line-height: 1.2;
       white-space: nowrap;
     }
-    .dsm-mini-add.plus-btn {
-      border-color: #86efac;
-      background: #f0fdf4;
-      color: #15803d;
-    }
+    .dsm-mini-add.plus-btn { border-color: #86efac; background: #f0fdf4; color: #15803d; }
     .dsm-mini-add.plus-btn:hover { background: #dcfce7; }
-    .dsm-mini-add.minus-btn {
-      border-color: #fecaca;
-      background: #fef2f2;
-      color: #b91c1c;
-    }
+    .dsm-mini-add.minus-btn { border-color: #fecaca; background: #fef2f2; color: #b91c1c; }
     .dsm-mini-add.minus-btn:hover { background: #fee2e2; }
-    .dsm-final-net {
-      margin-top: 3px;
-      padding-top: 4px;
-      border-top: 1px dashed #94a3b8;
-      color: #15803d;
-      font-size: 13px;
-      font-weight: 800;
-    }
-    .dsm-final-cred {
-      margin-top: 3px;
-      padding-top: 4px;
-      border-top: 1px dashed #94a3b8;
-      color: #b91c1c;
-      font-size: 13px;
-      font-weight: 800;
-    }
+    .dsm-final-net { margin-top: 3px; padding-top: 4px; border-top: 1px dashed #94a3b8; color: #15803d; font-size: 13px; font-weight: 800; }
+    .dsm-final-cred { margin-top: 3px; padding-top: 4px; border-top: 1px dashed #94a3b8; color: #b91c1c; font-size: 13px; font-weight: 800; }
 
     /* Side Drawer */
     .overlay {
@@ -519,13 +460,7 @@
       justify-content: space-between;
       font-weight: 800;
     }
-    .drawer-list {
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      overflow-y: auto;
-    }
+    .drawer-list { padding: 10px; display: flex; flex-direction: column; gap: 7px; overflow-y: auto; }
     .drawer-btn {
       width: 100%;
       text-align: left;
@@ -556,7 +491,7 @@
       background: #fff;
       border-radius: 8px;
       width: 100%;
-      max-width: 600px;
+      max-width: 640px;
       max-height: 88vh;
       display: flex;
       flex-direction: column;
@@ -571,25 +506,9 @@
       align-items: center;
       font-weight: 800;
     }
-    .modal-content {
-      padding: 14px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .modal-bottom {
-      padding: 9px 14px;
-      background: #f8fafc;
-      border-top: 1px solid #d1d5db;
-      text-align: right;
-    }
-    .chip-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 6px;
-    }
+    .modal-content { padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .modal-bottom { padding: 9px 14px; background: #f8fafc; border-top: 1px solid #d1d5db; text-align: right; }
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
     .chip {
       background: #e5e7eb;
       padding: 4px 8px;
@@ -600,13 +519,7 @@
       align-items: center;
       gap: 5px;
     }
-    .chip button {
-      border: none;
-      background: transparent;
-      cursor: pointer;
-      padding: 0;
-      font-size: 12px;
-    }
+    .chip button { border: none; background: transparent; cursor: pointer; padding: 0; font-size: 12px; }
     .cal-date-chip {
       padding: 5px 9px;
       border-radius: 5px;
@@ -617,14 +530,59 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .cal-date-chip.active {
-      background: #1e3a8a;
-      color: #fff;
-      border-color: #1e3a8a;
+    .cal-date-chip.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+
+    /* Full-Page Master Setup */
+    .master-page-wrap {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 10px;
+      display: none;
+    }
+    .master-page-wrap.show { display: block; }
+    .mpd-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr));
+      gap: 10px;
+    }
+    .mpd-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+      padding: 10px;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+    .mpd-sides {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .mpd-side-box {
+      background: #fff;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      padding: 8px;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+    .noz-pill-chk {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 4px;
+      padding: 3px 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      margin: 2px;
     }
 
     @media print {
-      .topbar, .nav-tabs, .btn, .btn-del, .drawer, .overlay, .modal-wrap, .toast-banner { display: none !important; }
+      .topbar, .nav-tabs, .btn, .btn-del, .drawer, .overlay, .modal-wrap, .toast-banner, .master-page-wrap { display: none !important; }
       body { background: #fff; }
       .card-box { border: 1px solid #000; }
     }
@@ -639,7 +597,7 @@
   <div class="topbar">
     <div class="topbar-group">
       <button type="button" class="btn btn-menu" onclick="toggleDrawer(true)">☰ Menu</button>
-      <button type="button" class="btn btn-save" onclick="manualSave()">💾 Save</button>
+      <button type="button" class="btn btn-save" onclick="manualSave()" title="Save (Ctrl + S)">💾 Save</button>
       <span class="brand-name" id="headerTitle">Pump Ledger</span>
     </div>
 
@@ -658,7 +616,7 @@
   </div>
 
   <!-- Main Content -->
-  <div class="main-wrap">
+  <div class="main-wrap" id="mainWrap">
     <!-- Shift Info Strip (Locked to Today's Date for Data Entry) -->
     <div class="meta-strip">
       <div class="meta-inputs">
@@ -681,16 +639,20 @@
     <!-- Summary Cards -->
     <div class="cards-grid" id="summaryCards"></div>
 
-    <!-- 3 Tabs -->
+    <!-- Navigation Tabs -->
     <div class="nav-tabs">
       <button type="button" class="nav-tab active" id="tab-sales" onclick="switchTab('sales')">1. Daily Sales Sheet</button>
       <button type="button" class="nav-tab" id="tab-dsm" onclick="switchTab('dsm')">2. DSM Wise Report</button>
       <button type="button" class="nav-tab" id="tab-party" onclick="switchTab('party')">3. Party Deposit &amp; Credit</button>
+      <button type="button" class="nav-tab" id="tab-fullday" onclick="switchTab('fullday')">4. Full Day Report</button>
     </div>
 
     <!-- Tab Body -->
     <div id="tabBody"></div>
   </div>
+
+  <!-- Full-Page Master Setup View -->
+  <div class="master-page-wrap" id="masterPageWrap"></div>
 
   <!-- Drawer -->
   <div class="overlay" id="drawerOverlay" onclick="toggleDrawer(false)"></div>
@@ -701,12 +663,12 @@
     </div>
     <div class="drawer-list">
       <button type="button" class="drawer-btn" onclick="toggleDrawer(false); saveShiftToHistory()">📌 Save Current Shift to History</button>
-      <button type="button" class="drawer-btn" onclick="toggleDrawer(false); openHistoryModal()">📂 Saved Shifts History</button>
-      <button type="button" class="drawer-btn" onclick="toggleDrawer(false); document.getElementById('importFile').click()">📂 Open File</button>
+      <button type="button" class="drawer-btn" onclick="toggleDrawer(false); openHistoryModal()">📂 Shifts History</button>
+      <button type="button" class="drawer-btn" onclick="toggleDrawer(false); openFilePickerFromComputer()">📂 Open File</button>
       <input type="file" id="importFile" accept=".json" style="display:none" onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="importJsonBackup(event)" />
-      <button type="button" class="drawer-btn" onclick="toggleDrawer(false); exportJsonBackup()">💾 Save As</button>
+      <button type="button" class="drawer-btn" onclick="toggleDrawer(false); saveAsNewFile()">💾 Save As</button>
       <button type="button" class="drawer-btn" onclick="toggleDrawer(false); window.print()">🖨️ Print Shift Sheet</button>
-      <button type="button" class="drawer-btn" onclick="toggleDrawer(false); openMasterModal()">⚙️ Master Setup Settings</button>
+      <button type="button" class="drawer-btn" onclick="toggleDrawer(false); openMasterFullPage()">⚙️ Master Setup Settings</button>
     </div>
   </div>
 
@@ -727,12 +689,18 @@
   <script>
     const STORAGE_KEY = 'pump_ledger_offline_v1';
     const HISTORY_KEY = 'pump_ledger_history_v1';
+    const FILE_META_KEY = 'pump_ledger_saved_files_v1';
+    const IDB_NAME = 'PumpLedgerHandlesDB';
+    const IDB_STORE = 'handles';
 
     let activeTab = 'sales';
+    let masterViewOpen = false;
     let undoStack = [];
     let redoStack = [];
     let toastTimer = null;
     let pendingUndoSnapshot = null;
+    let activeFileHandle = null;
+    let activeFileName = '';
 
     function getTodayISO() {
       const now = new Date();
@@ -740,6 +708,14 @@
       const m = String(now.getMonth() + 1).padStart(2, '0');
       const d = String(now.getDate()).padStart(2, '0');
       return `${y}-${m}-${d}`;
+    }
+
+    function escAttr(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
     }
 
     function updateRealTimeHeader() {
@@ -760,7 +736,6 @@
       });
       el.textContent = `${dateStr} | ${timeStr}`;
 
-      // Keep active entry date locked to Today
       const today = getTodayISO();
       const dateInput = document.getElementById('shiftDate');
       if (dateInput && dateInput.value !== today) {
@@ -782,7 +757,44 @@
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         el.classList.remove('show');
-      }, 2400);
+      }, 2600);
+    }
+
+    /* IndexedDB for FileSystemFileHandle persistence */
+    function openHandleDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject('No IDB');
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains(IDB_STORE)) {
+            req.result.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function storeFileHandle(key, handle) {
+      try {
+        const db = await openHandleDB();
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(handle, key);
+      } catch (e) {}
+    }
+
+    async function fetchFileHandle(key) {
+      try {
+        const db = await openHandleDB();
+        return await new Promise((resolve) => {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).get(key);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (e) {
+        return null;
+      }
     }
 
     function getDefaultState() {
@@ -794,64 +806,142 @@
           shift: 'Morning (Shift A)',
           manager: ''
         },
+        fuelTypes: [
+          { key: 'MS', name: 'MS (Petrol)', icon: '⛽', rate: 114.79 },
+          { key: 'Speed', name: 'Speed (Power)', icon: '⚡', rate: 124.53 },
+          { key: 'HSD', name: 'HSD (Diesel)', icon: '🚛', rate: 92.40 }
+        ],
         rates: {
           MS: 114.79,
           Speed: 124.53,
           HSD: 92.40
         },
+        mpds: [
+          { id: 'mpd1', name: 'MPD 1', sideAName: 'Point 1', sideBName: 'Point 2' },
+          { id: 'mpd2', name: 'MPD 2', sideAName: 'Point 3', sideBName: 'Point 4' }
+        ],
         dsmList: ['Ramesh', 'Suresh', 'Mahesh', 'Dinesh'],
         partyList: ['Sharma Transport', 'Patel Construction', 'Verma Logistics', 'Cash Party'],
         shiftList: ['Morning (Shift A)', 'Evening (Shift B)', 'Night (Shift C)', 'Full Day (24 Hr)'],
+        paymentModes: ['Cash', 'Credit', 'UPI', 'UFill', 'POS', 'Wallet / Fleet Card', 'Bank Transfer', 'Cheque'],
+        oilMaster: [
+          { id: 'om1', name: '2T Oil Pouch', packSize: '40 ml', stock: 100, rate: 45 },
+          { id: 'om2', name: 'MAK 4T Plus', packSize: '900 ml', stock: 50, rate: 340 },
+          { id: 'om3', name: 'Diesel Engine Oil', packSize: '1 Litre', stock: 40, rate: 420 }
+        ],
         dsmShowProducts: false,
         dsmProductUnit: 'L',
         nozzles: {
           MS: [
-            { id: 'ms1', name: 'MS-1', dsm: 'Ramesh', open: 2525.01, close: 2563.00, test: 5.00 },
-            { id: 'ms2', name: 'MS-2', dsm: 'Suresh', open: 2530.00, close: 2563.00, test: 0 },
-            { id: 'ms3', name: 'MS-3', dsm: '', open: 0, close: 0, test: 0 },
-            { id: 'ms4', name: 'MS-4', dsm: '', open: 0, close: 0, test: 0 }
+            { id: 'ms1', name: 'MS-1', point: 1, dsm: 'Ramesh', open: 2525.01, close: 2563.00, test: 5.00 },
+            { id: 'ms2', name: 'MS-2', point: 2, dsm: 'Suresh', open: 2530.00, close: 2563.00, test: 0 },
+            { id: 'ms3', name: 'MS-3', point: 3, dsm: '', open: 0, close: 0, test: 0 },
+            { id: 'ms4', name: 'MS-4', point: 4, dsm: '', open: 0, close: 0, test: 0 }
           ],
           Speed: [
-            { id: 'sp1', name: 'Speed-1', dsm: '', open: 0, close: 0, test: 0 },
-            { id: 'sp2', name: 'Speed-2', dsm: '', open: 0, close: 0, test: 0 }
+            { id: 'sp1', name: 'Speed-1', point: 1, dsm: 'Ramesh', open: 0, close: 0, test: 0 },
+            { id: 'sp2', name: 'Speed-2', point: 2, dsm: 'Suresh', open: 0, close: 0, test: 0 }
           ],
           HSD: [
-            { id: 'hsd1', name: 'HSD-1', dsm: 'Ramesh', open: 10500.00, close: 11200.00, test: 0 },
-            { id: 'hsd2', name: 'HSD-2', dsm: 'Suresh', open: 8400.00, close: 8950.00, test: 0 }
+            { id: 'hsd1', name: 'HSD-1', point: 1, dsm: 'Ramesh', open: 10500.00, close: 11200.00, test: 0 },
+            { id: 'hsd2', name: 'HSD-2', point: 2, dsm: 'Suresh', open: 8400.00, close: 8950.00, test: 0 }
           ]
         },
         oils: [
-          { id: 'oil1', name: '2T Oil Pouch', dsm: '', open: 0, close: 0, qty: 0, rate: 45 }
+          { id: 'oil1', point: 1, name: '2T Oil Pouch', dsm: 'Ramesh', open: 0, close: 0, qty: 0, rate: 45, customAmount: null }
         ],
         dsmRows: [
-          { id: 'dr1', dsm: 'Ramesh', credit: 25000 },
-          { id: 'dr2', dsm: 'Suresh', credit: 12000 }
+          { id: 'dr1', point: 1, dsm: 'Ramesh', credit: 25000 },
+          { id: 'dr2', point: 2, dsm: 'Suresh', credit: 12000 }
         ],
         extraCash: 0,
         extraCashList: [{ name: '', amount: 0, sign: '+' }],
         creditMinus: 0,
         creditMinusList: [{ name: '', amount: 0, sign: '-' }],
         partyRows: [
-          { id: 'pr1', party: 'Sharma Transport', mode: 'Cash', amount: 1000, remark: 'Old Balance' },
-          { id: 'pr2', party: 'Patel Construction', mode: 'Credit', amount: 37000, remark: 'Diesel Slip' }
+          { id: 'pr1', party: 'Sharma Transport', mode: 'Cash', customMode: '', amount: 1000, remark: 'Old Balance' },
+          { id: 'pr2', party: 'Patel Construction', mode: 'Credit', customMode: '', amount: 37000, remark: 'Diesel Slip' }
         ]
       };
+    }
+
+    function migrateState(parsed) {
+      const def = getDefaultState();
+      const s = Object.assign({}, def, parsed);
+      s.meta = Object.assign({}, def.meta, parsed.meta || {}, { date: getTodayISO() });
+      s.rates = Object.assign({}, def.rates, parsed.rates || {});
+
+      if (!Array.isArray(s.fuelTypes) || !s.fuelTypes.length) {
+        s.fuelTypes = def.fuelTypes.map(ft => ({
+          ...ft,
+          rate: s.rates[ft.key] !== undefined ? s.rates[ft.key] : ft.rate
+        }));
+      }
+      s.fuelTypes.forEach(ft => {
+        if (s.rates[ft.key] === undefined) s.rates[ft.key] = parseFloat(ft.rate) || 0;
+        else ft.rate = s.rates[ft.key];
+        if (!s.nozzles[ft.key]) s.nozzles[ft.key] = [];
+      });
+
+      if (!Array.isArray(s.mpds) || !s.mpds.length) s.mpds = def.mpds;
+      if (!Array.isArray(s.paymentModes) || !s.paymentModes.length) s.paymentModes = def.paymentModes;
+      if (!Array.isArray(s.oilMaster)) s.oilMaster = def.oilMaster;
+      if (!Array.isArray(s.oils)) s.oils = [];
+      s.oils = s.oils.map(o => ({ point: 1, customAmount: null, ...o }));
+      if (!Array.isArray(s.dsmRows)) s.dsmRows = [];
+      s.dsmRows = s.dsmRows.map((r, i) => ({ point: r.point || (i + 1), ...r }));
+      if (!Array.isArray(s.partyRows)) s.partyRows = [];
+      s.partyRows = s.partyRows.map(p => ({
+        customMode: '',
+        ...p,
+        mode: p.mode === 'Online/UPI' ? 'UPI' : (p.mode || 'Cash')
+      }));
+      return s;
     }
 
     let state = loadState();
 
     function loadState() {
-      const today = getTodayISO();
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = Object.assign(getDefaultState(), JSON.parse(raw));
-          if (!parsed.meta) parsed.meta = {};
-          parsed.meta.date = today;
-          return parsed;
-        }
+        if (raw) return migrateState(JSON.parse(raw));
       } catch (e) {}
       return getDefaultState();
+    }
+
+    function getAllPoints() {
+      const pts = [];
+      (state.mpds || []).forEach((mpd, idx) => {
+        const p1 = idx * 2 + 1;
+        const p2 = idx * 2 + 2;
+        pts.push({ num: p1, label: `Point ${p1}`, desc: `${mpd.name || 'MPD ' + (idx + 1)} (Side A)` });
+        pts.push({ num: p2, label: `Point ${p2}`, desc: `${mpd.name || 'MPD ' + (idx + 1)} (Side B)` });
+      });
+      return pts;
+    }
+
+    function getDsmForPoint(pointNum) {
+      const p = parseInt(pointNum, 10);
+      if (!p) return '';
+      const row = (state.dsmRows || []).find(r => parseInt(r.point, 10) === p && r.dsm);
+      return row ? row.dsm : '';
+    }
+
+    function syncPointDsmToSales(pointNum, dsmName) {
+      const p = parseInt(pointNum, 10);
+      if (!p) return;
+      (state.fuelTypes || []).forEach(ft => {
+        (state.nozzles[ft.key] || []).forEach(r => {
+          if (parseInt(r.point, 10) === p) {
+            r.dsm = dsmName;
+          }
+        });
+      });
+      (state.oils || []).forEach(o => {
+        if (parseInt(o.point, 10) === p) {
+          o.dsm = dsmName;
+        }
+      });
     }
 
     function pushUndoSnapshot() {
@@ -863,9 +953,7 @@
     }
 
     function captureEditStart() {
-      if (!pendingUndoSnapshot) {
-        pendingUndoSnapshot = JSON.stringify(state);
-      }
+      if (!pendingUndoSnapshot) pendingUndoSnapshot = JSON.stringify(state);
     }
 
     function commitEditEnd() {
@@ -887,36 +975,120 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         const statusEl = document.getElementById('saveStatus');
-        if (statusEl) statusEl.textContent = 'Saved locally at ' + now;
+        if (statusEl) {
+          statusEl.textContent = activeFileName
+            ? `Saved locally (${now}) • File: ${activeFileName}`
+            : `Saved locally at ${now}`;
+        }
       } catch (e) {}
       updateUndoRedo();
     }
 
     function enforceTodayDate(val) {
       const today = getTodayISO();
-      if (val !== today) {
-        showToast('Entry is allowed only for Today (' + today + ')!', true);
-      }
+      if (val !== today) showToast('Entry is allowed only for Today (' + today + ')!', true);
       state.meta.date = today;
       const inp = document.getElementById('shiftDate');
-      if (inp) {
-        inp.value = today;
-        inp.min = today;
-        inp.max = today;
-      }
+      if (inp) { inp.value = today; inp.min = today; inp.max = today; }
       persistOnly();
     }
 
-    function manualSave() {
+    function recordSavedFileMeta(fileName) {
+      const today = getTodayISO();
+      const list = JSON.parse(localStorage.getItem(FILE_META_KEY) || '[]');
+      const idx = list.findIndex(x => x.date === today && x.shift === state.meta.shift);
+      const rec = {
+        date: today,
+        shift: state.meta.shift,
+        fileName: fileName,
+        savedAt: new Date().toLocaleString('en-IN')
+      };
+      if (idx !== -1) list.splice(idx, 1);
+      list.unshift(rec);
+      localStorage.setItem(FILE_META_KEY, JSON.stringify(list));
+    }
+
+    async function writeStateToHandle(handle) {
+      const jsonText = JSON.stringify(state, null, 2);
+      const writable = await handle.createWritable();
+      await writable.write(jsonText);
+      await writable.close();
+      activeFileHandle = handle;
+      activeFileName = handle.name;
+      const handleKey = `${state.meta.date}__${state.meta.shift}`;
+      await storeFileHandle(handleKey, handle);
+      recordSavedFileMeta(handle.name);
+    }
+
+    async function saveAsNewFile() {
       state.meta.date = getTodayISO();
       commitEditEnd();
-      saveShiftToHistory(true);
+      const suggested = `Pump_Ledger_${state.meta.date}_${state.meta.shift.replace(/[^a-zA-Z0-9]/g, '_')}.json`;
+      if (window.showSaveFilePicker) {
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: suggested,
+            types: [{ description: 'Pump Ledger JSON File', accept: { 'application/json': ['.json'] } }]
+          });
+          await writeStateToHandle(handle);
+          saveShiftToHistory(true, handle.name);
+          persistOnly();
+          showToast('💾 Saved to: ' + handle.name);
+          return true;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return false;
+        }
+      }
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = suggested;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      activeFileName = suggested;
+      recordSavedFileMeta(suggested);
+      saveShiftToHistory(true, suggested);
       persistOnly();
-      showToast('✓ Today (' + state.meta.date + ') — ' + (state.meta.shift || 'Shift') + ' saved offline!');
+      showToast('💾 Downloaded backup: ' + suggested);
+      return true;
+    }
+
+    async function manualSave() {
+      state.meta.date = getTodayISO();
+      commitEditEnd();
       if (document.activeElement && typeof document.activeElement.blur === 'function') {
         document.activeElement.blur();
       }
+      if (activeFileHandle) {
+        try {
+          const perm = await activeFileHandle.queryPermission({ mode: 'readwrite' });
+          if (perm === 'granted' || (await activeFileHandle.requestPermission({ mode: 'readwrite' })) === 'granted') {
+            await writeStateToHandle(activeFileHandle);
+            saveShiftToHistory(true, activeFileHandle.name);
+            persistOnly();
+            showToast('✓ Auto-saved to ' + activeFileHandle.name);
+            return;
+          }
+        } catch (e) {}
+      }
+      // First time Save: ask computer location just like MS Excel
+      const ok = await saveAsNewFile();
+      if (!ok) {
+        saveShiftToHistory(true);
+        persistOnly();
+        showToast('✓ Saved locally in app storage');
+      }
     }
+
+    // Ctrl + S keyboard shortcut
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        manualSave();
+      }
+    });
 
     function updateUndoRedo() {
       document.getElementById('btnUndo').disabled = undoStack.length === 0;
@@ -926,8 +1098,7 @@
     function undo() {
       if (!undoStack.length) return;
       redoStack.push(JSON.stringify(state));
-      state = JSON.parse(undoStack.pop());
-      state.meta.date = getTodayISO();
+      state = migrateState(JSON.parse(undoStack.pop()));
       persistOnly();
       renderAll();
     }
@@ -935,8 +1106,7 @@
     function redo() {
       if (!redoStack.length) return;
       undoStack.push(JSON.stringify(state));
-      state = JSON.parse(redoStack.pop());
-      state.meta.date = getTodayISO();
+      state = migrateState(JSON.parse(redoStack.pop()));
       persistOnly();
       renderAll();
     }
@@ -958,108 +1128,110 @@
       return { netL, amount };
     }
 
+    function calcOilItem(o) {
+      const open = parseFloat(o.open) || 0;
+      const close = parseFloat(o.close) || 0;
+      const q = (open > 0 || close > 0) ? Math.max(0, open - close) : (parseFloat(o.qty) || 0);
+      const autoAmt = q * (parseFloat(o.rate) || 0);
+      const amt = (o.customAmount !== null && o.customAmount !== undefined && o.customAmount !== '') ? (parseFloat(o.customAmount) || 0) : autoAmt;
+      return { q, amt };
+    }
+
     function getTotals() {
-      const fuelStats = {
-        MS: { liters: 0, amount: 0 },
-        Speed: { liters: 0, amount: 0 },
-        HSD: { liters: 0, amount: 0 }
-      };
+      const fuelStats = {};
       const dsmBreakdown = {};
-      state.dsmList.forEach(name => {
-        dsmBreakdown[name] = { MS_L: 0, MS_A: 0, Speed_L: 0, Speed_A: 0, HSD_L: 0, HSD_A: 0, Oil_L: 0, Oil_A: 0, total: 0 };
+      (state.dsmList || []).forEach(name => {
+        dsmBreakdown[name] = { byFuel: {}, Oil_L: 0, Oil_A: 0, total: 0 };
       });
 
-      ['MS', 'Speed', 'HSD'].forEach(type => {
-        const rate = state.rates[type] || 0;
-        (state.nozzles[type] || []).forEach(r => {
+      let totalFuelSales = 0;
+      (state.fuelTypes || []).forEach(ft => {
+        const key = ft.key;
+        const rate = parseFloat(state.rates[key] !== undefined ? state.rates[key] : ft.rate) || 0;
+        fuelStats[key] = { key, name: ft.name, icon: ft.icon || '⛽', liters: 0, amount: 0, rate };
+
+        (state.nozzles[key] || []).forEach(r => {
           const { netL, amount } = calcNozzle(r, rate);
-          fuelStats[type].liters += netL;
-          fuelStats[type].amount += amount;
+          fuelStats[key].liters += netL;
+          fuelStats[key].amount += amount;
+          totalFuelSales += amount;
           if (r.dsm) {
-            if (!dsmBreakdown[r.dsm]) {
-              dsmBreakdown[r.dsm] = { MS_L: 0, MS_A: 0, Speed_L: 0, Speed_A: 0, HSD_L: 0, HSD_A: 0, Oil_L: 0, Oil_A: 0, total: 0 };
-            }
-            dsmBreakdown[r.dsm][type + '_L'] += netL;
-            dsmBreakdown[r.dsm][type + '_A'] += amount;
+            if (!dsmBreakdown[r.dsm]) dsmBreakdown[r.dsm] = { byFuel: {}, Oil_L: 0, Oil_A: 0, total: 0 };
+            if (!dsmBreakdown[r.dsm].byFuel[key]) dsmBreakdown[r.dsm].byFuel[key] = { L: 0, A: 0 };
+            dsmBreakdown[r.dsm].byFuel[key].L += netL;
+            dsmBreakdown[r.dsm].byFuel[key].A += amount;
             dsmBreakdown[r.dsm].total += amount;
           }
         });
       });
 
-      function calcOil(o) {
-        const open = parseFloat(o.open) || 0;
-        const close = parseFloat(o.close) || 0;
-        if (open > 0 || close > 0) {
-          return Math.max(0, open - close);
-        }
-        return parseFloat(o.qty) || 0;
-      }
-
       let oilQty = 0, oilAmount = 0;
       (state.oils || []).forEach(o => {
-        const q = calcOil(o);
+        const { q, amt } = calcOilItem(o);
         o.qty = q;
-        const amt = q * (parseFloat(o.rate) || 0);
         oilQty += q;
         oilAmount += amt;
         if (o.dsm) {
-          if (!dsmBreakdown[o.dsm]) {
-            dsmBreakdown[o.dsm] = { MS_L: 0, MS_A: 0, Speed_L: 0, Speed_A: 0, HSD_L: 0, HSD_A: 0, Oil_L: 0, Oil_A: 0, total: 0 };
-          }
+          if (!dsmBreakdown[o.dsm]) dsmBreakdown[o.dsm] = { byFuel: {}, Oil_L: 0, Oil_A: 0, total: 0 };
           dsmBreakdown[o.dsm].Oil_L += q;
           dsmBreakdown[o.dsm].Oil_A += amt;
           dsmBreakdown[o.dsm].total += amt;
         }
       });
 
-      const totalShiftSales = fuelStats.MS.amount + fuelStats.Speed.amount + fuelStats.HSD.amount + oilAmount;
+      const totalShiftSales = totalFuelSales + oilAmount;
 
+      // STRICT RULE: Only 'Cash' mode goes into partyCash (for DSM Net Cash). Credit/Online never touch DSM Credit!
       let partyCash = 0, partyCredit = 0, partyOnline = 0;
+      const modeTotals = {};
       (state.partyRows || []).forEach(p => {
         const amt = parseFloat(p.amount) || 0;
+        const displayMode = p.mode === 'Other' ? (p.customMode || 'Other') : (p.mode || 'Cash');
+        modeTotals[displayMode] = (modeTotals[displayMode] || 0) + amt;
         if (p.mode === 'Cash') partyCash += amt;
         else if (p.mode === 'Credit') partyCredit += amt;
         else partyOnline += amt;
       });
       const totalParty = partyCash + partyCredit + partyOnline;
 
-      return { fuelStats, oilQty, oilAmount, totalShiftSales, dsmBreakdown, partyCash, partyCredit, partyOnline, totalParty };
+      return { fuelStats, oilQty, oilAmount, totalShiftSales, dsmBreakdown, partyCash, partyCredit, partyOnline, totalParty, modeTotals };
     }
 
     function switchTab(tab) {
       activeTab = tab;
-      ['sales', 'dsm', 'party'].forEach(t => {
-        document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+      ['sales', 'dsm', 'party', 'fullday'].forEach(t => {
+        const el = document.getElementById('tab-' + t);
+        if (el) el.classList.toggle('active', t === tab);
       });
       renderTab();
     }
 
     function updateMeta(key, val) {
-      if (key === 'date') {
-        enforceTodayDate(val);
-        return;
-      }
+      if (key === 'date') { enforceTodayDate(val); return; }
       pushUndoSnapshot();
       state.meta[key] = val;
+      if (key === 'shift') {
+        activeFileHandle = null;
+        activeFileName = '';
+      }
       persistOnly();
       document.getElementById('headerTitle').textContent = state.meta.pumpName || 'Pump Ledger';
     }
 
     function renderCards() {
       const t = getTotals();
+      const fuelCards = (state.fuelTypes || []).map(ft => {
+        const st = t.fuelStats[ft.key] || { liters: 0, amount: 0 };
+        return `
+          <div class="stat-card">
+            <div class="stat-title">${escAttr(ft.key)} (${fmtQty(st.liters)} L)</div>
+            <div class="stat-val">₹ ${fmtINR(st.amount)}</div>
+          </div>
+        `;
+      }).join('');
+
       document.getElementById('summaryCards').innerHTML = `
-        <div class="stat-card">
-          <div class="stat-title">MS (${fmtQty(t.fuelStats.MS.liters)} L)</div>
-          <div class="stat-val">₹ ${fmtINR(t.fuelStats.MS.amount)}</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-title">Speed (${fmtQty(t.fuelStats.Speed.liters)} L)</div>
-          <div class="stat-val">₹ ${fmtINR(t.fuelStats.Speed.amount)}</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-title">HSD (${fmtQty(t.fuelStats.HSD.liters)} L)</div>
-          <div class="stat-val">₹ ${fmtINR(t.fuelStats.HSD.amount)}</div>
-        </div>
+        ${fuelCards}
         <div class="stat-card">
           <div class="stat-title">Oil / Lubes</div>
           <div class="stat-val">₹ ${fmtINR(t.oilAmount)}</div>
@@ -1076,38 +1248,35 @@
     }
 
     function renderSalesTab() {
-      const sections = [
-        { key: 'MS', label: '⛽ MS (Petrol) Nozzle Readings' },
-        { key: 'Speed', label: '⚡ Speed (Power) Nozzle Readings' },
-        { key: 'HSD', label: '🚛 HSD (Diesel) Nozzle Readings' }
-      ];
-
       let html = '';
-      sections.forEach(sec => {
-        const rate = state.rates[sec.key] || 0;
-        const rows = state.nozzles[sec.key] || [];
+      const pts = getAllPoints();
+
+      (state.fuelTypes || []).forEach(sec => {
+        const key = sec.key;
+        const rate = parseFloat(state.rates[key] !== undefined ? state.rates[key] : sec.rate) || 0;
+        const rows = state.nozzles[key] || [];
         let subL = 0, subAmt = 0;
 
         const rowsHtml = rows.map((r, idx) => {
           const { netL, amount } = calcNozzle(r, rate);
           subL += netL;
           subAmt += amount;
-          const dsmOpts = `<option value="">-- Select DSM --</option>` + state.dsmList.map(d =>
-            `<option value="${d}" ${r.dsm === d ? 'selected' : ''}>${d}</option>`
+          const dsmOpts = `<option value="">-- Select DSM --</option>` + (state.dsmList || []).map(d =>
+            `<option value="${escAttr(d)}" ${r.dsm === d ? 'selected' : ''}>${escAttr(d)}</option>`
           ).join('');
 
           return `
             <tr>
               <td class="col-sn">${idx + 1}</td>
-              <td class="col-noz"><input type="text" value="${r.name}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateNozzle('${sec.key}', ${idx}, 'name', this.value)" /></td>
-              <td class="col-dsm"><select onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="updateNozzle('${sec.key}', ${idx}, 'dsm', this.value)">${dsmOpts}</select></td>
-              <td class="col-read"><input type="number" step="0.01" style="text-align:center;" value="${r.open}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateNozzle('${sec.key}', ${idx}, 'open', this.value)" /></td>
-              <td class="col-read"><input type="number" step="0.01" style="text-align:center;" value="${r.close}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateNozzle('${sec.key}', ${idx}, 'close', this.value)" /></td>
-              <td class="col-test"><input type="number" step="0.01" style="text-align:center;" value="${r.test}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateNozzle('${sec.key}', ${idx}, 'test', this.value)" /></td>
-              <td class="col-net" id="net-${sec.key}-${idx}">${fmtQty(netL)}</td>
-              <td class="col-rate"><input type="number" step="0.01" style="text-align:center;" class="rate-inp-${sec.key}" value="${rate}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateRate('${sec.key}', this.value, this)" /></td>
-              <td class="col-amt" id="amt-${sec.key}-${idx}">₹ ${fmtINR(amount)}</td>
-              <td class="col-del"><button type="button" class="btn-del" onclick="deleteNozzle('${sec.key}', ${idx})">🗑️</button></td>
+              <td class="col-noz"><input type="text" value="${escAttr(r.name)}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateNozzle('${escAttr(key)}', ${idx}, 'name', this.value)" /></td>
+              <td class="col-dsm"><select onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="updateNozzle('${escAttr(key)}', ${idx}, 'dsm', this.value)">${dsmOpts}</select></td>
+              <td class="col-read"><input type="number" step="0.01" style="text-align:center;" value="${r.open}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateNozzle('${escAttr(key)}', ${idx}, 'open', this.value)" /></td>
+              <td class="col-read"><input type="number" step="0.01" style="text-align:center;" value="${r.close}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateNozzle('${escAttr(key)}', ${idx}, 'close', this.value)" /></td>
+              <td class="col-test"><input type="number" step="0.01" style="text-align:center;" value="${r.test}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateNozzle('${escAttr(key)}', ${idx}, 'test', this.value)" /></td>
+              <td class="col-net" id="net-${key}-${idx}">${fmtQty(netL)}</td>
+              <td class="col-rate"><input type="number" step="0.01" style="text-align:center;" class="rate-inp-${key}" value="${rate}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateRate('${escAttr(key)}', this.value, this)" /></td>
+              <td class="col-amt" id="amt-${key}-${idx}">₹ ${fmtINR(amount)}</td>
+              <td class="col-del"><button type="button" class="btn-del" onclick="deleteNozzle('${escAttr(key)}', ${idx})">🗑️</button></td>
             </tr>
           `;
         }).join('');
@@ -1115,8 +1284,8 @@
         html += `
           <div class="card-box">
             <div class="card-head">
-              <div class="card-head-title">${sec.label}</div>
-              <button type="button" class="btn btn-sm btn-light" onclick="addNozzle('${sec.key}')">+ Add Nozzle</button>
+              <div class="card-head-title">${escAttr(sec.icon || '⛽')} ${escAttr(sec.name || key)} Nozzle Readings</div>
+              <button type="button" class="btn btn-sm btn-light" onclick="addNozzle('${escAttr(key)}')">+ Add Nozzle</button>
             </div>
             <div class="table-wrap">
               <table class="ledger-table">
@@ -1137,10 +1306,10 @@
                 <tbody>${rowsHtml}</tbody>
                 <tfoot>
                   <tr>
-                    <td colspan="6">Sub-Total (${sec.key})</td>
-                    <td class="col-net" id="subL-${sec.key}">${fmtQty(subL)} L</td>
+                    <td colspan="6">Sub-Total (${escAttr(key)})</td>
+                    <td class="col-net" id="subL-${key}">${fmtQty(subL)} L</td>
                     <td></td>
-                    <td class="col-amt" id="subAmt-${sec.key}">₹ ${fmtINR(subAmt)}</td>
+                    <td class="col-amt" id="subAmt-${key}">₹ ${fmtINR(subAmt)}</td>
                     <td></td>
                   </tr>
                 </tfoot>
@@ -1150,34 +1319,40 @@
         `;
       });
 
-      // Oil & Lubricants (Opening & Closing based Qty, no Testing column)
+      // Oil & Lubricants (Point-wise + Master Oil Select + Editable Rate & Amount)
       let oilTotal = 0;
+      const oilMasterDatalist = (state.oilMaster || []).map(om =>
+        `<option value="${escAttr(om.name)}">${escAttr(om.name)} (${escAttr(om.packSize)}) — ₹${om.rate}</option>`
+      ).join('');
+
       const oilHtml = (state.oils || []).map((o, idx) => {
-        const openVal = parseFloat(o.open) || 0;
-        const closeVal = parseFloat(o.close) || 0;
-        const hasOC = openVal > 0 || closeVal > 0;
-        const q = hasOC ? Math.max(0, openVal - closeVal) : (parseFloat(o.qty) || 0);
-        const amt = q * (parseFloat(o.rate) || 0);
+        const { q, amt } = calcOilItem(o);
         oilTotal += amt;
-        const dsmOpts = `<option value="">-- Select DSM --</option>` + state.dsmList.map(d =>
-          `<option value="${d}" ${o.dsm === d ? 'selected' : ''}>${d}</option>`
+        const ptOpts = `<option value="">-- Point --</option>` + pts.map(pt =>
+          `<option value="${pt.num}" ${parseInt(o.point, 10) === pt.num ? 'selected' : ''}>${pt.label}</option>`
         ).join('');
+        const dsmOpts = `<option value="">-- Select DSM --</option>` + (state.dsmList || []).map(d =>
+          `<option value="${escAttr(d)}" ${o.dsm === d ? 'selected' : ''}>${escAttr(d)}</option>`
+        ).join('');
+
         return `
           <tr>
             <td class="col-sn">${idx + 1}</td>
-            <td><input type="text" value="${(o.name || '').replace(/"/g, '&quot;')}" placeholder="Product Name" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOil(${idx}, 'name', this.value)" /></td>
+            <td class="col-pt"><select onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="updateOilPoint(${idx}, this.value)">${ptOpts}</select></td>
+            <td style="min-width:150px;"><input type="text" list="oilMasterDatalist" value="${escAttr(o.name)}" placeholder="Select or Type Oil" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOilName(${idx}, this.value)" /></td>
             <td class="col-dsm"><select onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="updateOil(${idx}, 'dsm', this.value)">${dsmOpts}</select></td>
-            <td class="col-read"><input type="number" step="0.01" style="text-align:center;" value="${openVal}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOil(${idx}, 'open', this.value)" /></td>
-            <td class="col-read"><input type="number" step="0.01" style="text-align:center;" value="${closeVal}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOil(${idx}, 'close', this.value)" /></td>
+            <td class="col-read"><input type="number" step="0.01" style="text-align:center;" value="${parseFloat(o.open) || 0}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOil(${idx}, 'open', this.value)" /></td>
+            <td class="col-read"><input type="number" step="0.01" style="text-align:center;" value="${parseFloat(o.close) || 0}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOil(${idx}, 'close', this.value)" /></td>
             <td class="col-net" id="oilQty-${idx}">${fmtQty(q)}</td>
-            <td class="col-rate"><input type="number" step="0.01" style="text-align:center;" value="${o.rate}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOil(${idx}, 'rate', this.value)" /></td>
-            <td class="col-amt" id="oilAmt-${idx}">₹ ${fmtINR(amt)}</td>
+            <td class="col-rate"><input type="number" step="0.01" style="text-align:center;" id="oilRateInp-${idx}" value="${parseFloat(o.rate) || 0}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOil(${idx}, 'rate', this.value)" /></td>
+            <td class="col-amt"><input type="number" step="0.01" style="text-align:right;" id="oilAmtInp-${idx}" value="${amt.toFixed(2)}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOilCustomAmount(${idx}, this.value)" /></td>
             <td class="col-del"><button type="button" class="btn-del" onclick="deleteOil(${idx})">🗑️</button></td>
           </tr>
         `;
       }).join('');
 
       html += `
+        <datalist id="oilMasterDatalist">${oilMasterDatalist}</datalist>
         <div class="card-box">
           <div class="card-head">
             <div class="card-head-title">🛢️ Oil &amp; Lubricants Sales</div>
@@ -1188,6 +1363,7 @@
               <thead>
                 <tr>
                   <th class="col-sn">S.N.</th>
+                  <th class="col-pt">Point</th>
                   <th>Product / Oil Name</th>
                   <th class="col-dsm">DSM Name</th>
                   <th class="col-read">Opening</th>
@@ -1201,7 +1377,7 @@
               <tbody>${oilHtml}</tbody>
               <tfoot>
                 <tr>
-                  <td colspan="7">Sub-Total (Oil &amp; Lubricants)</td>
+                  <td colspan="8">Sub-Total (Oil &amp; Lubricants)</td>
                   <td class="col-amt" id="oilSubAmt">₹ ${fmtINR(oilTotal)}</td>
                   <td></td>
                 </tr>
@@ -1215,8 +1391,9 @@
     }
 
     function refreshSalesNumbersOnly() {
-      ['MS', 'Speed', 'HSD'].forEach(type => {
-        const rate = state.rates[type] || 0;
+      (state.fuelTypes || []).forEach(ft => {
+        const type = ft.key;
+        const rate = parseFloat(state.rates[type] !== undefined ? state.rates[type] : ft.rate) || 0;
         let subL = 0, subAmt = 0;
         (state.nozzles[type] || []).forEach((r, idx) => {
           const { netL, amount } = calcNozzle(r, rate);
@@ -1235,16 +1412,13 @@
 
       let oilTotal = 0;
       (state.oils || []).forEach((o, idx) => {
-        const openVal = parseFloat(o.open) || 0;
-        const closeVal = parseFloat(o.close) || 0;
-        const q = (openVal > 0 || closeVal > 0) ? Math.max(0, openVal - closeVal) : (parseFloat(o.qty) || 0);
+        const { q, amt } = calcOilItem(o);
         o.qty = q;
-        const amt = q * (parseFloat(o.rate) || 0);
         oilTotal += amt;
         const qEl = document.getElementById(`oilQty-${idx}`);
-        const el = document.getElementById(`oilAmt-${idx}`);
+        const amtInp = document.getElementById(`oilAmtInp-${idx}`);
         if (qEl) qEl.textContent = fmtQty(q);
-        if (el) el.textContent = '₹ ' + fmtINR(amt);
+        if (amtInp && document.activeElement !== amtInp) amtInp.value = amt.toFixed(2);
       });
       const oilSubEl = document.getElementById('oilSubAmt');
       if (oilSubEl) oilSubEl.textContent = '₹ ' + fmtINR(oilTotal);
@@ -1288,24 +1462,23 @@
       const t = getTotals();
       const showProd = !!state.dsmShowProducts;
       const unit = state.dsmProductUnit || 'L';
+      const pts = getAllPoints();
+      const fuels = state.fuelTypes || [];
 
       let productHeadersHtml = '';
       let productFootersHtml = '';
-      let sumMS = 0, sumSpeed = 0, sumHSD = 0, sumOil = 0;
+      const sumByFuel = {};
+      fuels.forEach(ft => { sumByFuel[ft.key] = 0; });
+      let sumOil = 0;
 
       if (showProd) {
-        productHeadersHtml = `
-          <th>MS (${unit})</th>
-          <th>Speed (${unit})</th>
-          <th>HSD (${unit})</th>
-          <th>Oil (₹)</th>
-        `;
+        productHeadersHtml = fuels.map(ft => `<th>${escAttr(ft.key)} (${unit})</th>`).join('') + `<th>Oil (₹)</th>`;
       }
 
       let sumNetCash = 0, sumCredit = 0, sumTotal = 0;
 
       const rowsHtml = (state.dsmRows || []).map((row, idx) => {
-        const b = row.dsm && t.dsmBreakdown[row.dsm] ? t.dsmBreakdown[row.dsm] : { MS_L: 0, MS_A: 0, Speed_L: 0, Speed_A: 0, HSD_L: 0, HSD_A: 0, Oil_A: 0, total: 0 };
+        const b = row.dsm && t.dsmBreakdown[row.dsm] ? t.dsmBreakdown[row.dsm] : { byFuel: {}, Oil_A: 0, total: 0 };
         const dsmTotalSales = b.total;
         const creditVal = parseFloat(row.credit) || 0;
         const netCashVal = dsmTotalSales - creditVal;
@@ -1316,26 +1489,27 @@
 
         let prodCols = '';
         if (showProd) {
-          const vMS = unit === 'L' ? b.MS_L : b.MS_A;
-          const vSp = unit === 'L' ? b.Speed_L : b.Speed_A;
-          const vHsd = unit === 'L' ? b.HSD_L : b.HSD_A;
-          const vOil = b.Oil_A;
-          sumMS += vMS; sumSpeed += vSp; sumHSD += vHsd; sumOil += vOil;
-          prodCols = `
-            <td style="text-align:right;">${unit === '₹' ? '₹ ' : ''}${fmtQty(vMS)}</td>
-            <td style="text-align:right;">${unit === '₹' ? '₹ ' : ''}${fmtQty(vSp)}</td>
-            <td style="text-align:right;">${unit === '₹' ? '₹ ' : ''}${fmtQty(vHsd)}</td>
-            <td style="text-align:right;">₹ ${fmtINR(vOil)}</td>
-          `;
+          prodCols = fuels.map(ft => {
+            const fData = (b.byFuel && b.byFuel[ft.key]) ? b.byFuel[ft.key] : { L: 0, A: 0 };
+            const val = unit === 'L' ? fData.L : fData.A;
+            sumByFuel[ft.key] += val;
+            return `<td style="text-align:right;">${unit === '₹' ? '₹ ' : ''}${fmtQty(val)}</td>`;
+          }).join('') + `<td style="text-align:right;">₹ ${fmtINR(b.Oil_A || 0)}</td>`;
+          sumOil += (b.Oil_A || 0);
         }
 
-        const dsmOpts = `<option value="">-- Select DSM --</option>` + state.dsmList.map(d =>
-          `<option value="${d}" ${row.dsm === d ? 'selected' : ''}>${d}</option>`
+        const ptOpts = `<option value="">-- Pt --</option>` + pts.map(pt =>
+          `<option value="${pt.num}" ${parseInt(row.point, 10) === pt.num ? 'selected' : ''}>${pt.label}</option>`
+        ).join('');
+
+        const dsmOpts = `<option value="">-- Select DSM --</option>` + (state.dsmList || []).map(d =>
+          `<option value="${escAttr(d)}" ${row.dsm === d ? 'selected' : ''}>${escAttr(d)}</option>`
         ).join('');
 
         return `
           <tr>
             <td class="col-sn">${idx + 1}</td>
+            <td class="col-pt"><select onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="updateDsmRow(${idx}, 'point', this.value)">${ptOpts}</select></td>
             <td class="col-dsm"><select onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="updateDsmRow(${idx}, 'dsm', this.value)">${dsmOpts}</select></td>
             ${prodCols}
             <td id="dsmNetCash-${idx}" style="text-align:center; font-weight:700; color:#0369a1;">₹ ${fmtINR(netCashVal)}</td>
@@ -1347,12 +1521,8 @@
       }).join('');
 
       if (showProd) {
-        productFootersHtml = `
-          <td style="text-align:right;">${unit === '₹' ? '₹ ' : ''}${fmtQty(sumMS)}</td>
-          <td style="text-align:right;">${unit === '₹' ? '₹ ' : ''}${fmtQty(sumSpeed)}</td>
-          <td style="text-align:right;">${unit === '₹' ? '₹ ' : ''}${fmtQty(sumHSD)}</td>
-          <td style="text-align:right;">₹ ${fmtINR(sumOil)}</td>
-        `;
+        productFootersHtml = fuels.map(ft => `<td style="text-align:right;">${unit === '₹' ? '₹ ' : ''}${fmtQty(sumByFuel[ft.key])}</td>`).join('') +
+          `<td style="text-align:right;">₹ ${fmtINR(sumOil)}</td>`;
       }
 
       const extraList = getAdjList('extraCashList', 'extraCash');
@@ -1374,8 +1544,8 @@
         const s = entry.sign === '-' ? '-' : '+';
         return `
         <div class="dsm-entry-row">
-          <input type="text" class="dsm-mini-name" placeholder="Name / Detail" value="${(entry.name || '').replace(/"/g, '&quot;')}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateAdjName('extraCashList', ${i}, this.value)" />
-          <button type="button" class="dsm-sign-btn ${s === '-' ? 'minus' : ''}" title="Click to switch + (Add) / - (Minus)" onclick="toggleAdjSign('extraCashList', 'extraCash', ${i})">${s}</button>
+          <input type="text" class="dsm-mini-name" placeholder="Name / Detail" value="${escAttr(entry.name)}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateAdjName('extraCashList', ${i}, this.value)" />
+          <button type="button" class="dsm-sign-btn ${s === '-' ? 'minus' : ''}" title="Click to switch + / -" onclick="toggleAdjSign('extraCashList', 'extraCash', ${i})">${s}</button>
           <input type="number" step="0.01" class="dsm-mini-inp" placeholder="${s === '+' ? '+ Add' : '- Minus'}" value="${entry.amount || ''}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateAdjEntry('extraCashList', 'extraCash', ${i}, this.value)" />
           ${extraList.length > 1 ? `<button type="button" class="dsm-mini-del" title="Remove" onclick="removeAdjEntry('extraCashList', 'extraCash', ${i})">✕</button>` : ''}
         </div>
@@ -1386,9 +1556,9 @@
         const s = entry.sign === '+' ? '+' : '-';
         return `
         <div class="dsm-entry-row">
-          <button type="button" class="dsm-sign-btn ${s === '-' ? 'minus' : ''}" title="Click to switch - (Minus) / + (Add)" onclick="toggleAdjSign('creditMinusList', 'creditMinus', ${i})">${s}</button>
+          <button type="button" class="dsm-sign-btn ${s === '-' ? 'minus' : ''}" title="Click to switch - / +" onclick="toggleAdjSign('creditMinusList', 'creditMinus', ${i})">${s}</button>
           <input type="number" step="0.01" class="dsm-mini-inp" placeholder="${s === '-' ? '- Minus' : '+ Add'}" value="${entry.amount || ''}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateAdjEntry('creditMinusList', 'creditMinus', ${i}, this.value)" />
-          <input type="text" class="dsm-minus-name" placeholder="Name / Detail" value="${(entry.name || '').replace(/"/g, '&quot;')}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateAdjName('creditMinusList', ${i}, this.value)" />
+          <input type="text" class="dsm-minus-name" placeholder="Name / Detail" value="${escAttr(entry.name)}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateAdjName('creditMinusList', ${i}, this.value)" />
           ${minusList.length > 1 ? `<button type="button" class="dsm-mini-del dsm-minus-del" title="Remove" onclick="removeAdjEntry('creditMinusList', 'creditMinus', ${i})">✕</button>` : ''}
         </div>
       `;
@@ -1410,6 +1580,7 @@
               <thead>
                 <tr>
                   <th class="col-sn">S.N.</th>
+                  <th class="col-pt">Point</th>
                   <th class="col-dsm">DSM Name</th>
                   ${productHeadersHtml}
                   <th>Net Cash (₹)</th>
@@ -1421,12 +1592,12 @@
               <tbody>${rowsHtml}</tbody>
               <tfoot>
                 <tr>
-                  <td colspan="2">Total</td>
+                  <td colspan="3">Total</td>
                   ${productFootersHtml}
                   <td class="dsm-col-center">
                     <div id="dsmSumNetCash">₹ ${fmtINR(sumNetCash)}</div>
                     <div class="dsm-calc-stack">
-                      <span class="pill-green" id="dsmPartyCashPill">पार्टी जमा: +₹ ${fmtINR(t.partyCash)}</span>
+                      <span class="pill-green" id="dsmPartyCashPill">पार्टी जमा (Cash): +₹ ${fmtINR(t.partyCash)}</span>
                       <span class="${extraPillClass}" id="dsmJamaPill">समायोजन: ${extraSignStr}</span>
                       <div class="dsm-entry-list" id="extraCashListWrap">${extraInputsHtml}</div>
                       <div class="dsm-action-pair">
@@ -1455,8 +1626,8 @@
             </table>
           </div>
           <div style="padding:9px 12px; background:#f8fafc; border-top:1px solid #e5e7eb; font-size:12px;">
-            <div style="font-weight:700;">कुल पार्टी का टोटल जोड़: ₹ ${fmtINR(t.totalParty)} (जिसमें Cash: ₹ ${fmtINR(t.partyCash)}, Credit: ₹ ${fmtINR(t.partyCredit)})</div>
-            <div style="color:#15803d; font-weight:600; margin-top:2px;">पार्टी कैश का जोड़ (₹ ${fmtINR(t.partyCash)}) Net Cash के नीचे जुड़कर कुल नेट में सुरक्षित है (ऊपर DSM Total में नहीं जुड़ा)।</div>
+            <div style="font-weight:700;">कुल पार्टी एंट्री: ₹ ${fmtINR(t.totalParty)} (Cash: ₹ ${fmtINR(t.partyCash)}, Credit: ₹ ${fmtINR(t.partyCredit)}, Digital/Other: ₹ ${fmtINR(t.partyOnline)})</div>
+            <div style="color:#15803d; font-weight:600; margin-top:2px;">नियम: केवल Party Cash (₹ ${fmtINR(t.partyCash)}) ही Net Cash के नीचे जुड़ा है—Credit या अन्य पेमेंट DSM Credit में नहीं जुड़ते।</div>
           </div>
         </div>
       `;
@@ -1479,8 +1650,7 @@
       const extraList = getAdjList('extraCashList', 'extraCash');
       const minusList = getAdjList('creditMinusList', 'creditMinus');
       const extraCashSigned = sumAdjList(extraList, '+');
-      const jamaTotal = t.partyCash + extraCashSigned;
-      const finalNetCash = sumNetCash + jamaTotal;
+      const finalNetCash = sumNetCash + t.partyCash + extraCashSigned;
       const creditSigned = sumAdjList(minusList, '-');
       const finalCredit = sumCredit + creditSigned;
 
@@ -1496,7 +1666,7 @@
       const fCred = document.getElementById('dsmFinalCred');
 
       if (sNet) sNet.textContent = '₹ ' + fmtINR(sumNetCash);
-      if (pPill) pPill.textContent = 'पार्टी जमा: +₹ ' + fmtINR(t.partyCash);
+      if (pPill) pPill.textContent = 'पार्टी जमा (Cash): +₹ ' + fmtINR(t.partyCash);
       if (jPill) {
         jPill.textContent = 'समायोजन: ' + extraSignStr;
         jPill.className = extraCashSigned >= 0 ? 'pill-green' : 'pill-red';
@@ -1512,27 +1682,37 @@
 
     function renderPartyTab() {
       const t = getTotals();
+      const modes = state.paymentModes || ['Cash', 'Credit', 'UPI', 'UFill', 'POS', 'Wallet / Fleet Card', 'Bank Transfer', 'Cheque'];
+
       const rowsHtml = (state.partyRows || []).map((row, idx) => {
-        const partyOpts = `<option value="">-- Select Party --</option>` + state.partyList.map(p =>
-          `<option value="${p}" ${row.party === p ? 'selected' : ''}>${p}</option>`
+        const partyOpts = `<option value="">-- Select Party --</option>` + (state.partyList || []).map(p =>
+          `<option value="${escAttr(p)}" ${row.party === p ? 'selected' : ''}>${escAttr(p)}</option>`
         ).join('');
+
+        const modeOpts = modes.map(m =>
+          `<option value="${escAttr(m)}" ${row.mode === m ? 'selected' : ''}>${escAttr(m)}</option>`
+        ).join('') + `<option value="Other" ${row.mode === 'Other' ? 'selected' : ''}>Other (Write Custom)</option>`;
+
+        const customBox = row.mode === 'Other'
+          ? `<input type="text" style="margin-top:4px;" placeholder="Enter Custom Mode..." value="${escAttr(row.customMode)}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updatePartyRow(${idx}, 'customMode', this.value)" />`
+          : '';
+
         return `
           <tr>
             <td class="col-sn">${idx + 1}</td>
             <td style="min-width:155px;"><select onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="updatePartyRow(${idx}, 'party', this.value)">${partyOpts}</select></td>
-            <td style="width:130px;">
-              <select onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="updatePartyRow(${idx}, 'mode', this.value)">
-                <option value="Cash" ${row.mode === 'Cash' ? 'selected' : ''}>Cash (जमा)</option>
-                <option value="Credit" ${row.mode === 'Credit' ? 'selected' : ''}>Credit (उधार)</option>
-                <option value="Online/UPI" ${row.mode === 'Online/UPI' ? 'selected' : ''}>Online / UPI</option>
-              </select>
+            <td style="min-width:155px;">
+              <select onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="updatePartyMode(${idx}, this.value)">${modeOpts}</select>
+              ${customBox}
             </td>
             <td style="width:115px;"><input type="number" step="0.01" style="text-align:center;" value="${row.amount}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updatePartyRow(${idx}, 'amount', this.value)" /></td>
-            <td><input type="text" value="${row.remark || ''}" placeholder="Slip / Vehicle No." onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updatePartyRow(${idx}, 'remark', this.value)" /></td>
+            <td><input type="text" value="${escAttr(row.remark)}" placeholder="Slip / Vehicle No." onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updatePartyRow(${idx}, 'remark', this.value)" /></td>
             <td class="col-del"><button type="button" class="btn-del" onclick="deletePartyRow(${idx})">🗑️</button></td>
           </tr>
         `;
       }).join('');
+
+      const modeSummaryStr = Object.entries(t.modeTotals).map(([k, v]) => `${k}: ₹ ${fmtINR(v)}`).join(' | ') || 'No entries';
 
       const html = `
         <div class="card-box">
@@ -1546,7 +1726,7 @@
                 <tr>
                   <th class="col-sn">S.N.</th>
                   <th>Party Name</th>
-                  <th>Mode</th>
+                  <th>Payment Mode</th>
                   <th>Amount (₹)</th>
                   <th>Remark / Slip No.</th>
                   <th class="col-del">Del</th>
@@ -1555,7 +1735,7 @@
               <tbody>${rowsHtml}</tbody>
               <tfoot>
                 <tr>
-                  <td colspan="3" id="partyFooterBreakdown">Total Party Entries (Cash: ₹ ${fmtINR(t.partyCash)} | Credit: ₹ ${fmtINR(t.partyCredit)} | Online: ₹ ${fmtINR(t.partyOnline)})</td>
+                  <td colspan="3" id="partyFooterBreakdown">Total Party Entries (${escAttr(modeSummaryStr)})</td>
                   <td style="text-align:center;" id="partyFooterTotal">₹ ${fmtINR(t.totalParty)}</td>
                   <td colspan="2"></td>
                 </tr>
@@ -1571,19 +1751,153 @@
       const t = getTotals();
       const bEl = document.getElementById('partyFooterBreakdown');
       const tEl = document.getElementById('partyFooterTotal');
-      if (bEl) bEl.textContent = `Total Party Entries (Cash: ₹ ${fmtINR(t.partyCash)} | Credit: ₹ ${fmtINR(t.partyCredit)} | Online: ₹ ${fmtINR(t.partyOnline)})`;
+      const modeSummaryStr = Object.entries(t.modeTotals).map(([k, v]) => `${k}: ₹ ${fmtINR(v)}`).join(' | ') || 'No entries';
+      if (bEl) bEl.textContent = `Total Party Entries (${modeSummaryStr})`;
       if (tEl) tEl.textContent = '₹ ' + fmtINR(t.totalParty);
       renderCards();
     }
 
-    // Fast In-Place Data Updaters (No Full DOM Wipe While Typing!)
+    /* 4. Full Day Report (Combines all saved shifts of Today + Current Active Shift) */
+    function renderFullDayTab() {
+      const today = getTodayISO();
+      const hist = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]').filter(h => h.date === today);
+      const shiftsMap = new Map();
+      hist.slice().reverse().forEach(h => {
+        if (h.snapshot) shiftsMap.set(h.shift, h.snapshot);
+      });
+      shiftsMap.set(state.meta.shift, state);
+      const dayShifts = Array.from(shiftsMap.values());
+
+      let grandFuelAmt = 0, grandOilAmt = 0, grandPartyCash = 0, grandPartyCredit = 0, grandPartyDigital = 0;
+      const fuelSummary = {};
+      (state.fuelTypes || []).forEach(ft => {
+        fuelSummary[ft.key] = { name: ft.name, liters: 0, amount: 0 };
+      });
+
+      const nozzleAgg = [];
+      (state.fuelTypes || []).forEach(ft => {
+        const key = ft.key;
+        const firstShift = dayShifts[0];
+        const lastShift = dayShifts[dayShifts.length - 1];
+        const list = (lastShift.nozzles && lastShift.nozzles[key]) || [];
+        list.forEach((nRow, idx) => {
+          const firstRow = (firstShift.nozzles && firstShift.nozzles[key] && firstShift.nozzles[key][idx]) || nRow;
+          let sumTest = 0, sumNet = 0, sumAmt = 0;
+          dayShifts.forEach(sh => {
+            const shRow = sh.nozzles && sh.nozzles[key] && sh.nozzles[key][idx];
+            const shRate = parseFloat((sh.rates && sh.rates[key]) !== undefined ? sh.rates[key] : ft.rate) || 0;
+            if (shRow) {
+              const c = calcNozzle(shRow, shRate);
+              sumTest += (parseFloat(shRow.test) || 0);
+              sumNet += c.netL;
+              sumAmt += c.amount;
+            }
+          });
+          if (!fuelSummary[key]) fuelSummary[key] = { name: ft.name, liters: 0, amount: 0 };
+          fuelSummary[key].liters += sumNet;
+          fuelSummary[key].amount += sumAmt;
+          grandFuelAmt += sumAmt;
+          nozzleAgg.push({
+            fuel: key,
+            name: nRow.name,
+            open: parseFloat(firstRow.open) || 0,
+            close: parseFloat(nRow.close) || 0,
+            test: sumTest,
+            netL: sumNet,
+            amount: sumAmt
+          });
+        });
+      });
+
+      let totalDsmCredit = 0;
+      dayShifts.forEach(sh => {
+        (sh.oils || []).forEach(o => { grandOilAmt += calcOilItem(o).amt; });
+        (sh.dsmRows || []).forEach(d => { totalDsmCredit += (parseFloat(d.credit) || 0); });
+        (sh.partyRows || []).forEach(p => {
+          const a = parseFloat(p.amount) || 0;
+          if (p.mode === 'Cash') grandPartyCash += a;
+          else if (p.mode === 'Credit') grandPartyCredit += a;
+          else grandPartyDigital += a;
+        });
+      });
+
+      const grandTotalSales = grandFuelAmt + grandOilAmt;
+      const shiftNames = dayShifts.map(s => s.meta.shift).join(' + ');
+
+      const nozRowsHtml = nozzleAgg.map((r, i) => `
+        <tr>
+          <td class="col-sn">${i + 1}</td>
+          <td><b>${escAttr(r.fuel)}</b> — ${escAttr(r.name)}</td>
+          <td style="text-align:right;">${fmtQty(r.open)}</td>
+          <td style="text-align:right;">${fmtQty(r.close)}</td>
+          <td style="text-align:right;">${fmtQty(r.test)}</td>
+          <td class="col-net">${fmtQty(r.netL)} L</td>
+          <td class="col-amt">₹ ${fmtINR(r.amount)}</td>
+        </tr>
+      `).join('');
+
+      const fuelCardsHtml = Object.entries(fuelSummary).map(([k, v]) => `
+        <div class="stat-card">
+          <div class="stat-title">${escAttr(k)} (${fmtQty(v.liters)} L)</div>
+          <div class="stat-val">₹ ${fmtINR(v.amount)}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('tabBody').innerHTML = `
+        <div class="card-box">
+          <div class="card-head">
+            <div class="card-head-title">📊 Full Day Report (24 Hr Combined) — ${today}</div>
+            <button type="button" class="btn btn-sm btn-new" onclick="window.print()">🖨️ Print Full Day Report</button>
+          </div>
+          <div style="padding:10px 12px; background:#eff6ff; border-bottom:1px solid #bfdbfe; font-size:12.5px; font-weight:700; color:#1e3a8a;">
+            Included Shifts (${dayShifts.length}): ${escAttr(shiftNames)}
+          </div>
+          <div style="padding:12px;">
+            <div class="cards-grid">
+              ${fuelCardsHtml}
+              <div class="stat-card"><div class="stat-title">24 Hr Oil Sales</div><div class="stat-val">₹ ${fmtINR(grandOilAmt)}</div></div>
+              <div class="stat-card blue-card"><div class="stat-title">24 Hr Grand Sales</div><div class="stat-val">₹ ${fmtINR(grandTotalSales)}</div></div>
+              <div class="stat-card green-card"><div class="stat-title">Party Cash | Digital</div><div class="stat-val">₹ ${fmtINR(grandPartyCash)} | ₹ ${fmtINR(grandPartyDigital)}</div></div>
+            </div>
+            <div class="table-wrap">
+              <table class="ledger-table">
+                <thead>
+                  <tr>
+                    <th class="col-sn">S.N.</th>
+                    <th>Product &amp; Nozzle</th>
+                    <th style="text-align:right;">Day Opening</th>
+                    <th style="text-align:right;">Day Closing</th>
+                    <th style="text-align:right;">Total Test</th>
+                    <th>Total Net Sale (L)</th>
+                    <th class="col-amt">Total Amount (₹)</th>
+                  </tr>
+                </thead>
+                <tbody>${nozRowsHtml}</tbody>
+                <tfoot>
+                  <tr>
+                    <td colspan="5">24 Hr Fuel + Oil Grand Total (DSM Credit: ₹ ${fmtINR(totalDsmCredit)} | Party Credit: ₹ ${fmtINR(grandPartyCredit)})</td>
+                    <td class="col-net">All Fuels</td>
+                    <td class="col-amt">₹ ${fmtINR(grandTotalSales)}</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* In-place Updaters */
     function updateNozzle(type, idx, field, val) {
       state.nozzles[type][idx][field] = (field === 'name' || field === 'dsm') ? val : (parseFloat(val) || 0);
       persistOnly();
       refreshSalesNumbersOnly();
     }
     function updateRate(type, val, sourceInput) {
-      state.rates[type] = parseFloat(val) || 0;
+      const r = parseFloat(val) || 0;
+      state.rates[type] = r;
+      const ft = (state.fuelTypes || []).find(f => f.key === type);
+      if (ft) ft.rate = r;
       document.querySelectorAll('.rate-inp-' + type).forEach(inp => {
         if (inp !== sourceInput) inp.value = val;
       });
@@ -1593,7 +1907,7 @@
     function addNozzle(type) {
       pushUndoSnapshot();
       const nextNum = (state.nozzles[type] || []).length + 1;
-      state.nozzles[type].push({ id: type + Date.now(), name: `${type}-${nextNum}`, dsm: '', open: 0, close: 0, test: 0 });
+      state.nozzles[type].push({ id: type + Date.now(), name: `${type}-${nextNum}`, point: 1, dsm: getDsmForPoint(1), open: 0, close: 0, test: 0 });
       persistOnly();
       renderAll();
     }
@@ -1606,6 +1920,30 @@
       persistOnly();
       renderAll();
     }
+
+    function updateOilPoint(idx, ptVal) {
+      pushUndoSnapshot();
+      const p = parseInt(ptVal, 10) || '';
+      state.oils[idx].point = p;
+      const autoDsm = getDsmForPoint(p);
+      if (autoDsm) state.oils[idx].dsm = autoDsm;
+      persistOnly();
+      renderAll();
+    }
+    function updateOilName(idx, val) {
+      const item = state.oils[idx];
+      if (!item) return;
+      item.name = val;
+      const match = (state.oilMaster || []).find(om => om.name.toLowerCase() === val.trim().toLowerCase());
+      if (match) {
+        item.rate = parseFloat(match.rate) || 0;
+        item.customAmount = null;
+        const rateInp = document.getElementById(`oilRateInp-${idx}`);
+        if (rateInp) rateInp.value = item.rate;
+      }
+      persistOnly();
+      refreshSalesNumbersOnly();
+    }
     function updateOil(idx, field, val) {
       const item = state.oils[idx];
       if (!item) return;
@@ -1613,6 +1951,7 @@
         item[field] = val;
       } else {
         item[field] = parseFloat(val) || 0;
+        item.customAmount = null;
         if (field === 'open' || field === 'close') {
           const op = parseFloat(item.open) || 0;
           const cl = parseFloat(item.close) || 0;
@@ -1622,9 +1961,16 @@
       persistOnly();
       refreshSalesNumbersOnly();
     }
+    function updateOilCustomAmount(idx, val) {
+      const item = state.oils[idx];
+      if (!item) return;
+      item.customAmount = val === '' ? null : (parseFloat(val) || 0);
+      persistOnly();
+      refreshSalesNumbersOnly();
+    }
     function addOil() {
       pushUndoSnapshot();
-      state.oils.push({ id: 'oil' + Date.now(), name: '', dsm: '', open: 0, close: 0, qty: 0, rate: 0 });
+      state.oils.push({ id: 'oil' + Date.now(), point: 1, name: '', dsm: getDsmForPoint(1), open: 0, close: 0, qty: 0, rate: 0, customAmount: null });
       persistOnly();
       renderAll();
     }
@@ -1637,15 +1983,31 @@
       persistOnly();
       renderAll();
     }
+
     function updateDsmRow(idx, field, val) {
-      state.dsmRows[idx][field] = field === 'dsm' ? val : (parseFloat(val) || 0);
-      persistOnly();
-      if (field === 'dsm') renderAll();
-      else refreshDsmNumbersOnly();
+      if (field === 'point') {
+        pushUndoSnapshot();
+        const pt = parseInt(val, 10) || '';
+        state.dsmRows[idx].point = pt;
+        if (pt && state.dsmRows[idx].dsm) syncPointDsmToSales(pt, state.dsmRows[idx].dsm);
+        persistOnly();
+        renderAll();
+      } else if (field === 'dsm') {
+        pushUndoSnapshot();
+        state.dsmRows[idx].dsm = val;
+        if (state.dsmRows[idx].point) syncPointDsmToSales(state.dsmRows[idx].point, val);
+        persistOnly();
+        renderAll();
+      } else {
+        state.dsmRows[idx][field] = parseFloat(val) || 0;
+        persistOnly();
+        refreshDsmNumbersOnly();
+      }
     }
     function addDsmRow() {
       pushUndoSnapshot();
-      state.dsmRows.push({ id: 'dr' + Date.now(), dsm: '', credit: 0 });
+      const nextPt = (state.dsmRows || []).length + 1;
+      state.dsmRows.push({ id: 'dr' + Date.now(), point: nextPt, dsm: '', credit: 0 });
       persistOnly();
       renderAll();
     }
@@ -1665,10 +2027,10 @@
       persistOnly();
       renderAll();
     }
+
     function updateAdjName(listKey, idx, val) {
       const legacyKey = listKey === 'extraCashList' ? 'extraCash' : 'creditMinus';
-      const list = getAdjList(listKey, legacyKey);
-      list[idx].name = val;
+      getAdjList(listKey, legacyKey)[idx].name = val;
       persistOnly();
     }
     function toggleAdjSign(listKey, legacyKey, idx) {
@@ -1707,6 +2069,14 @@
       persistOnly();
       renderAll();
     }
+
+    function updatePartyMode(idx, val) {
+      pushUndoSnapshot();
+      state.partyRows[idx].mode = val;
+      if (val !== 'Other') state.partyRows[idx].customMode = '';
+      persistOnly();
+      renderAll();
+    }
     function updatePartyRow(idx, field, val) {
       state.partyRows[idx][field] = field === 'amount' ? (parseFloat(val) || 0) : val;
       persistOnly();
@@ -1714,7 +2084,7 @@
     }
     function addPartyRow() {
       pushUndoSnapshot();
-      state.partyRows.push({ id: 'pr' + Date.now(), party: '', mode: 'Cash', amount: 0, remark: '' });
+      state.partyRows.push({ id: 'pr' + Date.now(), party: '', mode: 'Cash', customMode: '', amount: 0, remark: '' });
       persistOnly();
       renderAll();
     }
@@ -1733,30 +2103,32 @@
       if (!shifts.length) return currentShift || 'Shift B';
       const idx = shifts.indexOf(currentShift);
       if (idx === -1) return shifts[1] || shifts[0];
-      const nextIdx = (idx + 1) % shifts.length;
-      return shifts[nextIdx];
+      return shifts[(idx + 1) % shifts.length];
     }
 
     function startNewShift() {
       const nextShift = getNextShiftName(state.meta.shift);
-      if (!confirm('Start "' + nextShift + '"? Current Closing readings will become Opening readings!')) return;
+      if (!confirm('Save current shift & start "' + nextShift + '"? Closing readings will become Opening readings!')) return;
       pendingUndoSnapshot = null;
+      saveShiftToHistory(true, activeFileName);
       pushUndoSnapshot();
-      ['MS', 'Speed', 'HSD'].forEach(type => {
-        (state.nozzles[type] || []).forEach(r => {
+
+      (state.fuelTypes || []).forEach(ft => {
+        (state.nozzles[ft.key] || []).forEach(r => {
           const closeVal = parseFloat(r.close) || 0;
           if (closeVal > 0) r.open = closeVal;
           r.close = 0;
           r.test = 0;
         });
       });
-      state.oils.forEach(o => {
+      (state.oils || []).forEach(o => {
         const closeOil = parseFloat(o.close) || 0;
         if (closeOil > 0) o.open = closeOil;
         o.close = 0;
         o.qty = 0;
+        o.customAmount = null;
       });
-      state.dsmRows.forEach(d => { d.credit = 0; });
+      (state.dsmRows || []).forEach(d => { d.credit = 0; });
       state.partyRows = [];
       state.extraCash = 0;
       state.extraCashList = [{ name: '', amount: 0, sign: '+' }];
@@ -1764,54 +2136,35 @@
       state.creditMinusList = [{ name: '', amount: 0, sign: '-' }];
       state.meta.shift = nextShift;
       state.meta.date = getTodayISO();
+      activeFileHandle = null;
+      activeFileName = '';
       persistOnly();
       renderAll();
-      showToast('✨ Started ' + nextShift + ' (Closing → Opening set)!');
+      showToast('✨ Saved & Started ' + nextShift + ' (Closing → Opening set)!');
     }
 
     function resetAllData() {
-      if (!confirm('Reset current shift entries (Opening, Closing, Testing, Oil, DSM & Party entries) while keeping Master DSMs, Parties, Pump Name & Rates?')) return;
+      if (!confirm('Reset current shift entries (Opening, Closing, Testing, Oil, DSM & Party entries) while keeping Master DSMs, Parties, MPDs, Oils & Rates?')) return;
       pushUndoSnapshot();
       const fresh = getDefaultState();
       const keptMeta = Object.assign({}, state.meta || fresh.meta, { date: getTodayISO() });
-      const keptRates = Object.assign({}, fresh.rates, state.rates || {});
-      const keptDsmList = Array.isArray(state.dsmList) ? state.dsmList.slice() : fresh.dsmList.slice();
-      const keptPartyList = Array.isArray(state.partyList) ? state.partyList.slice() : fresh.partyList.slice();
-      const keptShiftList = (Array.isArray(state.shiftList) && state.shiftList.length) ? state.shiftList.slice() : fresh.shiftList.slice();
-      const keptShowProd = !!state.dsmShowProducts;
-      const keptUnit = state.dsmProductUnit || 'L';
 
-      // Clear readings/entries to 0/blank while keeping nozzles & master lists intact
       const clearedNozzles = {};
-      ['MS', 'Speed', 'HSD'].forEach(type => {
-        const list = (state.nozzles && Array.isArray(state.nozzles[type]) && state.nozzles[type].length)
-          ? state.nozzles[type]
-          : fresh.nozzles[type];
-        clearedNozzles[type] = list.map(n => ({
-          id: n.id,
-          name: n.name,
-          dsm: '',
-          open: 0,
-          close: 0,
-          test: 0
-        }));
+      (state.fuelTypes || []).forEach(ft => {
+        const list = (state.nozzles && Array.isArray(state.nozzles[ft.key])) ? state.nozzles[ft.key] : [];
+        clearedNozzles[ft.key] = list.map(n => ({ id: n.id, name: n.name, point: n.point || 1, dsm: '', open: 0, close: 0, test: 0 }));
       });
-
-      const clearedOils = (state.oils && state.oils.length)
-        ? state.oils.map(o => ({ id: o.id, name: o.name, dsm: '', open: 0, close: 0, qty: 0, rate: o.rate || 0 }))
-        : fresh.oils.map(o => ({ id: o.id, name: o.name, dsm: '', open: 0, close: 0, qty: 0, rate: o.rate || 0 }));
+      const clearedOils = (state.oils || []).map(o => ({ id: o.id, point: o.point || 1, name: o.name, dsm: '', open: 0, close: 0, qty: 0, rate: o.rate || 0, customAmount: null }));
 
       state = {
+        ...state,
         meta: keptMeta,
-        rates: keptRates,
-        dsmList: keptDsmList,
-        partyList: keptPartyList,
-        shiftList: keptShiftList,
-        dsmShowProducts: keptShowProd,
-        dsmProductUnit: keptUnit,
         nozzles: clearedNozzles,
         oils: clearedOils,
-        dsmRows: [],
+        dsmRows: (state.mpds || []).flatMap((m, i) => [
+          { id: 'dr_' + i + '_1', point: i * 2 + 1, dsm: '', credit: 0 },
+          { id: 'dr_' + i + '_2', point: i * 2 + 2, dsm: '', credit: 0 }
+        ]),
         extraCash: 0,
         extraCashList: [{ name: '', amount: 0, sign: '+' }],
         creditMinus: 0,
@@ -1821,10 +2174,10 @@
 
       persistOnly();
       renderAll();
-      showToast('🔄 Shift entries reset! DSM & Party master list kept safe.');
+      showToast('🔄 Shift entries reset! All Master setups kept safe.');
     }
 
-    // Drawer & Modals
+    /* Drawer & Full-Page Master Setup */
     function toggleDrawer(open) {
       document.getElementById('drawerMenu').classList.toggle('show', open);
       document.getElementById('drawerOverlay').classList.toggle('show', open);
@@ -1834,10 +2187,18 @@
       renderAll();
     }
 
-    function openMasterModal() {
-      document.getElementById('modalHeading').textContent = '⚙️ Master Setup Settings';
-      renderMasterModal();
-      document.getElementById('modalWrap').classList.add('show');
+    function openMasterFullPage() {
+      masterViewOpen = true;
+      document.getElementById('mainWrap').style.display = 'none';
+      document.getElementById('masterPageWrap').classList.add('show');
+      renderMasterFullPage();
+    }
+
+    function closeMasterFullPage() {
+      masterViewOpen = false;
+      document.getElementById('masterPageWrap').classList.remove('show');
+      document.getElementById('mainWrap').style.display = 'block';
+      renderAll();
     }
 
     function ensureShiftList() {
@@ -1847,138 +2208,366 @@
       return state.shiftList;
     }
 
-    function renderMasterModal() {
+    function renderMasterFullPage() {
       const shifts = ensureShiftList();
       const shiftRowsHtml = shifts.map((s, i) => `
         <div style="display:flex; gap:6px; align-items:center; margin-top:5px;">
           <span style="font-weight:700; width:22px; color:#6b7280;">${i + 1}.</span>
-          <input type="text" value="${s.replace(/"/g, '&quot;')}" style="flex:1; padding:5px 7px; border:1px solid #d1d5db; border-radius:5px; font-weight:600;" onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="editShiftItem(${i}, this.value)" />
-          <button type="button" class="btn-del" title="Remove Shift" onclick="removeShiftItem(${i})">🗑️</button>
+          <input type="text" value="${escAttr(s)}" style="flex:1; padding:5px 7px; border:1px solid #d1d5db; border-radius:5px; font-weight:600;" onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="editShiftItem(${i}, this.value)" />
+          <button type="button" class="btn-del" onclick="removeShiftItem(${i})">🗑️</button>
         </div>
       `).join('');
 
-      const dsmTags = state.dsmList.map((d, i) => `
-        <span class="chip">${d} <button type="button" title="Remove" onclick="removeMasterItem('dsmList', ${i})">🗑️</button></span>
-      `).join('');
-      const partyTags = state.partyList.map((p, i) => `
-        <span class="chip">${p} <button type="button" title="Remove" onclick="removeMasterItem('partyList', ${i})">🗑️</button></span>
+      const fuelRowsHtml = (state.fuelTypes || []).map((ft, idx) => `
+        <tr>
+          <td class="col-sn">${idx + 1}</td>
+          <td><input type="text" value="${escAttr(ft.key)}" onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="renameFuelType(${idx}, 'key', this.value)" /></td>
+          <td><input type="text" value="${escAttr(ft.name)}" onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="renameFuelType(${idx}, 'name', this.value)" /></td>
+          <td style="width:110px;"><input type="number" step="0.01" style="text-align:center;" value="${parseFloat(state.rates[ft.key] !== undefined ? state.rates[ft.key] : ft.rate) || 0}" onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="updateRate('${escAttr(ft.key)}', this.value)" /></td>
+          <td class="col-del"><button type="button" class="btn-del" onclick="deleteFuelType(${idx})">🗑️</button></td>
+        </tr>
       `).join('');
 
-      document.getElementById('modalContent').innerHTML = `
-        <div>
-          <label style="font-weight:700; display:block; margin-bottom:4px;">Petrol Pump / Header Name</label>
-          <input type="text" value="${state.meta.pumpName}" style="width:100%; padding:6px; border:1px solid #d1d5db; border-radius:5px;" onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="updateMeta('pumpName', this.value)" />
-        </div>
-        <div style="background:#f8fafc; padding:9px; border-radius:6px; border:1px solid #e5e7eb;">
-          <label style="font-weight:700; display:block; margin-bottom:6px;">🕒 Daily Shift Setup (1, 2, 3, 4 Shifts or Custom)</label>
-          <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:8px;">
-            <button type="button" class="btn btn-sm btn-light" onclick="applyShiftPreset(1)">1 Shift (24 Hr)</button>
-            <button type="button" class="btn btn-sm btn-light" onclick="applyShiftPreset(2)">2 Shifts</button>
-            <button type="button" class="btn btn-sm btn-light" onclick="applyShiftPreset(3)">3 Shifts</button>
-            <button type="button" class="btn btn-sm btn-light" onclick="applyShiftPreset(4)">4 Shifts</button>
+      // Collect all nozzles across all fuels for MPD Side A & B
+      const allNozzles = [];
+      (state.fuelTypes || []).forEach(ft => {
+        (state.nozzles[ft.key] || []).forEach((n, nIdx) => {
+          allNozzles.push({ fuelKey: ft.key, nIdx, id: n.id, name: n.name, point: parseInt(n.point, 10) || 0 });
+        });
+      });
+
+      const fuelSelectOpts = (state.fuelTypes || []).map(ft =>
+        `<option value="${escAttr(ft.key)}">${escAttr(ft.key)}</option>`
+      ).join('');
+
+      function buildSideBoxHtml(sideTitle, ptNum, sideKey) {
+        const assigned = allNozzles.filter(nz => nz.point === ptNum);
+        const unassigned = allNozzles.filter(nz => nz.point !== ptNum);
+        const rowsHtml = assigned.map(nz => `
+          <div style="display:flex; align-items:center; gap:5px; margin-bottom:5px; background:#fff; border:1px solid #cbd5e1; border-radius:6px; padding:3px 6px; min-width:0; box-sizing:border-box;">
+            <span style="flex-shrink:0; font-size:10px; font-weight:800; background:#e0e7ff; color:#1e3a8a; padding:2px 6px; border-radius:4px; min-width:38px; text-align:center;">${escAttr(nz.fuelKey)}</span>
+            <input type="text" value="${escAttr(nz.name)}" style="flex:1; min-width:0; width:100%; font-size:12px; font-weight:700; border:1px solid #e2e8f0; border-radius:4px; padding:2px 6px;" onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="renameMpdNozzle('${escAttr(nz.fuelKey)}', ${nz.nIdx}, this.value)" />
+            <button type="button" title="Remove from this Side" onclick="unassignNozzleFromPoint('${escAttr(nz.fuelKey)}', ${nz.nIdx})" style="flex-shrink:0; background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; border-radius:4px; padding:2px 7px; font-size:11px; font-weight:800; cursor:pointer;">✕</button>
           </div>
-          <div style="display:flex; gap:6px;">
-            <input type="text" id="newShiftInput" placeholder="Add Custom Shift (e.g. Shift D / Night)" style="flex:1; padding:6px; border:1px solid #d1d5db; border-radius:5px;" />
-            <button type="button" class="btn btn-sm btn-new" onclick="addMasterItem('shiftList', 'newShiftInput')">+ Add Shift</button>
+        `).join('');
+
+        const assignExistingHtml = unassigned.length ? `
+          <select style="font-size:11px; padding:3px 5px; border:1px solid #cbd5e1; border-radius:5px; max-width:135px;" onchange="if(this.value){ const parts=this.value.split('::'); assignNozzleToPoint(parts[0], parseInt(parts[1],10), ${ptNum}); }">
+            <option value="">+ Link Existing</option>
+            ${unassigned.map(nz => `<option value="${escAttr(nz.fuelKey)}::${nz.nIdx}">${escAttr(nz.name)} (${nz.point ? 'Pt ' + nz.point : 'Unassigned'})</option>`).join('')}
+          </select>
+        ` : '';
+
+        return `
+          <div class="mpd-side-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span style="font-weight:800; color:#1e3a8a;">${sideTitle} (Point ${ptNum})</span>
+              <span style="font-size:11px; font-weight:700; color:#475569;">${assigned.length} Nozzle${assigned.length === 1 ? '' : 's'}</span>
+            </div>
+            <div style="margin-bottom:6px;">${rowsHtml || '<div style="font-size:11px; color:#9ca3af; padding:4px 0;">No nozzles assigned yet</div>'}</div>
+            <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center; border-top:1px dashed #cbd5e1; padding-top:6px;">
+              <select id="mpdAddFuel_${ptNum}_${sideKey}" style="font-size:11px; padding:3px 5px; border:1px solid #cbd5e1; border-radius:5px;">
+                ${fuelSelectOpts}
+              </select>
+              <button type="button" class="btn btn-sm btn-new" style="padding:3px 8px; font-size:11px;" onclick="addNozzleToMpdSide(${ptNum}, 'mpdAddFuel_${ptNum}_${sideKey}')">+ Add Nozzle</button>
+              ${assignExistingHtml}
+            </div>
           </div>
-          <div style="margin-top:6px;">${shiftRowsHtml}</div>
-        </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
-          <div>
-            <label style="font-weight:700; font-size:12px;">MS Rate (₹)</label>
-            <input type="number" step="0.01" value="${state.rates.MS}" style="width:100%; padding:6px; border:1px solid #d1d5db; border-radius:5px;" onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="updateRate('MS', this.value)" />
+        `;
+      }
+
+      const mpdCardsHtml = (state.mpds || []).map((mpd, mIdx) => {
+        const ptA = mIdx * 2 + 1;
+        const ptB = mIdx * 2 + 2;
+        return `
+          <div class="mpd-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <input type="text" value="${escAttr(mpd.name)}" style="font-weight:800; font-size:13.5px; padding:4px 8px; border:1px solid #cbd5e1; border-radius:5px; width:160px;" onchange="updateMpdName(${mIdx}, this.value)" />
+              <button type="button" class="btn-del" onclick="deleteMpd(${mIdx})">🗑️ Remove MPD</button>
+            </div>
+            <div class="mpd-sides">
+              ${buildSideBoxHtml('Side A', ptA, 'A')}
+              ${buildSideBoxHtml('Side B', ptB, 'B')}
+            </div>
           </div>
-          <div>
-            <label style="font-weight:700; font-size:12px;">Speed Rate (₹)</label>
-            <input type="number" step="0.01" value="${state.rates.Speed}" style="width:100%; padding:6px; border:1px solid #d1d5db; border-radius:5px;" onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="updateRate('Speed', this.value)" />
+        `;
+      }).join('');
+
+      const oilMasterRowsHtml = (state.oilMaster || []).map((om, idx) => `
+        <tr>
+          <td class="col-sn">${idx + 1}</td>
+          <td><input type="text" value="${escAttr(om.name)}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOilMaster(${idx}, 'name', this.value)" /></td>
+          <td style="width:120px;"><input type="text" value="${escAttr(om.packSize)}" placeholder="e.g. 900 ml / 1 L" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOilMaster(${idx}, 'packSize', this.value)" /></td>
+          <td style="width:100px;"><input type="number" step="1" style="text-align:center;" value="${parseFloat(om.stock) || 0}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOilMaster(${idx}, 'stock', this.value)" /></td>
+          <td style="width:100px;"><input type="number" step="0.01" style="text-align:center;" value="${parseFloat(om.rate) || 0}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOilMaster(${idx}, 'rate', this.value)" /></td>
+          <td class="col-del"><button type="button" class="btn-del" onclick="deleteOilMaster(${idx})">🗑️</button></td>
+        </tr>
+      `).join('');
+
+      const dsmTags = (state.dsmList || []).map((d, i) => `<span class="chip">${escAttr(d)} <button type="button" onclick="removeMasterItem('dsmList', ${i})">🗑️</button></span>`).join('');
+      const partyTags = (state.partyList || []).map((p, i) => `<span class="chip">${escAttr(p)} <button type="button" onclick="removeMasterItem('partyList', ${i})">🗑️</button></span>`).join('');
+      const modeTags = (state.paymentModes || []).map((m, i) => `<span class="chip">${escAttr(m)} <button type="button" onclick="removeMasterItem('paymentModes', ${i})">🗑️</button></span>`).join('');
+
+      document.getElementById('masterPageWrap').innerHTML = `
+        <div class="card-box">
+          <div class="card-head" style="background:#0f172a; color:#fff;">
+            <div style="font-size:15px; font-weight:800;">⚙️ Master Setup Settings (Full Page)</div>
+            <button type="button" class="btn btn-new" onclick="closeMasterFullPage()">← Back to Daily Sheet</button>
           </div>
-          <div>
-            <label style="font-weight:700; font-size:12px;">HSD Rate (₹)</label>
-            <input type="number" step="0.01" value="${state.rates.HSD}" style="width:100%; padding:6px; border:1px solid #d1d5db; border-radius:5px;" onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="updateRate('HSD', this.value)" />
+          <div style="padding:14px; display:flex; flex-direction:column; gap:14px;">
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:12px;">
+              <div style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #d1d5db;">
+                <label style="font-weight:800; display:block; margin-bottom:6px;">Petrol Pump / Header Name</label>
+                <input type="text" value="${escAttr(state.meta.pumpName)}" style="width:100%; padding:6px 8px; border:1px solid #d1d5db; border-radius:5px;" onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="updateMeta('pumpName', this.value)" />
+                <div style="margin-top:10px; background:#fff; padding:8px; border-radius:6px; border:1px solid #e5e7eb;">
+                  <label style="font-weight:700; display:flex; align-items:center; gap:7px; cursor:pointer;">
+                    <input type="checkbox" ${state.dsmShowProducts ? 'checked' : ''} onchange="toggleDsmProducts(this.checked)" />
+                    Show Product Columns in DSM Report
+                  </label>
+                  <div style="margin-top:6px; display:flex; gap:10px; font-size:12.5px;">
+                    <label><input type="radio" name="dsmUnit" value="L" ${state.dsmProductUnit === 'L' ? 'checked' : ''} onchange="setDsmUnit('L')" /> Liters (L)</label>
+                    <label><input type="radio" name="dsmUnit" value="₹" ${state.dsmProductUnit === '₹' ? 'checked' : ''} onchange="setDsmUnit('₹')" /> Rupees (₹)</label>
+                  </div>
+                </div>
+              </div>
+
+              <div style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #d1d5db;">
+                <label style="font-weight:800; display:block; margin-bottom:6px;">🕒 Daily Shift Setup</label>
+                <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:8px;">
+                  <button type="button" class="btn btn-sm btn-light" onclick="applyShiftPreset(1)">1 Shift</button>
+                  <button type="button" class="btn btn-sm btn-light" onclick="applyShiftPreset(2)">2 Shifts</button>
+                  <button type="button" class="btn btn-sm btn-light" onclick="applyShiftPreset(3)">3 Shifts</button>
+                  <button type="button" class="btn btn-sm btn-light" onclick="applyShiftPreset(4)">4 Shifts</button>
+                </div>
+                <div style="display:flex; gap:6px;">
+                  <input type="text" id="newShiftInput" placeholder="Add Custom Shift" style="flex:1; padding:5px; border:1px solid #d1d5db; border-radius:5px;" />
+                  <button type="button" class="btn btn-sm btn-new" onclick="addMasterItem('shiftList', 'newShiftInput')">+ Add</button>
+                </div>
+                <div>${shiftRowsHtml}</div>
+              </div>
+            </div>
+
+            <!-- Custom Fuel Types -->
+            <div class="card-box" style="margin:0;">
+              <div class="card-head">
+                <div class="card-head-title">⛽ Custom Fuel / Product Types &amp; Rates</div>
+                <button type="button" class="btn btn-sm btn-new" onclick="addFuelType()">+ Add Fuel Type</button>
+              </div>
+              <div class="table-wrap">
+                <table class="ledger-table">
+                  <thead><tr><th class="col-sn">S.N.</th><th>Short Code (e.g. MS, Power)</th><th>Full Display Name</th><th>Rate (₹/L)</th><th class="col-del">Del</th></tr></thead>
+                  <tbody>${fuelRowsHtml}</tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- MPD & Point Mapping (2 Sides per MPD) -->
+            <div class="card-box" style="margin:0;">
+              <div class="card-head">
+                <div class="card-head-title">🏭 MPD &amp; Point Mapping (2 Sides per MPD — Auto-Fills DSM)</div>
+                <button type="button" class="btn btn-sm btn-new" onclick="addMpd()">+ Add MPD</button>
+              </div>
+              <div style="padding:10px;" class="mpd-grid">${mpdCardsHtml}</div>
+            </div>
+
+            <!-- Excel-Style Oil Master Sheet -->
+            <div class="card-box" style="margin:0;">
+              <div class="card-head">
+                <div class="card-head-title">🛢️ Oil &amp; Lubricants Master Stock Sheet (Excel-Style)</div>
+                <button type="button" class="btn btn-sm btn-new" onclick="addOilMaster()">+ Add Oil Product</button>
+              </div>
+              <div class="table-wrap">
+                <table class="ledger-table">
+                  <thead><tr><th class="col-sn">S.N.</th><th>Oil / Lubricant Name</th><th>Pack Size (ml / Ltr)</th><th>Available Stock</th><th>Rate (₹)</th><th class="col-del">Del</th></tr></thead>
+                  <tbody>${oilMasterRowsHtml}</tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- DSM, Party & Payment Mode Lists -->
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:12px;">
+              <div style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #d1d5db;">
+                <label style="font-weight:800; display:block; margin-bottom:6px;">👷 DSM (Salesmen) List</label>
+                <div style="display:flex; gap:6px;"><input type="text" id="newDsmInput" placeholder="Add DSM Name" style="flex:1; padding:5px; border:1px solid #d1d5db; border-radius:5px;" /><button type="button" class="btn btn-sm btn-new" onclick="addMasterItem('dsmList', 'newDsmInput')">+ Add</button></div>
+                <div class="chip-wrap">${dsmTags}</div>
+              </div>
+              <div style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #d1d5db;">
+                <label style="font-weight:800; display:block; margin-bottom:6px;">🏢 Credit / Regular Party List</label>
+                <div style="display:flex; gap:6px;"><input type="text" id="newPartyInput" placeholder="Add Party Name" style="flex:1; padding:5px; border:1px solid #d1d5db; border-radius:5px;" /><button type="button" class="btn btn-sm btn-new" onclick="addMasterItem('partyList', 'newPartyInput')">+ Add</button></div>
+                <div class="chip-wrap">${partyTags}</div>
+              </div>
+              <div style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #d1d5db;">
+                <label style="font-weight:800; display:block; margin-bottom:6px;">💳 Payment Modes List</label>
+                <div style="display:flex; gap:6px;"><input type="text" id="newModeInput" placeholder="Add Payment Mode" style="flex:1; padding:5px; border:1px solid #d1d5db; border-radius:5px;" /><button type="button" class="btn btn-sm btn-new" onclick="addMasterItem('paymentModes', 'newModeInput')">+ Add</button></div>
+                <div class="chip-wrap">${modeTags}</div>
+              </div>
+            </div>
           </div>
-        </div>
-        <div style="background:#f8fafc; padding:9px; border-radius:6px; border:1px solid #e5e7eb;">
-          <label style="font-weight:700; display:flex; align-items:center; gap:7px; cursor:pointer;">
-            <input type="checkbox" ${state.dsmShowProducts ? 'checked' : ''} onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="toggleDsmProducts(this.checked)" />
-            Show MS, Speed, HSD, Oil Columns in DSM Wise Report
-          </label>
-          <div style="margin-top:7px; display:flex; align-items:center; gap:10px; font-size:12.5px;">
-            <span style="font-weight:600;">Product Unit:</span>
-            <label><input type="radio" name="dsmUnit" value="L" ${state.dsmProductUnit === 'L' ? 'checked' : ''} onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="setDsmUnit('L')" /> Liters (L)</label>
-            <label><input type="radio" name="dsmUnit" value="₹" ${state.dsmProductUnit === '₹' ? 'checked' : ''} onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="setDsmUnit('₹')" /> Rupees (₹)</label>
-          </div>
-        </div>
-        <div>
-          <label style="font-weight:700; display:block; margin-bottom:4px;">DSM (Salesmen) List</label>
-          <div style="display:flex; gap:6px;">
-            <input type="text" id="newDsmInput" placeholder="Add DSM Name" style="flex:1; padding:6px; border:1px solid #d1d5db; border-radius:5px;" />
-            <button type="button" class="btn btn-sm btn-new" onclick="addMasterItem('dsmList', 'newDsmInput')">+ Add</button>
-          </div>
-          <div class="chip-wrap">${dsmTags}</div>
-        </div>
-        <div>
-          <label style="font-weight:700; display:block; margin-bottom:4px;">Credit / Regular Party List</label>
-          <div style="display:flex; gap:6px;">
-            <input type="text" id="newPartyInput" placeholder="Add Party Name" style="flex:1; padding:6px; border:1px solid #d1d5db; border-radius:5px;" />
-            <button type="button" class="btn btn-sm btn-new" onclick="addMasterItem('partyList', 'newPartyInput')">+ Add</button>
-          </div>
-          <div class="chip-wrap">${partyTags}</div>
         </div>
       `;
     }
 
-    function applyShiftPreset(count) {
-      pushUndoSnapshot();
-      if (count === 1) {
-        state.shiftList = ['Full Day (24 Hr)'];
-      } else if (count === 2) {
-        state.shiftList = ['Day Shift (Shift A)', 'Night Shift (Shift B)', 'Full Day (24 Hr)'];
-      } else if (count === 3) {
-        state.shiftList = ['Morning (Shift A)', 'Evening (Shift B)', 'Night (Shift C)', 'Full Day (24 Hr)'];
-      } else if (count === 4) {
-        state.shiftList = ['Shift 1 (Morning)', 'Shift 2 (Afternoon)', 'Shift 3 (Evening)', 'Shift 4 (Night)', 'Full Day (24 Hr)'];
+    function addFuelType() {
+      const code = prompt('Enter short Fuel Code (e.g. Power, CNG, XP95):');
+      if (!code || !code.trim()) return;
+      const cleanKey = code.trim();
+      if ((state.fuelTypes || []).some(f => f.key.toLowerCase() === cleanKey.toLowerCase())) {
+        showToast('Fuel type already exists!', true);
+        return;
       }
-      if (!state.shiftList.includes(state.meta.shift)) {
-        state.meta.shift = state.shiftList[0];
+      pushUndoSnapshot();
+      state.fuelTypes.push({ key: cleanKey, name: cleanKey, icon: '⛽', rate: 100 });
+      state.rates[cleanKey] = 100;
+      state.nozzles[cleanKey] = [{ id: cleanKey + Date.now(), name: `${cleanKey}-1`, point: 1, dsm: getDsmForPoint(1), open: 0, close: 0, test: 0 }];
+      persistOnly();
+      renderMasterFullPage();
+    }
+    function renameFuelType(idx, field, val) {
+      const v = (val || '').trim();
+      if (!v) return;
+      pushUndoSnapshot();
+      const ft = state.fuelTypes[idx];
+      if (field === 'key' && v !== ft.key) {
+        const oldKey = ft.key;
+        state.nozzles[v] = state.nozzles[oldKey] || [];
+        delete state.nozzles[oldKey];
+        state.rates[v] = state.rates[oldKey] || ft.rate;
+        delete state.rates[oldKey];
+        ft.key = v;
+      } else {
+        ft[field] = v;
       }
       persistOnly();
-      renderMasterModal();
+      renderMasterFullPage();
+    }
+    function deleteFuelType(idx) {
+      if ((state.fuelTypes || []).length <= 1) { showToast('At least 1 fuel type required!', true); return; }
+      const ft = state.fuelTypes[idx];
+      if (!confirm(`Delete fuel type "${ft.key}" and its nozzles?`)) return;
+      pushUndoSnapshot();
+      delete state.nozzles[ft.key];
+      delete state.rates[ft.key];
+      state.fuelTypes.splice(idx, 1);
+      persistOnly();
+      renderMasterFullPage();
+    }
+
+    function addMpd() {
+      pushUndoSnapshot();
+      const next = (state.mpds || []).length + 1;
+      state.mpds.push({ id: 'mpd' + Date.now(), name: `MPD ${next}` });
+      persistOnly();
+      renderMasterFullPage();
+    }
+    function updateMpdName(idx, val) {
+      pushUndoSnapshot();
+      state.mpds[idx].name = val.trim() || `MPD ${idx + 1}`;
+      persistOnly();
+    }
+    function deleteMpd(idx) {
+      if ((state.mpds || []).length <= 1) { showToast('At least 1 MPD is required!', true); return; }
+      if (!confirm('Remove this MPD?')) return;
+      pushUndoSnapshot();
+      state.mpds.splice(idx, 1);
+      persistOnly();
+      renderMasterFullPage();
+    }
+    function assignNozzleToPoint(fuelKey, nIdx, pointNum) {
+      pushUndoSnapshot();
+      const row = state.nozzles[fuelKey][nIdx];
+      row.point = pointNum;
+      const autoDsm = getDsmForPoint(pointNum);
+      if (autoDsm) row.dsm = autoDsm;
+      persistOnly();
+      renderMasterFullPage();
+    }
+    function unassignNozzleFromPoint(fuelKey, nIdx) {
+      pushUndoSnapshot();
+      const row = state.nozzles[fuelKey][nIdx];
+      if (row) row.point = 0;
+      persistOnly();
+      renderMasterFullPage();
+    }
+    function renameMpdNozzle(fuelKey, nIdx, newName) {
+      const row = state.nozzles[fuelKey] && state.nozzles[fuelKey][nIdx];
+      if (!row) return;
+      row.name = newName.trim() || row.name;
+      persistOnly();
+    }
+    function addNozzleToMpdSide(pointNum, selectId) {
+      const sel = document.getElementById(selectId);
+      const fuelKey = sel ? sel.value : ((state.fuelTypes && state.fuelTypes[0] && state.fuelTypes[0].key) || 'MS');
+      if (!fuelKey) return;
+      pushUndoSnapshot();
+      if (!state.nozzles[fuelKey]) state.nozzles[fuelKey] = [];
+      const nextNum = state.nozzles[fuelKey].length + 1;
+      const autoDsm = getDsmForPoint(pointNum) || '';
+      state.nozzles[fuelKey].push({
+        id: fuelKey.toLowerCase().replace(/[^a-z0-9]/g, '') + '_' + Date.now(),
+        name: `${fuelKey}-${nextNum}`,
+        point: pointNum,
+        dsm: autoDsm,
+        open: 0,
+        close: 0,
+        test: 0
+      });
+      persistOnly();
+      renderMasterFullPage();
+    }
+
+    function addOilMaster() {
+      pushUndoSnapshot();
+      state.oilMaster.push({ id: 'om' + Date.now(), name: 'New Oil', packSize: '1 Litre', stock: 0, rate: 0 });
+      persistOnly();
+      renderMasterFullPage();
+    }
+    function updateOilMaster(idx, field, val) {
+      state.oilMaster[idx][field] = (field === 'stock' || field === 'rate') ? (parseFloat(val) || 0) : val;
+      persistOnly();
+    }
+    function deleteOilMaster(idx) {
+      if (!confirm('Delete this Oil product from Master?')) return;
+      pushUndoSnapshot();
+      state.oilMaster.splice(idx, 1);
+      persistOnly();
+      renderMasterFullPage();
+    }
+
+    function applyShiftPreset(count) {
+      pushUndoSnapshot();
+      if (count === 1) state.shiftList = ['Full Day (24 Hr)'];
+      else if (count === 2) state.shiftList = ['Morning (Shift A)', 'Night (Shift B)', 'Full Day (24 Hr)'];
+      else if (count === 3) state.shiftList = ['Morning (Shift A)', 'Evening (Shift B)', 'Night (Shift C)', 'Full Day (24 Hr)'];
+      else if (count === 4) state.shiftList = ['Shift 1 (Morning)', 'Shift 2 (Afternoon)', 'Shift 3 (Evening)', 'Shift 4 (Night)', 'Full Day (24 Hr)'];
+      if (!state.shiftList.includes(state.meta.shift)) state.meta.shift = state.shiftList[0];
+      persistOnly();
+      renderMasterFullPage();
       renderShiftDropdown();
     }
 
     function editShiftItem(idx, newVal) {
       const val = (newVal || '').trim();
-      if (!val) {
-        renderMasterModal();
-        return;
-      }
+      if (!val) { renderMasterFullPage(); return; }
       const shifts = ensureShiftList();
       const oldVal = shifts[idx];
       if (oldVal === val) return;
       pushUndoSnapshot();
       shifts[idx] = val;
-      if (state.meta.shift === oldVal) {
-        state.meta.shift = val;
-      }
+      if (state.meta.shift === oldVal) state.meta.shift = val;
       persistOnly();
-      renderMasterModal();
+      renderMasterFullPage();
       renderShiftDropdown();
     }
 
     function removeShiftItem(idx) {
       const shifts = ensureShiftList();
-      if (shifts.length <= 1) {
-        showToast('At least 1 shift must remain!', true);
-        return;
-      }
+      if (shifts.length <= 1) { showToast('At least 1 shift must remain!', true); return; }
       pushUndoSnapshot();
       const removed = shifts[idx];
       shifts.splice(idx, 1);
-      if (state.meta.shift === removed) {
-        state.meta.shift = shifts[0];
-      }
+      if (state.meta.shift === removed) state.meta.shift = shifts[0];
       persistOnly();
-      renderMasterModal();
+      renderMasterFullPage();
       renderShiftDropdown();
     }
 
@@ -1990,41 +2579,38 @@
       if (!Array.isArray(state[listKey])) state[listKey] = [];
       if (!state[listKey].includes(val)) state[listKey].push(val);
       persistOnly();
-      renderMasterModal();
+      renderMasterFullPage();
       if (listKey === 'shiftList') renderShiftDropdown();
     }
     function removeMasterItem(listKey, idx) {
       pushUndoSnapshot();
       state[listKey].splice(idx, 1);
       persistOnly();
-      renderMasterModal();
+      renderMasterFullPage();
     }
-    function toggleDsmProducts(checked) {
-      pushUndoSnapshot();
-      state.dsmShowProducts = checked;
-      persistOnly();
-    }
-    function setDsmUnit(unit) {
-      pushUndoSnapshot();
-      state.dsmProductUnit = unit;
-      persistOnly();
-    }
+    function toggleDsmProducts(checked) { pushUndoSnapshot(); state.dsmShowProducts = checked; persistOnly(); }
+    function setDsmUnit(unit) { pushUndoSnapshot(); state.dsmProductUnit = unit; persistOnly(); }
 
+    /* Unlimited Real-Time Calendar + Computer File Tracking */
     function openCalendarModal(selectedDate = null) {
       const today = getTodayISO();
       const hist = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
-      // Collect unique dates where entries exist (sorted newest first, never allowing future dates)
-      const recordedDates = Array.from(new Set(hist.map(h => h.date).filter(d => d && d <= today))).sort().reverse();
-      if (!recordedDates.includes(today)) {
-        recordedDates.unshift(today);
-      }
+      const fileMetas = JSON.parse(localStorage.getItem(FILE_META_KEY) || '[]');
 
+      const allDatesSet = new Set([
+        today,
+        ...hist.map(h => h.date).filter(d => d && d <= today),
+        ...fileMetas.map(f => f.date).filter(d => d && d <= today)
+      ]);
+      const recordedDates = Array.from(allDatesSet).sort().reverse();
       const targetDate = (selectedDate && selectedDate <= today) ? selectedDate : today;
-      document.getElementById('modalHeading').textContent = '📅 Real-Time Calendar & Entry Dates';
+      document.getElementById('modalHeading').textContent = '📅 Real-Time Calendar & Saved Computer Files';
 
       const dateChipsHtml = recordedDates.map(d => {
         const count = hist.filter(h => h.date === d).length;
-        const label = d === today ? `${d} (Today${count ? ' • ' + count : ''})` : `${d} (${count} Saved)`;
+        const fCount = fileMetas.filter(f => f.date === d).length;
+        const badge = count || fCount ? ` (${count || fCount})` : '';
+        const label = d === today ? `${d} (Today${badge})` : `${d}${badge}`;
         return `<button type="button" class="cal-date-chip ${d === targetDate ? 'active' : ''}" onclick="openCalendarModal('${d}')">${label}</button>`;
       }).join('');
 
@@ -2035,12 +2621,15 @@
         ? matches.map((h) => {
             const origIdx = hist.findIndex(item => item.id === h.id);
             const openInfo = h.openingSummary || getOpeningSummaryFromSnapshot(h.snapshot);
+            const fm = fileMetas.find(f => f.date === h.date && f.shift === h.shift);
+            const fileBadge = h.fileName || (fm && fm.fileName) || '';
             return `
               <div style="border:1px solid #d1d5db; border-radius:6px; padding:9px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
                 <div>
-                  <div style="font-weight:800; color:#1e3a8a;">${h.shift} <span style="color:#374151; font-weight:700;">(${h.date})</span> ${isToday ? '<span class="pill-green">Today</span>' : '<span class="pill-red">Past Record</span>'}</div>
-                  <div style="font-size:12px; color:#0369a1; font-weight:700; margin-top:2px;">Opening Shift: ${openInfo}</div>
-                  <div style="font-size:12px; color:#6b7280; margin-top:2px;">Total Sales: ₹ ${fmtINR(h.totalSales)} | Saved: ${h.savedAt}</div>
+                  <div style="font-weight:800; color:#1e3a8a;">${escAttr(h.shift)} <span style="color:#374151;">(${h.date})</span> ${isToday ? '<span class="pill-green">Today</span>' : '<span class="pill-red">Past Record</span>'}</div>
+                  <div style="font-size:12px; color:#0369a1; font-weight:700; margin-top:2px;">Opening Shift: ${escAttr(openInfo)}</div>
+                  ${fileBadge ? `<div style="font-size:11.5px; color:#15803d; font-weight:700; margin-top:2px;">💻 Computer File: ${escAttr(fileBadge)}</div>` : ''}
+                  <div style="font-size:12px; color:#6b7280; margin-top:2px;">Total Sales: ₹ ${fmtINR(h.totalSales)} | Saved: ${escAttr(h.savedAt)}</div>
                 </div>
                 <div style="display:flex; gap:6px;">
                   ${isToday
@@ -2058,12 +2647,15 @@
         <div style="background:#f0fdf4; padding:10px; border-radius:6px; border:1px solid #bbf7d0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
           <div>
             <div style="font-weight:800; color:#15803d;">Today's Entry Date: ${today}</div>
-            <div style="font-size:12px; color:#166534;">New data entry is allowed only for Today. Past &amp; Future date entries are locked.</div>
+            <div style="font-size:12px; color:#166534;">New entry allowed only for Today. Click any past date (even 1 year old) to view saved files.</div>
           </div>
-          <input type="date" id="calendarDatePicker" value="${targetDate}" max="${today}" style="padding:5px 8px; border:1px solid #cbd5e1; border-radius:5px; font-weight:700;" onchange="openCalendarModal(this.value)" />
+          <div style="display:flex; gap:6px; align-items:center;">
+            <input type="date" id="calendarDatePicker" value="${targetDate}" max="${today}" style="padding:5px 8px; border:1px solid #cbd5e1; border-radius:5px; font-weight:700;" onchange="openCalendarModal(this.value)" />
+            <button type="button" class="btn btn-sm btn-new" onclick="closeModal(); openFilePickerFromComputer();">📂 Load File from Computer</button>
+          </div>
         </div>
         <div>
-          <div style="font-weight:700; font-size:12px; color:#374151; margin-bottom:6px;">Recorded Entry Dates (जिन तारीखों में एंट्री हुई है):</div>
+          <div style="font-weight:700; font-size:12px; color:#374151; margin-bottom:6px;">Recorded Entry Dates:</div>
           <div class="chip-wrap">${dateChipsHtml}</div>
         </div>
         <div style="display:flex; flex-direction:column; gap:8px;" id="calendarMatchesWrap">
@@ -2078,9 +2670,8 @@
       const h = hist[origIdx];
       if (!h || !h.snapshot) return;
       const snap = h.snapshot;
-      const tSales = fmtINR(h.totalSales);
       const dsmRowsHtml = (snap.dsmRows || []).map((r, idx) =>
-        `<tr><td style="padding:4px 6px; border-bottom:1px solid #e5e7eb;">${idx + 1}</td><td style="padding:4px 6px; border-bottom:1px solid #e5e7eb;">${r.dsm || '-'}</td><td style="padding:4px 6px; border-bottom:1px solid #e5e7eb; text-align:right;">₹ ${fmtINR(r.credit)}</td></tr>`
+        `<tr><td style="padding:4px 6px; border-bottom:1px solid #e5e7eb;">${idx + 1}</td><td style="padding:4px 6px; border-bottom:1px solid #e5e7eb;">${escAttr(r.dsm || '-')}</td><td style="padding:4px 6px; border-bottom:1px solid #e5e7eb; text-align:right;">₹ ${fmtINR(r.credit)}</td></tr>`
       ).join('') || '<tr><td colspan="3" style="padding:6px; color:#6b7280;">No DSM rows</td></tr>';
 
       const wrap = document.getElementById('calendarMatchesWrap');
@@ -2088,10 +2679,10 @@
         wrap.innerHTML = `
           <div style="border:1px solid #bfdbfe; background:#eff6ff; border-radius:6px; padding:10px;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-              <strong style="color:#1e3a8a;">View Only: ${h.shift} (${h.date})</strong>
+              <strong style="color:#1e3a8a;">View Only: ${escAttr(h.shift)} (${h.date})</strong>
               <button type="button" class="btn btn-sm btn-light" onclick="openCalendarModal('${h.date}')">← Back</button>
             </div>
-            <div style="font-size:12px; margin-bottom:6px;"><b>Manager:</b> ${(snap.meta && snap.meta.manager) || '-'} | <b>Total Sales:</b> ₹ ${tSales}</div>
+            <div style="font-size:12px; margin-bottom:6px;"><b>Manager:</b> ${escAttr((snap.meta && snap.meta.manager) || '-')} | <b>Total Sales:</b> ₹ ${fmtINR(h.totalSales)}</div>
             <table style="width:100%; border-collapse:collapse; background:#fff; font-size:12px;">
               <thead>
                 <tr style="background:#0f172a; color:#fff;">
@@ -2120,41 +2711,40 @@
     function getOpeningSummaryFromSnapshot(snap) {
       const nz = (snap && snap.nozzles) || {};
       const parts = [];
-      ['MS', 'Speed', 'HSD'].forEach(type => {
-        const list = Array.isArray(nz[type]) ? nz[type] : [];
+      (snap.fuelTypes || state.fuelTypes || []).forEach(ft => {
+        const list = Array.isArray(nz[ft.key]) ? nz[ft.key] : [];
         const sumOpen = list.reduce((acc, r) => acc + (parseFloat(r.open) || 0), 0);
-        if (list.length) parts.push(`${type} Open: ${fmtQty(sumOpen)}`);
+        if (list.length) parts.push(`${ft.key} Open: ${fmtQty(sumOpen)}`);
       });
       return parts.length ? parts.join(' | ') : 'Open: 0.00';
     }
 
-    function saveShiftToHistory(silent = false) {
+    function saveShiftToHistory(silent = false, fileName = '') {
       const today = getTodayISO();
       state.meta.date = today;
       const hist = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
       const t = getTotals();
-      const openingSummary = getOpeningSummaryFromSnapshot(state);
       const entry = {
         id: Date.now(),
-        savedAt: new Date().toLocaleString(),
+        savedAt: new Date().toLocaleString('en-IN'),
         date: today,
         shift: state.meta.shift,
-        openingSummary: openingSummary,
+        fileName: fileName || activeFileName || '',
+        openingSummary: getOpeningSummaryFromSnapshot(state),
         totalSales: t.totalShiftSales,
         snapshot: JSON.parse(JSON.stringify(state))
       };
       const existingIdx = hist.findIndex(item => item.date === entry.date && item.shift === entry.shift);
-      if (existingIdx !== -1) {
-        hist.splice(existingIdx, 1);
-      }
+      if (existingIdx !== -1) hist.splice(existingIdx, 1);
       hist.unshift(entry);
-      localStorage.setItem(HISTORY_KEY, JSON.stringify(hist.slice(0, 50)));
-      if (!silent) showToast('📌 ' + entry.shift + ' (' + today + ') saved to History!');
+      // Unlimited history (no 50-item cap)
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(hist));
+      if (!silent) showToast('📌 ' + entry.shift + ' (' + today + ') saved to Shifts History!');
     }
 
     function openHistoryModal() {
       const today = getTodayISO();
-      document.getElementById('modalHeading').textContent = '📂 Saved Shifts & Opening History';
+      document.getElementById('modalHeading').textContent = '📂 Shifts History';
       const hist = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
       if (!hist.length) {
         document.getElementById('modalContent').innerHTML = '<p style="color:#6b7280;">No saved shifts in history yet.</p>';
@@ -2165,9 +2755,10 @@
           return `
           <div style="border:1px solid #d1d5db; border-radius:6px; padding:9px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
             <div>
-              <div style="font-weight:800; color:#1e3a8a;">${h.shift} <span style="color:#374151; font-weight:700;">(${h.date})</span></div>
-              <div style="font-size:12px; color:#0369a1; font-weight:700; margin-top:2px;">Opening Shift: ${openInfo}</div>
-              <div style="font-size:12px; color:#6b7280; margin-top:2px;">Total Sales: ₹ ${fmtINR(h.totalSales)} | Saved: ${h.savedAt}</div>
+              <div style="font-weight:800; color:#1e3a8a;">${escAttr(h.shift)} <span style="color:#374151; font-weight:700;">(${h.date})</span></div>
+              <div style="font-size:12px; color:#0369a1; font-weight:700; margin-top:2px;">Opening Shift: ${escAttr(openInfo)}</div>
+              ${h.fileName ? `<div style="font-size:11.5px; color:#15803d; font-weight:700; margin-top:2px;">💻 File: ${escAttr(h.fileName)}</div>` : ''}
+              <div style="font-size:12px; color:#6b7280; margin-top:2px;">Total Sales: ₹ ${fmtINR(h.totalSales)} | Saved: ${escAttr(h.savedAt)}</div>
             </div>
             <div style="display:flex; gap:6px;">
               ${isToday
@@ -2183,7 +2774,7 @@
       document.getElementById('modalWrap').classList.add('show');
     }
 
-    function loadHistoryShift(idx) {
+    async function loadHistoryShift(idx) {
       const today = getTodayISO();
       const hist = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
       if (!hist[idx]) return;
@@ -2192,8 +2783,9 @@
         return;
       }
       pushUndoSnapshot();
-      state = hist[idx].snapshot;
-      state.meta.date = today;
+      state = migrateState(hist[idx].snapshot);
+      activeFileName = hist[idx].fileName || '';
+      activeFileHandle = await fetchFileHandle(`${state.meta.date}__${state.meta.shift}`);
       persistOnly();
       closeModal();
       showToast('📂 Today\'s shift loaded!');
@@ -2207,36 +2799,30 @@
       openHistoryModal();
     }
 
-    async function exportJsonBackup() {
-      const jsonText = JSON.stringify(state, null, 2);
-      const fileName = `Pump_Ledger_${state.meta.date}_${state.meta.shift.replace(/[^a-zA-Z0-9]/g, '_')}.json`;
-      if (window.showSaveFilePicker) {
+    async function openFilePickerFromComputer() {
+      if (window.showOpenFilePicker) {
         try {
-          const handle = await window.showSaveFilePicker({
-            suggestedName: fileName,
-            types: [{
-              description: 'JSON Backup File',
-              accept: { 'application/json': ['.json'] }
-            }]
+          const [handle] = await window.showOpenFilePicker({
+            types: [{ description: 'Pump Ledger JSON File', accept: { 'application/json': ['.json'] } }]
           });
-          const writable = await handle.createWritable();
-          await writable.write(jsonText);
-          await writable.close();
-          showToast('💾 Backup saved: ' + handle.name);
+          const file = await handle.getFile();
+          const text = await file.text();
+          const imported = JSON.parse(text);
+          pushUndoSnapshot();
+          state = migrateState(imported);
+          activeFileHandle = handle;
+          activeFileName = handle.name;
+          await storeFileHandle(`${state.meta.date}__${state.meta.shift}`, handle);
+          recordSavedFileMeta(handle.name);
+          persistOnly();
+          renderAll();
+          showToast('📂 Opened file: ' + handle.name + ' (Ctrl+S will save here)');
           return;
         } catch (err) {
           if (err && err.name === 'AbortError') return;
         }
       }
-      const blob = new Blob([jsonText], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = fileName;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-      showToast('💾 Backup saved to Downloads: ' + fileName);
+      document.getElementById('importFile').click();
     }
 
     function importJsonBackup(event) {
@@ -2247,11 +2833,13 @@
         try {
           const imported = JSON.parse(e.target.result);
           pushUndoSnapshot();
-          state = Object.assign(getDefaultState(), imported);
-          state.meta.date = getTodayISO();
+          state = migrateState(imported);
+          activeFileHandle = null;
+          activeFileName = file.name;
+          recordSavedFileMeta(file.name);
           persistOnly();
           renderAll();
-          showToast('📥 Backup restored for Today!');
+          showToast('📥 Loaded file: ' + file.name);
         } catch (err) {
           showToast('Invalid backup JSON file.', true);
         }
@@ -2262,21 +2850,24 @@
     function renderTab() {
       if (activeTab === 'sales') renderSalesTab();
       else if (activeTab === 'dsm') renderDsmTab();
-      else renderPartyTab();
+      else if (activeTab === 'party') renderPartyTab();
+      else renderFullDayTab();
     }
 
     function renderShiftDropdown() {
       const sel = document.getElementById('shiftName');
       if (!sel) return;
       const shifts = ensureShiftList();
-      if (state.meta.shift && !shifts.includes(state.meta.shift)) {
-        shifts.unshift(state.meta.shift);
-      }
-      sel.innerHTML = shifts.map(s => `<option value="${s.replace(/"/g, '&quot;')}">${s}</option>`).join('');
+      if (state.meta.shift && !shifts.includes(state.meta.shift)) shifts.unshift(state.meta.shift);
+      sel.innerHTML = shifts.map(s => `<option value="${escAttr(s)}">${escAttr(s)}</option>`).join('');
       sel.value = state.meta.shift || shifts[0];
     }
 
     function renderAll() {
+      if (masterViewOpen) {
+        renderMasterFullPage();
+        return;
+      }
       const today = getTodayISO();
       state.meta.date = today;
       document.getElementById('headerTitle').textContent = state.meta.pumpName || 'Pump Ledger';
@@ -2291,18 +2882,13 @@
       updateUndoRedo();
     }
 
-    // Permanent safeguard against cursor/focus lock when switching apps or clicking inside Electron
     window.addEventListener('focus', () => {
       const wrap = document.getElementById('modalWrap');
-      if (wrap && !wrap.classList.contains('show')) {
-        wrap.style.pointerEvents = '';
-      }
+      if (wrap && !wrap.classList.contains('show')) wrap.style.pointerEvents = '';
     });
     document.addEventListener('pointerdown', (e) => {
       if (!e.target.closest('input, select, textarea, button, [contenteditable]')) {
-        if (document.activeElement && document.activeElement.tagName === 'INPUT') {
-          document.activeElement.blur();
-        }
+        if (document.activeElement && document.activeElement.tagName === 'INPUT') document.activeElement.blur();
       }
     }, { passive: true });
 
