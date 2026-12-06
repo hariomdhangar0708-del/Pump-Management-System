@@ -686,6 +686,21 @@
     </div>
   </div>
 
+  <!-- Custom In-App Confirmation Modal (Replaces native confirm) -->
+  <div class="modal-wrap" id="confirmModalWrap" style="z-index:250;">
+    <div class="modal-card" style="max-width:420px;">
+      <div class="modal-top">
+        <span>Confirm Action</span>
+        <button type="button" class="btn btn-sm btn-menu" onclick="closeConfirmModal(false)">✕</button>
+      </div>
+      <div class="modal-content" id="confirmModalMessage" style="font-size:13.5px; font-weight:600; color:#111827; padding:16px 14px;"></div>
+      <div class="modal-bottom" style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn btn-light" onclick="closeConfirmModal(false)">Cancel</button>
+        <button type="button" class="btn btn-reset" id="confirmModalOkBtn" onclick="closeConfirmModal(true)">OK</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEY = 'pump_ledger_offline_v1';
     const HISTORY_KEY = 'pump_ledger_history_v1';
@@ -695,6 +710,31 @@
 
     let activeTab = 'sales';
     let masterViewOpen = false;
+    let masterBackupSnapshot = null;
+    let confirmCallback = null;
+
+    function showConfirmModal(message, onConfirm, okLabel = 'OK', isDanger = true) {
+      confirmCallback = onConfirm;
+      const msgEl = document.getElementById('confirmModalMessage');
+      const okBtn = document.getElementById('confirmModalOkBtn');
+      const wrap = document.getElementById('confirmModalWrap');
+      if (msgEl) msgEl.textContent = message;
+      if (okBtn) {
+        okBtn.textContent = okLabel;
+        okBtn.className = isDanger ? 'btn btn-reset' : 'btn btn-new';
+      }
+      if (wrap) wrap.classList.add('show');
+    }
+
+    function closeConfirmModal(confirmed) {
+      const wrap = document.getElementById('confirmModalWrap');
+      if (wrap) wrap.classList.remove('show');
+      const cb = confirmCallback;
+      confirmCallback = null;
+      if (confirmed && typeof cb === 'function') {
+        cb();
+      }
+    }
     let undoStack = [];
     let redoStack = [];
     let toastTimer = null;
@@ -971,6 +1011,10 @@
 
     function persistOnly() {
       state.meta.date = getTodayISO();
+      if (masterViewOpen) {
+        updateUndoRedo();
+        return;
+      }
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -1914,11 +1958,12 @@
     function deleteNozzle(type, idx) {
       const item = (state.nozzles[type] || [])[idx];
       const label = item && item.name ? item.name : (type + ' Row ' + (idx + 1));
-      if (!confirm('Are you sure you want to delete "' + label + '"?')) return;
-      pushUndoSnapshot();
-      state.nozzles[type].splice(idx, 1);
-      persistOnly();
-      renderAll();
+      showConfirmModal('Are you sure you want to delete "' + label + '"?', () => {
+        pushUndoSnapshot();
+        state.nozzles[type].splice(idx, 1);
+        persistOnly();
+        renderAll();
+      }, 'Delete');
     }
 
     function updateOilPoint(idx, ptVal) {
@@ -1977,11 +2022,12 @@
     function deleteOil(idx) {
       const item = (state.oils || [])[idx];
       const label = item && item.name ? item.name : ('Oil Row ' + (idx + 1));
-      if (!confirm('Are you sure you want to delete "' + label + '"?')) return;
-      pushUndoSnapshot();
-      state.oils.splice(idx, 1);
-      persistOnly();
-      renderAll();
+      showConfirmModal('Are you sure you want to delete "' + label + '"?', () => {
+        pushUndoSnapshot();
+        state.oils.splice(idx, 1);
+        persistOnly();
+        renderAll();
+      }, 'Delete');
     }
 
     function updateDsmRow(idx, field, val) {
@@ -2014,18 +2060,20 @@
     function deleteDsmRow(idx) {
       const item = (state.dsmRows || [])[idx];
       const label = item && item.dsm ? item.dsm : ('DSM Row ' + (idx + 1));
-      if (!confirm('Are you sure you want to delete "' + label + '"?')) return;
-      pushUndoSnapshot();
-      state.dsmRows.splice(idx, 1);
-      persistOnly();
-      renderAll();
+      showConfirmModal('Are you sure you want to delete "' + label + '"?', () => {
+        pushUndoSnapshot();
+        state.dsmRows.splice(idx, 1);
+        persistOnly();
+        renderAll();
+      }, 'Delete');
     }
     function clearDsmRows() {
-      if (!confirm('Clear all rows in DSM Wise Report?')) return;
-      pushUndoSnapshot();
-      state.dsmRows = [];
-      persistOnly();
-      renderAll();
+      showConfirmModal('Clear all rows in DSM Wise Report?', () => {
+        pushUndoSnapshot();
+        state.dsmRows = [];
+        persistOnly();
+        renderAll();
+      }, 'Clear All');
     }
 
     function updateAdjName(listKey, idx, val) {
@@ -2091,11 +2139,12 @@
     function deletePartyRow(idx) {
       const item = (state.partyRows || [])[idx];
       const label = item && item.party ? item.party : ('Party Row ' + (idx + 1));
-      if (!confirm('Are you sure you want to delete "' + label + '"?')) return;
-      pushUndoSnapshot();
-      state.partyRows.splice(idx, 1);
-      persistOnly();
-      renderAll();
+      showConfirmModal('Are you sure you want to delete "' + label + '"?', () => {
+        pushUndoSnapshot();
+        state.partyRows.splice(idx, 1);
+        persistOnly();
+        renderAll();
+      }, 'Delete');
     }
 
     function getNextShiftName(currentShift) {
@@ -2108,73 +2157,75 @@
 
     function startNewShift() {
       const nextShift = getNextShiftName(state.meta.shift);
-      if (!confirm('Save current shift & start "' + nextShift + '"? Closing readings will become Opening readings!')) return;
-      pendingUndoSnapshot = null;
-      saveShiftToHistory(true, activeFileName);
-      pushUndoSnapshot();
+      showConfirmModal('Save current shift & start "' + nextShift + '"? Closing readings will become Opening readings!', () => {
+        pendingUndoSnapshot = null;
+        saveShiftToHistory(true, activeFileName);
+        pushUndoSnapshot();
 
-      (state.fuelTypes || []).forEach(ft => {
-        (state.nozzles[ft.key] || []).forEach(r => {
-          const closeVal = parseFloat(r.close) || 0;
-          if (closeVal > 0) r.open = closeVal;
-          r.close = 0;
-          r.test = 0;
+        (state.fuelTypes || []).forEach(ft => {
+          (state.nozzles[ft.key] || []).forEach(r => {
+            const closeVal = parseFloat(r.close) || 0;
+            if (closeVal > 0) r.open = closeVal;
+            r.close = 0;
+            r.test = 0;
+          });
         });
-      });
-      (state.oils || []).forEach(o => {
-        const closeOil = parseFloat(o.close) || 0;
-        if (closeOil > 0) o.open = closeOil;
-        o.close = 0;
-        o.qty = 0;
-        o.customAmount = null;
-      });
-      (state.dsmRows || []).forEach(d => { d.credit = 0; });
-      state.partyRows = [];
-      state.extraCash = 0;
-      state.extraCashList = [{ name: '', amount: 0, sign: '+' }];
-      state.creditMinus = 0;
-      state.creditMinusList = [{ name: '', amount: 0, sign: '-' }];
-      state.meta.shift = nextShift;
-      state.meta.date = getTodayISO();
-      activeFileHandle = null;
-      activeFileName = '';
-      persistOnly();
-      renderAll();
-      showToast('✨ Saved & Started ' + nextShift + ' (Closing → Opening set)!');
+        (state.oils || []).forEach(o => {
+          const closeOil = parseFloat(o.close) || 0;
+          if (closeOil > 0) o.open = closeOil;
+          o.close = 0;
+          o.qty = 0;
+          o.customAmount = null;
+        });
+        (state.dsmRows || []).forEach(d => { d.credit = 0; });
+        state.partyRows = [];
+        state.extraCash = 0;
+        state.extraCashList = [{ name: '', amount: 0, sign: '+' }];
+        state.creditMinus = 0;
+        state.creditMinusList = [{ name: '', amount: 0, sign: '-' }];
+        state.meta.shift = nextShift;
+        state.meta.date = getTodayISO();
+        activeFileHandle = null;
+        activeFileName = '';
+        persistOnly();
+        renderAll();
+        showToast('✨ Saved & Started ' + nextShift + ' (Closing → Opening set)!');
+      }, 'Start New Shift', false);
     }
 
     function resetAllData() {
-      if (!confirm('Reset current shift entries (Opening, Closing, Testing, Oil, DSM & Party entries) while keeping Master DSMs, Parties, MPDs, Oils & Rates?')) return;
-      pushUndoSnapshot();
-      const fresh = getDefaultState();
-      const keptMeta = Object.assign({}, state.meta || fresh.meta, { date: getTodayISO() });
+      showConfirmModal('Reset current shift entries (Opening, Closing, Testing, Oil, DSM & Party entries) while keeping Master DSMs, Parties, MPDs, Oils & Rates?', () => {
+        pushUndoSnapshot();
+        const fresh = getDefaultState();
+        const keptMeta = Object.assign({}, state.meta || fresh.meta, { date: getTodayISO() });
 
-      const clearedNozzles = {};
-      (state.fuelTypes || []).forEach(ft => {
-        const list = (state.nozzles && Array.isArray(state.nozzles[ft.key])) ? state.nozzles[ft.key] : [];
-        clearedNozzles[ft.key] = list.map(n => ({ id: n.id, name: n.name, point: n.point || 1, dsm: '', open: 0, close: 0, test: 0 }));
-      });
-      const clearedOils = (state.oils || []).map(o => ({ id: o.id, point: o.point || 1, name: o.name, dsm: '', open: 0, close: 0, qty: 0, rate: o.rate || 0, customAmount: null }));
+        const clearedNozzles = {};
+        (state.fuelTypes || []).forEach(ft => {
+          const list = (state.nozzles && Array.isArray(state.nozzles[ft.key])) ? state.nozzles[ft.key] : [];
+          clearedNozzles[ft.key] = list.map(n => ({ id: n.id, name: n.name, point: n.point || 1, dsm: '', open: 0, close: 0, test: 0 }));
+        });
+        const clearedOils = (state.oils || []).map(o => ({ id: o.id, point: o.point || 1, name: o.name, dsm: '', open: 0, close: 0, qty: 0, rate: o.rate || 0, customAmount: null }));
 
-      state = {
-        ...state,
-        meta: keptMeta,
-        nozzles: clearedNozzles,
-        oils: clearedOils,
-        dsmRows: (state.mpds || []).flatMap((m, i) => [
-          { id: 'dr_' + i + '_1', point: i * 2 + 1, dsm: '', credit: 0 },
-          { id: 'dr_' + i + '_2', point: i * 2 + 2, dsm: '', credit: 0 }
-        ]),
-        extraCash: 0,
-        extraCashList: [{ name: '', amount: 0, sign: '+' }],
-        creditMinus: 0,
-        creditMinusList: [{ name: '', amount: 0, sign: '-' }],
-        partyRows: []
-      };
+        state = {
+          ...state,
+          meta: keptMeta,
+          nozzles: clearedNozzles,
+          oils: clearedOils,
+          dsmRows: (state.mpds || []).flatMap((m, i) => [
+            { id: 'dr_' + i + '_1', point: i * 2 + 1, dsm: '', credit: 0 },
+            { id: 'dr_' + i + '_2', point: i * 2 + 2, dsm: '', credit: 0 }
+          ]),
+          extraCash: 0,
+          extraCashList: [{ name: '', amount: 0, sign: '+' }],
+          creditMinus: 0,
+          creditMinusList: [{ name: '', amount: 0, sign: '-' }],
+          partyRows: []
+        };
 
-      persistOnly();
-      renderAll();
-      showToast('🔄 Shift entries reset! All Master setups kept safe.');
+        persistOnly();
+        renderAll();
+        showToast('🔄 Shift entries reset! All Master setups kept safe.');
+      }, 'Reset All');
     }
 
     /* Drawer & Full-Page Master Setup */
@@ -2188,6 +2239,7 @@
     }
 
     function openMasterFullPage() {
+      masterBackupSnapshot = JSON.stringify(state);
       masterViewOpen = true;
       document.getElementById('mainWrap').style.display = 'none';
       document.getElementById('masterPageWrap').classList.add('show');
@@ -2195,10 +2247,40 @@
     }
 
     function closeMasterFullPage() {
+      cancelMasterChanges();
+    }
+
+    function cancelMasterChanges() {
+      if (masterBackupSnapshot) {
+        state = migrateState(JSON.parse(masterBackupSnapshot));
+        masterBackupSnapshot = null;
+      }
       masterViewOpen = false;
       document.getElementById('masterPageWrap').classList.remove('show');
       document.getElementById('mainWrap').style.display = 'block';
       renderAll();
+    }
+
+    function applyMasterChanges() {
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
+      if (masterBackupSnapshot) {
+        const current = JSON.stringify(state);
+        if (current !== masterBackupSnapshot) {
+          undoStack.push(masterBackupSnapshot);
+          if (undoStack.length > 30) undoStack.shift();
+          redoStack = [];
+        }
+        masterBackupSnapshot = null;
+      }
+      pendingUndoSnapshot = null;
+      masterViewOpen = false;
+      document.getElementById('masterPageWrap').classList.remove('show');
+      document.getElementById('mainWrap').style.display = 'block';
+      persistOnly();
+      renderAll();
+      showToast('✅ Master Setup changes applied!');
     }
 
     function ensureShiftList() {
@@ -2403,6 +2485,10 @@
               </div>
             </div>
           </div>
+          <div style="padding:12px 14px; background:#f8fafc; border-top:1px solid #d1d5db; display:flex; justify-content:flex-end; align-items:center; gap:10px;">
+            <button type="button" class="btn btn-light" onclick="cancelMasterChanges()">Cancel</button>
+            <button type="button" class="btn btn-save" style="padding:7px 24px; font-size:13.5px;" onclick="applyMasterChanges()">✅ OK</button>
+          </div>
         </div>
       `;
     }
@@ -2443,13 +2529,12 @@
     function deleteFuelType(idx) {
       if ((state.fuelTypes || []).length <= 1) { showToast('At least 1 fuel type required!', true); return; }
       const ft = state.fuelTypes[idx];
-      if (!confirm(`Delete fuel type "${ft.key}" and its nozzles?`)) return;
-      pushUndoSnapshot();
-      delete state.nozzles[ft.key];
-      delete state.rates[ft.key];
-      state.fuelTypes.splice(idx, 1);
-      persistOnly();
-      renderMasterFullPage();
+      showConfirmModal(`Delete fuel type "${ft.key}" and its nozzles?`, () => {
+        delete state.nozzles[ft.key];
+        delete state.rates[ft.key];
+        state.fuelTypes.splice(idx, 1);
+        renderMasterFullPage();
+      }, 'Delete');
     }
 
     function addMpd() {
@@ -2466,11 +2551,10 @@
     }
     function deleteMpd(idx) {
       if ((state.mpds || []).length <= 1) { showToast('At least 1 MPD is required!', true); return; }
-      if (!confirm('Remove this MPD?')) return;
-      pushUndoSnapshot();
-      state.mpds.splice(idx, 1);
-      persistOnly();
-      renderMasterFullPage();
+      showConfirmModal('Remove this MPD?', () => {
+        state.mpds.splice(idx, 1);
+        renderMasterFullPage();
+      }, 'Remove');
     }
     function assignNozzleToPoint(fuelKey, nIdx, pointNum) {
       pushUndoSnapshot();
@@ -2526,11 +2610,10 @@
       persistOnly();
     }
     function deleteOilMaster(idx) {
-      if (!confirm('Delete this Oil product from Master?')) return;
-      pushUndoSnapshot();
-      state.oilMaster.splice(idx, 1);
-      persistOnly();
-      renderMasterFullPage();
+      showConfirmModal('Delete this Oil product from Master?', () => {
+        state.oilMaster.splice(idx, 1);
+        renderMasterFullPage();
+      }, 'Delete');
     }
 
     function applyShiftPreset(count) {
@@ -2699,13 +2782,14 @@
     }
 
     function deleteCalendarShift(origIdx, targetDate) {
-      if (!confirm('Are you sure you want to delete this saved shift?')) return;
-      const hist = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
-      if (origIdx >= 0 && hist[origIdx]) {
-        hist.splice(origIdx, 1);
-        localStorage.setItem(HISTORY_KEY, JSON.stringify(hist));
-      }
-      openCalendarModal(targetDate);
+      showConfirmModal('Are you sure you want to delete this saved shift?', () => {
+        const hist = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+        if (origIdx >= 0 && hist[origIdx]) {
+          hist.splice(origIdx, 1);
+          localStorage.setItem(HISTORY_KEY, JSON.stringify(hist));
+        }
+        openCalendarModal(targetDate);
+      }, 'Delete');
     }
 
     function getOpeningSummaryFromSnapshot(snap) {
@@ -2792,11 +2876,12 @@
     }
 
     function deleteHistoryShift(idx) {
-      if (!confirm('Are you sure you want to delete this saved shift from history?')) return;
-      const hist = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
-      hist.splice(idx, 1);
-      localStorage.setItem(HISTORY_KEY, JSON.stringify(hist));
-      openHistoryModal();
+      showConfirmModal('Are you sure you want to delete this saved shift from history?', () => {
+        const hist = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+        hist.splice(idx, 1);
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(hist));
+        openHistoryModal();
+      }, 'Delete');
     }
 
     async function openFilePickerFromComputer() {
