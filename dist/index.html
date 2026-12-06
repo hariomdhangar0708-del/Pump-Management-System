@@ -233,7 +233,7 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       margin-bottom: 14px;
-      overflow: hidden;
+      overflow: clip;
     }
     .sticky-block {
       position: sticky;
@@ -260,7 +260,7 @@
     /* Classic Compact HTML Table */
     .table-wrap {
       width: 100%;
-      overflow-x: auto;
+      overflow-x: clip;
       -webkit-overflow-scrolling: touch;
     }
     table.ledger-table {
@@ -278,6 +278,30 @@
       text-align: center;
       white-space: nowrap;
       border-right: 1px solid #1e293b;
+    }
+    #tabBody .sales-sticky-table thead th {
+      position: sticky;
+      top: var(--topbar-h, 46px);
+      z-index: 15;
+      box-shadow: 0 2px 3px rgba(0,0,0,0.18);
+    }
+    @media (max-width: 900px) {
+      .table-wrap {
+        overflow-x: auto;
+        max-height: 70vh;
+        overflow-y: auto;
+      }
+      #tabBody .sales-sticky-table thead th {
+        top: 0;
+      }
+    }
+    .print-station-header {
+      display: none;
+      margin-bottom: 10px;
+      padding: 8px 12px;
+      border: 1.5px solid #000;
+      border-radius: 6px;
+      text-align: center;
     }
     table.ledger-table td {
       padding: 5px 5px;
@@ -584,7 +608,10 @@
     @media print {
       .topbar, .nav-tabs, .btn, .btn-del, .drawer, .overlay, .modal-wrap, .toast-banner, .master-page-wrap { display: none !important; }
       body { background: #fff; }
-      .card-box { border: 1px solid #000; }
+      .card-box { border: 1px solid #000; overflow: visible !important; }
+      .table-wrap { overflow: visible !important; max-height: none !important; }
+      #tabBody .sales-sticky-table thead th { position: static !important; }
+      .print-station-header { display: block !important; }
     }
   </style>
 </head>
@@ -617,16 +644,23 @@
 
   <!-- Main Content -->
   <div class="main-wrap" id="mainWrap">
-    <!-- Shift Info Strip (Locked to Today's Date for Data Entry) -->
+    <div class="print-station-header" id="printStationHeader"></div>
+
+    <!-- Shift Info Strip -->
     <div class="meta-strip">
       <div class="meta-inputs">
         <div class="meta-item">
-          <label>Date (Today Only):</label>
-          <input type="date" id="shiftDate" readonly title="Entry allowed only for Today's Date" onchange="enforceTodayDate(this.value)" />
+          <label id="shiftDateLabel">Date (Today Only):</label>
+          <input type="date" id="shiftDate" title="Select any date to view past records or Today for live entry" onchange="onMainDatePicked(this.value)" />
+          <span id="pastDateControls" style="display:none; align-items:center; gap:5px;">
+            <span id="pastModeBadge" class="pill-red">🔒 View Only</span>
+            <button type="button" class="btn btn-sm btn-light" id="btnEditPastDate" onclick="enablePastDateEdit()">✏️ Edit</button>
+            <button type="button" class="btn btn-sm btn-new" onclick="goToTodayDate()">📅 Go to Today</button>
+          </span>
         </div>
         <div class="meta-item">
           <label>Shift:</label>
-          <select id="shiftName" onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="updateMeta('shift', this.value)"></select>
+          <select id="shiftName" onchange="switchShiftFromDropdown(this.value)"></select>
         </div>
         <div class="meta-item">
           <label>Manager:</label>
@@ -639,12 +673,11 @@
     <!-- Summary Cards -->
     <div class="cards-grid" id="summaryCards"></div>
 
-    <!-- Navigation Tabs -->
-    <div class="nav-tabs">
-      <button type="button" class="nav-tab active" id="tab-sales" onclick="switchTab('sales')">1. Daily Sales Sheet</button>
-      <button type="button" class="nav-tab" id="tab-dsm" onclick="switchTab('dsm')">2. DSM Wise Report</button>
-      <button type="button" class="nav-tab" id="tab-party" onclick="switchTab('party')">3. Party Deposit &amp; Credit</button>
-      <button type="button" class="nav-tab" id="tab-fullday" onclick="switchTab('fullday')">4. Full Day Report</button>
+    <!-- Navigation Tabs (Icons without 1, 2, 3) -->
+    <div class="nav-tabs" id="navTabsBar">
+      <button type="button" class="nav-tab active" id="tab-sales" onclick="switchTab('sales')">⛽ Daily Sales Sheet</button>
+      <button type="button" class="nav-tab" id="tab-dsm" onclick="switchTab('dsm')">👷 DSM Wise Report</button>
+      <button type="button" class="nav-tab" id="tab-party" onclick="switchTab('party')">📒 Party Deposit &amp; Credit</button>
     </div>
 
     <!-- Tab Body -->
@@ -710,6 +743,9 @@
 
     let activeTab = 'sales';
     let masterViewOpen = false;
+    let viewingDate = getTodayISO();
+    let isPastReadOnly = false;
+    let viewingFullDay = false;
     let masterBackupSnapshot = null;
     let confirmCallback = null;
 
@@ -778,12 +814,13 @@
 
       const today = getTodayISO();
       const dateInput = document.getElementById('shiftDate');
-      if (dateInput && dateInput.value !== today) {
-        dateInput.value = today;
-        dateInput.min = today;
+      if (dateInput) {
         dateInput.max = today;
+        if (viewingDate === today && dateInput.value !== today && document.activeElement !== dateInput) {
+          dateInput.value = today;
+        }
       }
-      if (state && state.meta && state.meta.date !== today) {
+      if (state && state.meta && viewingDate === today && state.meta.date !== today) {
         state.meta.date = today;
       }
     }
@@ -842,6 +879,8 @@
       return {
         meta: {
           pumpName: 'Pump Ledger',
+          dealerCode: '',
+          stationSub: '',
           date: today,
           shift: 'Morning (Shift A)',
           manager: ''
@@ -905,10 +944,10 @@
       };
     }
 
-    function migrateState(parsed) {
+    function migrateState(parsed, keepDate = null) {
       const def = getDefaultState();
       const s = Object.assign({}, def, parsed);
-      s.meta = Object.assign({}, def.meta, parsed.meta || {}, { date: getTodayISO() });
+      s.meta = Object.assign({}, def.meta, parsed.meta || {}, { date: keepDate || getTodayISO() });
       s.rates = Object.assign({}, def.rates, parsed.rates || {});
 
       if (!Array.isArray(s.fuelTypes) || !s.fuelTypes.length) {
@@ -1010,13 +1049,18 @@
     }
 
     function persistOnly() {
-      state.meta.date = getTodayISO();
-      if (masterViewOpen) {
+      const targetDate = viewingDate || getTodayISO();
+      state.meta.date = targetDate;
+      if (masterViewOpen || viewingFullDay || isPastReadOnly) {
         updateUndoRedo();
         return;
       }
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        if (targetDate === getTodayISO()) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } else {
+          saveShiftToHistory(true, activeFileName, targetDate);
+        }
         const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         const statusEl = document.getElementById('saveStatus');
         if (statusEl) {
@@ -1243,11 +1287,153 @@
 
     function switchTab(tab) {
       activeTab = tab;
-      ['sales', 'dsm', 'party', 'fullday'].forEach(t => {
+      viewingFullDay = false;
+      const sel = document.getElementById('shiftName');
+      if (sel && sel.value === '__FULL_DAY__') {
+        sel.value = state.meta.shift || ensureShiftList()[0];
+      }
+      ['sales', 'dsm', 'party'].forEach(t => {
         const el = document.getElementById('tab-' + t);
         if (el) el.classList.toggle('active', t === tab);
       });
       renderTab();
+    }
+
+    function switchShiftFromDropdown(selectedVal) {
+      const today = getTodayISO();
+      const targetDate = viewingDate || today;
+
+      if (selectedVal === '__FULL_DAY__') {
+        if (!viewingFullDay && !isPastReadOnly) {
+          saveShiftToHistory(true, activeFileName, targetDate);
+          if (targetDate === today) persistOnly();
+        }
+        viewingFullDay = true;
+        renderTab();
+        return;
+      }
+
+      // Auto-save current shift before switching if we were on a real editable shift
+      if (!viewingFullDay && !isPastReadOnly && state.meta.shift && state.meta.shift !== selectedVal) {
+        saveShiftToHistory(true, activeFileName, targetDate);
+        if (targetDate === today) {
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        }
+      }
+
+      viewingFullDay = false;
+      const hist = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+      const match = hist.find(h => h.date === targetDate && h.shift === selectedVal);
+
+      if (match && match.snapshot) {
+        pushUndoSnapshot();
+        state = migrateState(match.snapshot, targetDate);
+        state.meta.shift = selectedVal;
+        activeFileName = match.fileName || '';
+        activeFileHandle = null;
+        if (targetDate === today) {
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        }
+        renderAll();
+        showToast('🔄 Switched to ' + selectedVal + ' (' + targetDate + ')');
+      } else {
+        if (targetDate !== today) {
+          showToast('No saved record for "' + selectedVal + '" on ' + targetDate, true);
+          const sel = document.getElementById('shiftName');
+          if (sel) sel.value = state.meta.shift;
+          return;
+        }
+        pushUndoSnapshot();
+        state.meta.shift = selectedVal;
+        activeFileHandle = null;
+        activeFileName = '';
+        persistOnly();
+        renderAll();
+        showToast('🔄 Switched to ' + selectedVal);
+      }
+    }
+
+    function onMainDatePicked(val) {
+      const today = getTodayISO();
+      if (!val) return;
+      if (val > today) {
+        showToast('Future dates are not allowed!', true);
+        document.getElementById('shiftDate').value = viewingDate || today;
+        return;
+      }
+      if (val === today) {
+        goToTodayDate();
+        return;
+      }
+      openPastDateOnMain(val);
+    }
+
+    function openPastDateOnMain(targetDate) {
+      const today = getTodayISO();
+      // Save Today's live work safely before switching to a past date
+      if (viewingDate === today && !viewingFullDay) {
+        saveShiftToHistory(true, activeFileName, today);
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+      const hist = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]').filter(h => h.date === targetDate);
+      viewingDate = targetDate;
+      isPastReadOnly = true;
+      viewingFullDay = false;
+
+      if (hist.length) {
+        const shifts = ensureShiftList();
+        // Pick first shift saved (prefer Shift A / earliest in shiftList)
+        let chosen = hist[hist.length - 1];
+        for (const sName of shifts) {
+          const found = hist.find(h => h.shift === sName);
+          if (found) { chosen = found; break; }
+        }
+        state = migrateState(chosen.snapshot, targetDate);
+        activeFileName = chosen.fileName || '';
+        activeFileHandle = null;
+        showToast('📅 Viewing ' + targetDate + ' (' + state.meta.shift + ') — View Only');
+      } else {
+        const blank = getDefaultState();
+        blank.meta = { ...state.meta, date: targetDate, shift: ensureShiftList()[0] };
+        blank.fuelTypes = state.fuelTypes;
+        blank.rates = state.rates;
+        blank.mpds = state.mpds;
+        blank.dsmList = state.dsmList;
+        blank.partyList = state.partyList;
+        blank.shiftList = state.shiftList;
+        blank.paymentModes = state.paymentModes;
+        blank.oilMaster = state.oilMaster;
+        Object.keys(blank.nozzles).forEach(k => {
+          blank.nozzles[k] = (blank.nozzles[k] || []).map(n => ({ ...n, dsm: '', open: 0, close: 0, test: 0 }));
+        });
+        blank.oils = [];
+        blank.dsmRows = [];
+        blank.partyRows = [];
+        state = blank;
+        showToast('No saved shift found for ' + targetDate + ' (View Only)', true);
+      }
+      renderAll();
+    }
+
+    function enablePastDateEdit() {
+      isPastReadOnly = false;
+      renderAll();
+      showToast('✏️ Edit mode enabled for ' + viewingDate);
+    }
+
+    function goToTodayDate() {
+      const today = getTodayISO();
+      if (viewingDate !== today && !isPastReadOnly && !viewingFullDay) {
+        saveShiftToHistory(true, activeFileName, viewingDate);
+      }
+      viewingDate = today;
+      isPastReadOnly = false;
+      viewingFullDay = false;
+      state = loadState();
+      activeFileHandle = null;
+      activeFileName = '';
+      renderAll();
+      showToast('📅 Returned to Today (' + today + ')');
     }
 
     function updateMeta(key, val) {
@@ -1332,7 +1518,7 @@
               <button type="button" class="btn btn-sm btn-light" onclick="addNozzle('${escAttr(key)}')">+ Add Nozzle</button>
             </div>
             <div class="table-wrap">
-              <table class="ledger-table">
+              <table class="ledger-table sales-sticky-table">
                 <thead>
                   <tr>
                     <th class="col-sn">S.N.</th>
@@ -1403,7 +1589,7 @@
             <button type="button" class="btn btn-sm btn-light" onclick="addOil()">+ Add Item</button>
           </div>
           <div class="table-wrap">
-            <table class="ledger-table">
+            <table class="ledger-table sales-sticky-table">
               <thead>
                 <tr>
                   <th class="col-sn">S.N.</th>
@@ -1620,7 +1806,7 @@
             </div>
           </div>
           <div class="table-wrap">
-            <table class="ledger-table">
+            <table class="ledger-table sales-sticky-table">
               <thead>
                 <tr>
                   <th class="col-sn">S.N.</th>
@@ -1765,7 +1951,7 @@
             <button type="button" class="btn btn-sm btn-light" onclick="addPartyRow()">+ Add Party Entry</button>
           </div>
           <div class="table-wrap">
-            <table class="ledger-table">
+            <table class="ledger-table sales-sticky-table">
               <thead>
                 <tr>
                   <th class="col-sn">S.N.</th>
@@ -1801,15 +1987,17 @@
       renderCards();
     }
 
-    /* 4. Full Day Report (Combines all saved shifts of Today + Current Active Shift) */
+    /* Full Day Report (Combines all saved shifts of Selected Date + Current Shift) */
     function renderFullDayTab() {
-      const today = getTodayISO();
+      const today = viewingDate || getTodayISO();
       const hist = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]').filter(h => h.date === today);
       const shiftsMap = new Map();
       hist.slice().reverse().forEach(h => {
         if (h.snapshot) shiftsMap.set(h.shift, h.snapshot);
       });
-      shiftsMap.set(state.meta.shift, state);
+      if (state && state.meta && state.meta.shift) {
+        shiftsMap.set(state.meta.shift, state);
+      }
       const dayShifts = Array.from(shiftsMap.values());
 
       let grandFuelAmt = 0, grandOilAmt = 0, grandPartyCash = 0, grandPartyCredit = 0, grandPartyDigital = 0;
@@ -1904,7 +2092,7 @@
               <div class="stat-card green-card"><div class="stat-title">Party Cash | Digital</div><div class="stat-val">₹ ${fmtINR(grandPartyCash)} | ₹ ${fmtINR(grandPartyDigital)}</div></div>
             </div>
             <div class="table-wrap">
-              <table class="ledger-table">
+              <table class="ledger-table sales-sticky-table">
                 <thead>
                   <tr>
                     <th class="col-sn">S.N.</th>
@@ -2400,7 +2588,17 @@
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:12px;">
               <div style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #d1d5db;">
                 <label style="font-weight:800; display:block; margin-bottom:6px;">Petrol Pump / Header Name</label>
-                <input type="text" value="${escAttr(state.meta.pumpName)}" style="width:100%; padding:6px 8px; border:1px solid #d1d5db; border-radius:5px;" onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="updateMeta('pumpName', this.value)" />
+                <input type="text" value="${escAttr(state.meta.pumpName)}" placeholder="e.g. Taheri Stores" style="width:100%; padding:6px 8px; border:1px solid #d1d5db; border-radius:5px; margin-bottom:8px;" onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="updateMeta('pumpName', this.value)" />
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+                  <div>
+                    <label style="font-weight:700; font-size:11.5px; display:block; margin-bottom:3px;">Dealer / Customer Code</label>
+                    <input type="text" value="${escAttr(state.meta.dealerCode || '')}" placeholder="e.g. 118922" style="width:100%; padding:5px 7px; border:1px solid #d1d5db; border-radius:5px;" onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="updateMeta('dealerCode', this.value)" />
+                  </div>
+                  <div>
+                    <label style="font-weight:700; font-size:11.5px; display:block; margin-bottom:3px;">Station Address / Note</label>
+                    <input type="text" value="${escAttr(state.meta.stationSub || '')}" placeholder="e.g. Old Bus Stand, Ashta" style="width:100%; padding:5px 7px; border:1px solid #d1d5db; border-radius:5px;" onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="updateMeta('stationSub', this.value)" />
+                  </div>
+                </div>
                 <div style="margin-top:10px; background:#fff; padding:8px; border-radius:6px; border:1px solid #e5e7eb;">
                   <label style="font-weight:700; display:flex; align-items:center; gap:7px; cursor:pointer;">
                     <input type="checkbox" ${state.dsmShowProducts ? 'checked' : ''} onchange="toggleDsmProducts(this.checked)" />
@@ -2436,7 +2634,7 @@
                 <button type="button" class="btn btn-sm btn-new" onclick="addFuelType()">+ Add Fuel Type</button>
               </div>
               <div class="table-wrap">
-                <table class="ledger-table">
+                <table class="ledger-table sales-sticky-table">
                   <thead><tr><th class="col-sn">S.N.</th><th>Short Code (e.g. MS, Power)</th><th>Full Display Name</th><th>Rate (₹/L)</th><th class="col-del">Del</th></tr></thead>
                   <tbody>${fuelRowsHtml}</tbody>
                 </table>
@@ -2459,7 +2657,7 @@
                 <button type="button" class="btn btn-sm btn-new" onclick="addOilMaster()">+ Add Oil Product</button>
               </div>
               <div class="table-wrap">
-                <table class="ledger-table">
+                <table class="ledger-table sales-sticky-table">
                   <thead><tr><th class="col-sn">S.N.</th><th>Oil / Lubricant Name</th><th>Pack Size (ml / Ltr)</th><th>Available Stock</th><th>Rate (₹)</th><th class="col-del">Del</th></tr></thead>
                   <tbody>${oilMasterRowsHtml}</tbody>
                 </table>
@@ -2803,8 +3001,8 @@
       return parts.length ? parts.join(' | ') : 'Open: 0.00';
     }
 
-    function saveShiftToHistory(silent = false, fileName = '') {
-      const today = getTodayISO();
+    function saveShiftToHistory(silent = false, fileName = '', customDate = null) {
+      const today = customDate || viewingDate || getTodayISO();
       state.meta.date = today;
       const hist = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
       const t = getTotals();
@@ -2932,11 +3130,42 @@
       reader.readAsText(file);
     }
 
+    function updatePrintStationHeader() {
+      const el = document.getElementById('printStationHeader');
+      if (!el) return;
+      const pName = state.meta.pumpName || 'Pump Ledger';
+      const dCode = state.meta.dealerCode ? ` | Dealer Code: ${escAttr(state.meta.dealerCode)}` : '';
+      const sub = state.meta.stationSub ? ` — ${escAttr(state.meta.stationSub)}` : '';
+      const shLabel = viewingFullDay ? 'Full Day Report (24 Hr)' : (state.meta.shift || '');
+      el.innerHTML = `
+        <div style="font-size:16px; font-weight:800;">${escAttr(pName)}${dCode}${sub}</div>
+        <div style="font-size:12px; font-weight:600; margin-top:2px;">Date: ${escAttr(viewingDate || getTodayISO())} | Shift: ${escAttr(shLabel)} | Manager: ${escAttr(state.meta.manager || '-')}</div>
+      `;
+    }
+
+    function applyReadOnlyState() {
+      const tabBody = document.getElementById('tabBody');
+      const mgrInp = document.getElementById('shiftManager');
+      if (mgrInp) mgrInp.disabled = isPastReadOnly;
+      if (tabBody) {
+        tabBody.querySelectorAll('input, select, textarea, button.btn-del, button.dsm-sign-btn, button.dsm-mini-del, button.dsm-mini-add, .card-head button').forEach(el => {
+          if (!viewingFullDay) el.disabled = isPastReadOnly;
+        });
+      }
+    }
+
     function renderTab() {
-      if (activeTab === 'sales') renderSalesTab();
-      else if (activeTab === 'dsm') renderDsmTab();
-      else if (activeTab === 'party') renderPartyTab();
-      else renderFullDayTab();
+      if (viewingFullDay) {
+        renderFullDayTab();
+      } else if (activeTab === 'sales') {
+        renderSalesTab();
+      } else if (activeTab === 'dsm') {
+        renderDsmTab();
+      } else {
+        renderPartyTab();
+      }
+      applyReadOnlyState();
+      updatePrintStationHeader();
     }
 
     function renderShiftDropdown() {
@@ -2944,22 +3173,55 @@
       if (!sel) return;
       const shifts = ensureShiftList();
       if (state.meta.shift && !shifts.includes(state.meta.shift)) shifts.unshift(state.meta.shift);
-      sel.innerHTML = shifts.map(s => `<option value="${escAttr(s)}">${escAttr(s)}</option>`).join('');
-      sel.value = state.meta.shift || shifts[0];
+      sel.innerHTML = shifts.map(s => `<option value="${escAttr(s)}">${escAttr(s)}</option>`).join('') +
+        `<option value="__FULL_DAY__">📊 Full Day Report (24 Hr)</option>`;
+      sel.value = viewingFullDay ? '__FULL_DAY__' : (state.meta.shift || shifts[0]);
     }
 
+    function updateTopbarHeightVar() {
+      const tb = document.querySelector('.topbar');
+      if (tb) {
+        document.documentElement.style.setProperty('--topbar-h', tb.offsetHeight + 'px');
+      }
+    }
+    window.addEventListener('resize', updateTopbarHeightVar);
+
     function renderAll() {
+      updateTopbarHeightVar();
       if (masterViewOpen) {
         renderMasterFullPage();
         return;
       }
       const today = getTodayISO();
-      state.meta.date = today;
-      document.getElementById('headerTitle').textContent = state.meta.pumpName || 'Pump Ledger';
+      const targetDate = viewingDate || today;
+      state.meta.date = targetDate;
+
+      const pName = state.meta.pumpName || 'Pump Ledger';
+      const dCode = state.meta.dealerCode ? ` (${state.meta.dealerCode})` : '';
+      document.getElementById('headerTitle').textContent = pName + dCode;
+
       const dateInp = document.getElementById('shiftDate');
-      dateInp.value = today;
-      dateInp.min = today;
+      dateInp.value = targetDate;
+      dateInp.removeAttribute('min');
       dateInp.max = today;
+
+      const lbl = document.getElementById('shiftDateLabel');
+      const pastCtrls = document.getElementById('pastDateControls');
+      const pastBadge = document.getElementById('pastModeBadge');
+      const editBtn = document.getElementById('btnEditPastDate');
+      if (targetDate !== today) {
+        if (lbl) lbl.textContent = 'Viewing Date:';
+        if (pastCtrls) pastCtrls.style.display = 'inline-flex';
+        if (pastBadge) {
+          pastBadge.textContent = isPastReadOnly ? '🔒 View Only' : '✏️ Editing';
+          pastBadge.className = isPastReadOnly ? 'pill-red' : 'pill-green';
+        }
+        if (editBtn) editBtn.style.display = isPastReadOnly ? 'inline-flex' : 'none';
+      } else {
+        if (lbl) lbl.textContent = 'Date (Today Only):';
+        if (pastCtrls) pastCtrls.style.display = 'none';
+      }
+
       renderShiftDropdown();
       document.getElementById('shiftManager').value = state.meta.manager || '';
       renderCards();
