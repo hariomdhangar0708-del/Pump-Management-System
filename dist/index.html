@@ -26,16 +26,16 @@
       font-size: 13px;
     }
 
-    /* Top Header Bar (Original Dark Style) */
+    /* Top Header Bar (Original Dark Style, Compact Single-Row Fit) */
     .topbar {
       background: #0f172a;
       color: #fff;
-      padding: 8px 12px;
+      padding: 7px 10px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 5px;
       position: sticky;
       top: 0;
       z-index: 60;
@@ -44,20 +44,24 @@
     .topbar-group {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       flex-wrap: wrap;
+    }
+    .topbar .btn {
+      padding: 4px 7px;
+      font-size: 11.5px;
     }
     .topbar-center-cal {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
+      gap: 5px;
       background: #1e293b;
       color: #f8fafc;
       border: 1px solid #334155;
       border-radius: 6px;
-      padding: 5px 12px;
-      font-size: 12.5px;
+      padding: 4px 9px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
@@ -71,10 +75,10 @@
       display: inline-block;
     }
     .brand-name {
-      font-size: 16px;
+      font-size: 14px;
       font-weight: 700;
       color: #fff;
-      margin-left: 4px;
+      margin-left: 3px;
     }
     .btn {
       border: 1px solid transparent;
@@ -606,6 +610,16 @@
     }
 
     @media print {
+      body.printing-parcha .main-wrap { display: none !important; }
+      body.printing-parcha #modalWrap { display: block !important; position: static !important; background: transparent !important; padding: 0 !important; }
+      body.printing-parcha #modalWrap .modal-card { max-width: 100% !important; max-height: none !important; box-shadow: none !important; border: none !important; }
+      body.printing-parcha #modalWrap .modal-top,
+      body.printing-parcha #modalWrap .modal-bottom,
+      body.printing-parcha .parcha-actions,
+      body.printing-parcha .parcha-denom-inputs { display: none !important; }
+      body.printing-parcha .parcha-denom-print { display: block !important; }
+      body.printing-dsm-credit > *:not(#dsmCreditPrintHost) { display: none !important; }
+      body.printing-dsm-credit #dsmCreditPrintHost { display: block !important; }
       .topbar, .nav-tabs, .btn, .btn-del, .drawer, .overlay, .modal-wrap, .toast-banner, .master-page-wrap { display: none !important; }
       body { background: #fff; }
       .card-box { border: 1px solid #000; overflow: visible !important; }
@@ -625,20 +639,23 @@
     <div class="topbar-group">
       <button type="button" class="btn btn-menu" onclick="toggleDrawer(true)">☰ Menu</button>
       <button type="button" class="btn btn-save" onclick="manualSave()" title="Save (Ctrl + S)">💾 Save</button>
-      <span class="brand-name" id="headerTitle">Pump Ledger</span>
+      <button type="button" class="btn btn-new" onclick="startNewShift()">✨ New Shift</button>
     </div>
 
-    <button type="button" class="topbar-center-cal" id="headerRealTimeCal" title="Open Real-Time Calendar & Saved Dates" onclick="openCalendarModal()">
-      <span class="live-dot"></span>
-      <span>📅</span>
-      <span id="liveClockText">Loading...</span>
-    </button>
+    <div class="topbar-group">
+      <button type="button" class="topbar-center-cal" id="headerRealTimeCal" title="Open Real-Time Calendar & Saved Dates" onclick="openCalendarModal()">
+        <span class="live-dot"></span>
+        <span>📅</span>
+        <span id="liveClockText">Loading...</span>
+      </button>
+      <button type="button" class="btn btn-new" id="btnCarryOpening" title="Load Opening from Previous Shift Closing" onclick="carryOpeningFromPrevShift()">📥 Opening</button>
+    </div>
 
     <div class="topbar-group">
       <button type="button" class="btn btn-undo" id="btnUndo" onclick="undo()" disabled>↩ Undo</button>
       <button type="button" class="btn btn-undo" id="btnRedo" onclick="redo()" disabled>↪ Redo</button>
-      <button type="button" class="btn btn-new" onclick="startNewShift()">✨ New Shift</button>
-      <button type="button" class="btn btn-reset" onclick="resetAllData()">🔄 Reset All</button>
+      <button type="button" class="btn btn-undo" style="background:#b45309; color:#fff;" title="End of Day (Close today's shifts & start next day Shift A)" onclick="performEndOfDay()">🔒 EOD</button>
+      <button type="button" class="btn btn-reset" style="margin-left:10px;" onclick="resetAllData()">🔄 Reset All</button>
     </div>
   </div>
 
@@ -651,7 +668,10 @@
       <div class="meta-inputs">
         <div class="meta-item">
           <label id="shiftDateLabel">Date (Today Only):</label>
-          <input type="date" id="shiftDate" title="Select any date to view past records or Today for live entry" onchange="onMainDatePicked(this.value)" />
+          <span style="position:relative; display:inline-flex; align-items:center;">
+            <input type="date" id="shiftDate" title="Select any date to view past records or Today for live entry" style="color:transparent; caret-color:transparent; width:126px;" onchange="onMainDatePicked(this.value)" />
+            <span id="shiftDateDisplay" style="position:absolute; left:8px; pointer-events:none; font-size:12.5px; font-weight:700; color:#111827;"></span>
+          </span>
           <span id="pastDateControls" style="display:none; align-items:center; gap:5px;">
             <span id="pastModeBadge" class="pill-red">🔒 View Only</span>
             <button type="button" class="btn btn-sm btn-light" id="btnEditPastDate" onclick="enablePastDateEdit()">✏️ Edit</button>
@@ -738,12 +758,137 @@
     const STORAGE_KEY = 'pump_ledger_offline_v1';
     const HISTORY_KEY = 'pump_ledger_history_v1';
     const FILE_META_KEY = 'pump_ledger_saved_files_v1';
+    const BUSINESS_DATE_KEY = 'pump_ledger_business_date_v1';
+
+    function getActiveBusinessDate() {
+      const realToday = getTodayISO();
+      const saved = localStorage.getItem(BUSINESS_DATE_KEY);
+      if (!saved) return realToday;
+      if (saved > realToday) {
+        localStorage.setItem(BUSINESS_DATE_KEY, realToday);
+        return realToday;
+      }
+      return saved;
+    }
+
+    function setActiveBusinessDate(isoDate) {
+      localStorage.setItem(BUSINESS_DATE_KEY, isoDate);
+    }
+
+    function addDaysISO(isoDate, days) {
+      const [y, m, d] = isoDate.split('-').map(Number);
+      const dt = new Date(y, m - 1, d + days);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
+    function formatDateDMY(iso) {
+      if (!iso || typeof iso !== 'string') return iso || '';
+      const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return iso;
+      return `${m[3]}/${m[2]}/${m[1]}`;
+    }
+
+    function toMinutes24(hhmm) {
+      if (!hhmm || !/^\d{2}:\d{2}$/.test(hhmm)) return 0;
+      const [h, m] = hhmm.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function calcShiftDurationText(start, end) {
+      if (!start || !end) return '';
+      let diff = toMinutes24(end) - toMinutes24(start);
+      if (diff <= 0) diff += 24 * 60;
+      const hrs = Math.floor(diff / 60);
+      const mins = diff % 60;
+      return mins ? `${hrs}h ${mins}m` : `${hrs} Hr`;
+    }
+
+    function fmtTime12(hhmm) {
+      if (!hhmm || !/^\d{2}:\d{2}$/.test(hhmm)) return hhmm || '';
+      const [h, m] = hhmm.split(':').map(Number);
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      const h12 = (h % 12) || 12;
+      return `${String(h12).padStart(2, '0')}:${String(m).padStart(2, '0')} ${ampm}`;
+    }
+
+    function getDefaultShiftTimings() {
+      return {
+        'Morning (Shift A)': { start: '10:00', end: '19:00' },
+        'Evening (Shift B)': { start: '19:00', end: '23:00' },
+        'Night (Shift B)': { start: '19:00', end: '10:00' },
+        'Night (Shift C)': { start: '22:00', end: '06:00' },
+        'Shift 1 (Morning)': { start: '06:00', end: '12:00' },
+        'Shift 2 (Afternoon)': { start: '12:00', end: '18:00' },
+        'Shift 3 (Evening)': { start: '18:00', end: '00:00' },
+        'Shift 4 (Night)': { start: '00:00', end: '06:00' },
+        'Full Day (24 Hr)': { start: '00:00', end: '00:00' }
+      };
+    }
+
+    function getShiftTiming(shiftName) {
+      if (!state.shiftTimings || typeof state.shiftTimings !== 'object') {
+        state.shiftTimings = getDefaultShiftTimings();
+      }
+      if (state.shiftTimings[shiftName]) return state.shiftTimings[shiftName];
+      const defs = getDefaultShiftTimings();
+      if (defs[shiftName]) {
+        state.shiftTimings[shiftName] = { ...defs[shiftName] };
+        return state.shiftTimings[shiftName];
+      }
+      return { start: '06:00', end: '14:00' };
+    }
+
+    let shiftEndAlertedKey = '';
+    function checkShiftEndTimeAlert() {
+      if (masterViewOpen || viewingFullDay || isPastReadOnly) return;
+      const confirmWrap = document.getElementById('confirmModalWrap');
+      const modalWrap = document.getElementById('modalWrap');
+      if ((confirmWrap && confirmWrap.classList.contains('show')) || (modalWrap && modalWrap.classList.contains('show'))) return;
+      if (!state || !state.meta || !state.meta.shift) return;
+      const curShift = state.meta.shift;
+      if (/^full\s*day/i.test(curShift.trim())) return;
+      const t = getShiftTiming(curShift);
+      if (!t || !t.start || !t.end) return;
+
+      const bizDate = viewingDate || getActiveBusinessDate();
+      const alertKey = `${bizDate}__${curShift}__${t.end}`;
+      if (shiftEndAlertedKey === alertKey) return;
+
+      const startMin = toMinutes24(t.start);
+      const endMin = toMinutes24(t.end);
+      const endDateISO = endMin <= startMin ? addDaysISO(bizDate, 1) : bizDate;
+      const [ey, em, ed] = endDateISO.split('-').map(Number);
+      const [eh, emin] = t.end.split(':').map(Number);
+      const shiftEndMs = new Date(ey, em - 1, ed, eh, emin, 0, 0).getTime();
+
+      if (Date.now() >= shiftEndMs) {
+        shiftEndAlertedKey = alertKey;
+        const seq = getDailyShiftSequence();
+        const idx = seq.indexOf(curShift);
+        if (idx !== -1 && idx + 1 < seq.length) {
+          const nextShift = seq[idx + 1];
+          showConfirmModal(
+            `⏰ "${curShift}" का समय (${fmtTime12(t.end)}) पूरा हो गया है! क्या आप अगली शिफ्ट "${nextShift}" शुरू करना चाहते हैं?`,
+            () => { advanceToShiftWithClosing(nextShift); },
+            `Start ${nextShift}`,
+            false
+          );
+        } else {
+          showConfirmModal(
+            `⏰ "${curShift}" (दिन की आखिरी शिफ्ट) का समय (${fmtTime12(t.end)}) पूरा हो गया है! क्या आप आज (${formatDateDMY(bizDate)}) का EOD (End of Day) करना चाहते हैं?`,
+            () => { performEndOfDay(); },
+            'Complete EOD',
+            false
+          );
+        }
+      }
+    }
     const IDB_NAME = 'PumpLedgerHandlesDB';
     const IDB_STORE = 'handles';
 
     let activeTab = 'sales';
     let masterViewOpen = false;
-    let viewingDate = getTodayISO();
+    let viewingDate = getActiveBusinessDate();
     let isPastReadOnly = false;
     let viewingFullDay = false;
     let masterBackupSnapshot = null;
@@ -812,17 +957,21 @@
       });
       el.textContent = `${dateStr} | ${timeStr}`;
 
-      const today = getTodayISO();
+      const bizDate = getActiveBusinessDate();
+      const maxD = bizDate > getTodayISO() ? bizDate : getTodayISO();
       const dateInput = document.getElementById('shiftDate');
       if (dateInput) {
-        dateInput.max = today;
-        if (viewingDate === today && dateInput.value !== today && document.activeElement !== dateInput) {
-          dateInput.value = today;
+        dateInput.max = maxD;
+        if (viewingDate === bizDate && dateInput.value !== bizDate && document.activeElement !== dateInput) {
+          dateInput.value = bizDate;
         }
       }
-      if (state && state.meta && viewingDate === today && state.meta.date !== today) {
-        state.meta.date = today;
+      if (state && state.meta && viewingDate === bizDate && state.meta.date !== bizDate) {
+        state.meta.date = bizDate;
       }
+      const dispEl = document.getElementById('shiftDateDisplay');
+      if (dispEl && dateInput) dispEl.textContent = formatDateDMY(dateInput.value || bizDate);
+      checkShiftEndTimeAlert();
     }
 
     function showToast(msg, isError = false) {
@@ -902,6 +1051,7 @@
         dsmList: ['Ramesh', 'Suresh', 'Mahesh', 'Dinesh'],
         partyList: ['Sharma Transport', 'Patel Construction', 'Verma Logistics', 'Cash Party'],
         shiftList: ['Morning (Shift A)', 'Evening (Shift B)', 'Night (Shift C)', 'Full Day (24 Hr)'],
+        shiftTimings: getDefaultShiftTimings(),
         paymentModes: ['Cash', 'Credit', 'UPI', 'UFill', 'POS', 'Wallet / Fleet Card', 'Bank Transfer', 'Cheque'],
         oilMaster: [
           { id: 'om1', name: '2T Oil Pouch', packSize: '40 ml', stock: 100, rate: 45 },
@@ -947,7 +1097,7 @@
     function migrateState(parsed, keepDate = null) {
       const def = getDefaultState();
       const s = Object.assign({}, def, parsed);
-      s.meta = Object.assign({}, def.meta, parsed.meta || {}, { date: keepDate || getTodayISO() });
+      s.meta = Object.assign({}, def.meta, parsed.meta || {}, { date: keepDate || getActiveBusinessDate() });
       s.rates = Object.assign({}, def.rates, parsed.rates || {});
 
       if (!Array.isArray(s.fuelTypes) || !s.fuelTypes.length) {
@@ -964,11 +1114,12 @@
 
       if (!Array.isArray(s.mpds) || !s.mpds.length) s.mpds = def.mpds;
       if (!Array.isArray(s.paymentModes) || !s.paymentModes.length) s.paymentModes = def.paymentModes;
+      if (!s.shiftTimings || typeof s.shiftTimings !== 'object') s.shiftTimings = getDefaultShiftTimings();
       if (!Array.isArray(s.oilMaster)) s.oilMaster = def.oilMaster;
       if (!Array.isArray(s.oils)) s.oils = [];
       s.oils = s.oils.map(o => ({ point: 1, customAmount: null, ...o }));
       if (!Array.isArray(s.dsmRows)) s.dsmRows = [];
-      s.dsmRows = s.dsmRows.map((r, i) => ({ point: r.point || (i + 1), ...r }));
+      s.dsmRows = s.dsmRows.map((r, i) => ({ point: r.point || (i + 1), creditDetails: Array.isArray(r.creditDetails) ? r.creditDetails : [], ...r }));
       if (!Array.isArray(s.partyRows)) s.partyRows = [];
       s.partyRows = s.partyRows.map(p => ({
         customMode: '',
@@ -1049,14 +1200,15 @@
     }
 
     function persistOnly() {
-      const targetDate = viewingDate || getTodayISO();
+      const bizDate = getActiveBusinessDate();
+      const targetDate = viewingDate || bizDate;
       state.meta.date = targetDate;
       if (masterViewOpen || viewingFullDay || isPastReadOnly) {
         updateUndoRedo();
         return;
       }
       try {
-        if (targetDate === getTodayISO()) {
+        if (targetDate === bizDate) {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } else {
           saveShiftToHistory(true, activeFileName, targetDate);
@@ -1074,7 +1226,7 @@
 
     function enforceTodayDate(val) {
       const today = getTodayISO();
-      if (val !== today) showToast('Entry is allowed only for Today (' + today + ')!', true);
+      if (val !== today) showToast('Entry is allowed only for Today (' + formatDateDMY(today) + ')!', true);
       state.meta.date = today;
       const inp = document.getElementById('shiftDate');
       if (inp) { inp.value = today; inp.min = today; inp.max = today; }
@@ -1109,7 +1261,7 @@
     }
 
     async function saveAsNewFile() {
-      state.meta.date = getTodayISO();
+      state.meta.date = viewingDate || getActiveBusinessDate();
       commitEditEnd();
       const suggested = `Pump_Ledger_${state.meta.date}_${state.meta.shift.replace(/[^a-zA-Z0-9]/g, '_')}.json`;
       if (window.showSaveFilePicker) {
@@ -1144,7 +1296,7 @@
     }
 
     async function manualSave() {
-      state.meta.date = getTodayISO();
+      state.meta.date = viewingDate || getActiveBusinessDate();
       commitEditEnd();
       if (document.activeElement && typeof document.activeElement.blur === 'function') {
         document.activeElement.blur();
@@ -1186,7 +1338,15 @@
     function undo() {
       if (!undoStack.length) return;
       redoStack.push(JSON.stringify(state));
-      state = migrateState(JSON.parse(undoStack.pop()));
+      const snap = JSON.parse(undoStack.pop());
+      const snapDate = (snap && snap.meta && snap.meta.date) || getActiveBusinessDate();
+      const realToday = getTodayISO();
+      const restoredDate = snapDate > realToday ? realToday : snapDate;
+      setActiveBusinessDate(restoredDate);
+      viewingDate = restoredDate;
+      isPastReadOnly = false;
+      viewingFullDay = false;
+      state = migrateState(snap, restoredDate);
       persistOnly();
       renderAll();
     }
@@ -1194,7 +1354,15 @@
     function redo() {
       if (!redoStack.length) return;
       undoStack.push(JSON.stringify(state));
-      state = migrateState(JSON.parse(redoStack.pop()));
+      const snap = JSON.parse(redoStack.pop());
+      const snapDate = (snap && snap.meta && snap.meta.date) || getActiveBusinessDate();
+      const realToday = getTodayISO();
+      const restoredDate = snapDate > realToday ? realToday : snapDate;
+      setActiveBusinessDate(restoredDate);
+      viewingDate = restoredDate;
+      isPastReadOnly = false;
+      viewingFullDay = false;
+      state = migrateState(snap, restoredDate);
       persistOnly();
       renderAll();
     }
@@ -1300,7 +1468,7 @@
     }
 
     function switchShiftFromDropdown(selectedVal) {
-      const today = getTodayISO();
+      const today = getActiveBusinessDate();
       const targetDate = viewingDate || today;
 
       if (selectedVal === '__FULL_DAY__') {
@@ -1335,44 +1503,82 @@
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
         }
         renderAll();
-        showToast('🔄 Switched to ' + selectedVal + ' (' + targetDate + ')');
+        showToast('🔄 Switched to ' + selectedVal + ' (' + formatDateDMY(targetDate) + ')');
       } else {
         if (targetDate !== today) {
-          showToast('No saved record for "' + selectedVal + '" on ' + targetDate, true);
+          showToast('No saved record for "' + selectedVal + '" on ' + formatDateDMY(targetDate), true);
           const sel = document.getElementById('shiftName');
           if (sel) sel.value = state.meta.shift;
           return;
         }
         pushUndoSnapshot();
+        (state.fuelTypes || []).forEach(ft => {
+          (state.nozzles[ft.key] || []).forEach(r => {
+            const closeVal = parseFloat(r.close) || 0;
+            if (closeVal > 0) r.open = closeVal;
+            r.close = 0;
+            r.test = 0;
+          });
+        });
+        (state.oils || []).forEach(o => {
+          const closeOil = parseFloat(o.close) || 0;
+          if (closeOil > 0) o.open = closeOil;
+          o.close = 0;
+          o.qty = 0;
+          o.customAmount = null;
+        });
+        (state.dsmRows || []).forEach(d => { d.credit = 0; d.creditDetails = []; });
+        state.partyRows = [];
+        state.extraCash = 0;
+        state.extraCashList = [{ name: '', amount: 0, sign: '+' }];
+        state.creditMinus = 0;
+        state.creditMinusList = [{ name: '', amount: 0, sign: '-' }]; state.manualStockSaved = false; state.manualStockRows = []; state.cashDenom = { d500: '', d200: '', d100: '', d50: '', d20: '', d10: '', coin: '', bankName: (state.cashDenom && state.cashDenom.bankName) || 'SBI Current' };
         state.meta.shift = selectedVal;
+        state.meta.date = targetDate;
         activeFileHandle = null;
         activeFileName = '';
+        saveShiftToHistory(true, '', targetDate);
         persistOnly();
         renderAll();
-        showToast('🔄 Switched to ' + selectedVal);
+        showToast('🔄 Started ' + selectedVal + ' (Closing → Opening set)');
       }
     }
 
     function onMainDatePicked(val) {
-      const today = getTodayISO();
+      const realToday = getTodayISO();
+      const bizDate = getActiveBusinessDate();
+      const maxAllowed = bizDate > realToday ? bizDate : realToday;
       if (!val) return;
-      if (val > today) {
+      if (val > maxAllowed) {
         showToast('Future dates are not allowed!', true);
-        document.getElementById('shiftDate').value = viewingDate || today;
+        const inp = document.getElementById('shiftDate');
+        if (inp) inp.value = viewingDate || bizDate;
         return;
       }
-      if (val === today) {
+      if (val === realToday) {
         goToTodayDate();
+        return;
+      }
+      if (val === bizDate) {
+        if (viewingDate !== bizDate && !isPastReadOnly && !viewingFullDay) {
+          saveShiftToHistory(true, activeFileName, viewingDate);
+        }
+        viewingDate = bizDate;
+        isPastReadOnly = false;
+        viewingFullDay = false;
+        state = loadState();
+        renderAll();
+        showToast('📅 Returned to Active Day (' + formatDateDMY(bizDate) + ')');
         return;
       }
       openPastDateOnMain(val);
     }
 
     function openPastDateOnMain(targetDate) {
-      const today = getTodayISO();
-      // Save Today's live work safely before switching to a past date
-      if (viewingDate === today && !viewingFullDay) {
-        saveShiftToHistory(true, activeFileName, today);
+      const bizDate = getActiveBusinessDate();
+      // Save Active Day's live work safely before switching to a past date
+      if (viewingDate === bizDate && !viewingFullDay && !isPastReadOnly) {
+        saveShiftToHistory(true, activeFileName, bizDate);
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       }
       const hist = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]').filter(h => h.date === targetDate);
@@ -1382,7 +1588,6 @@
 
       if (hist.length) {
         const shifts = ensureShiftList();
-        // Pick first shift saved (prefer Shift A / earliest in shiftList)
         let chosen = hist[hist.length - 1];
         for (const sName of shifts) {
           const found = hist.find(h => h.shift === sName);
@@ -1391,7 +1596,7 @@
         state = migrateState(chosen.snapshot, targetDate);
         activeFileName = chosen.fileName || '';
         activeFileHandle = null;
-        showToast('📅 Viewing ' + targetDate + ' (' + state.meta.shift + ') — View Only');
+        showToast('📅 Viewing ' + formatDateDMY(targetDate) + ' (' + state.meta.shift + ') — View Only');
       } else {
         const blank = getDefaultState();
         blank.meta = { ...state.meta, date: targetDate, shift: ensureShiftList()[0] };
@@ -1401,6 +1606,7 @@
         blank.dsmList = state.dsmList;
         blank.partyList = state.partyList;
         blank.shiftList = state.shiftList;
+        blank.shiftTimings = state.shiftTimings;
         blank.paymentModes = state.paymentModes;
         blank.oilMaster = state.oilMaster;
         Object.keys(blank.nozzles).forEach(k => {
@@ -1410,7 +1616,7 @@
         blank.dsmRows = [];
         blank.partyRows = [];
         state = blank;
-        showToast('No saved shift found for ' + targetDate + ' (View Only)', true);
+        showToast('No saved shift found for ' + formatDateDMY(targetDate) + ' (View Only)', true);
       }
       renderAll();
     }
@@ -1418,22 +1624,37 @@
     function enablePastDateEdit() {
       isPastReadOnly = false;
       renderAll();
-      showToast('✏️ Edit mode enabled for ' + viewingDate);
+      showToast('✏️ Edit mode enabled for ' + formatDateDMY(viewingDate));
     }
 
     function goToTodayDate() {
-      const today = getTodayISO();
-      if (viewingDate !== today && !isPastReadOnly && !viewingFullDay) {
+      const realToday = getTodayISO();
+      const prevBizDate = getActiveBusinessDate();
+      if (!isPastReadOnly && !viewingFullDay && viewingDate) {
         saveShiftToHistory(true, activeFileName, viewingDate);
       }
-      viewingDate = today;
+      setActiveBusinessDate(realToday);
+      viewingDate = realToday;
       isPastReadOnly = false;
       viewingFullDay = false;
-      state = loadState();
+
+      if (prevBizDate === realToday) {
+        state = loadState();
+      } else {
+        const hist = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]').filter(h => h.date === realToday);
+        if (hist.length && hist[0].snapshot) {
+          state = migrateState(hist[0].snapshot, realToday);
+        } else {
+          state = loadState();
+          state.meta.date = realToday;
+        }
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
       activeFileHandle = null;
       activeFileName = '';
       renderAll();
-      showToast('📅 Returned to Today (' + today + ')');
+      showToast('📅 Returned to Today (' + formatDateDMY(realToday) + ')');
     }
 
     function updateMeta(key, val) {
@@ -1445,7 +1666,8 @@
         activeFileName = '';
       }
       persistOnly();
-      document.getElementById('headerTitle').textContent = state.meta.pumpName || 'Pump Ledger';
+      const ht = document.getElementById('headerTitle');
+      if (ht) ht.textContent = state.meta.pumpName || 'Pump Ledger';
     }
 
     function renderCards() {
@@ -1709,9 +1931,9 @@
 
       const rowsHtml = (state.dsmRows || []).map((row, idx) => {
         const b = row.dsm && t.dsmBreakdown[row.dsm] ? t.dsmBreakdown[row.dsm] : { byFuel: {}, Oil_A: 0, total: 0 };
-        const dsmTotalSales = b.total;
+        const dsmTotalSales = Math.round(b.total || 0);
         const creditVal = parseFloat(row.credit) || 0;
-        const netCashVal = dsmTotalSales - creditVal;
+        const netCashVal = Math.round(dsmTotalSales - creditVal);
 
         sumNetCash += netCashVal;
         sumCredit += creditVal;
@@ -1741,6 +1963,7 @@
             <td class="col-sn">${idx + 1}</td>
             <td class="col-pt"><select onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="updateDsmRow(${idx}, 'point', this.value)">${ptOpts}</select></td>
             <td class="col-dsm"><select onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="updateDsmRow(${idx}, 'dsm', this.value)">${dsmOpts}</select></td>
+            <td style="text-align:center; min-width:92px;">${getDsmExpBtnHtml(row, idx)}</td>
             ${prodCols}
             <td id="dsmNetCash-${idx}" style="text-align:center; font-weight:700; color:#0369a1;">₹ ${fmtINR(netCashVal)}</td>
             <td style="width:120px;"><input type="number" step="0.01" style="text-align:center;" value="${row.credit}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateDsmRow(${idx}, 'credit', this.value)" /></td>
@@ -1759,10 +1982,10 @@
       const minusList = getAdjList('creditMinusList', 'creditMinus');
       const extraCashSigned = sumAdjList(extraList, '+');
       const jamaTotal = t.partyCash + extraCashSigned;
-      const finalNetCash = sumNetCash + jamaTotal;
+      const finalNetCash = Math.round(sumNetCash + jamaTotal);
 
       const creditSigned = sumAdjList(minusList, '-');
-      const finalCredit = sumCredit + creditSigned;
+      const finalCredit = Math.round(sumCredit + creditSigned);
 
       const extraSignStr = extraCashSigned >= 0 ? '+₹ ' + fmtINR(extraCashSigned) : '-₹ ' + fmtINR(Math.abs(extraCashSigned));
       const extraPillClass = extraCashSigned >= 0 ? 'pill-green' : 'pill-red';
@@ -1812,6 +2035,7 @@
                   <th class="col-sn">S.N.</th>
                   <th class="col-pt">Point</th>
                   <th class="col-dsm">DSM Name</th>
+                  <th style="min-width:92px;">Expenses</th>
                   ${productHeadersHtml}
                   <th>Net Cash (₹)</th>
                   <th>Credit (₹)</th>
@@ -1822,7 +2046,7 @@
               <tbody>${rowsHtml}</tbody>
               <tfoot>
                 <tr>
-                  <td colspan="3">Total</td>
+                  <td colspan="4">Total</td>
                   ${productFootersHtml}
                   <td class="dsm-col-center">
                     <div id="dsmSumNetCash">₹ ${fmtINR(sumNetCash)}</div>
@@ -1852,6 +2076,11 @@
                   <td class="col-amt">₹ ${fmtINR(sumTotal)}</td>
                   <td></td>
                 </tr>
+                <tr>
+                  <td colspan="${(showProd ? fuels.length + 1 : 0) + 8}" style="text-align:right; background:#f8fafc; border-top:1px dashed #cbd5e1; padding:8px 10px;">
+                    <button type="button" class="btn btn-sm btn-new" onclick="openShiftParchaFlow()" title="Open Shift Summary Slip">🧾 Shift Slip</button>
+                  </td>
+                </tr>
               </tfoot>
             </table>
           </div>
@@ -1869,20 +2098,22 @@
       let sumNetCash = 0, sumCredit = 0;
       (state.dsmRows || []).forEach((row, idx) => {
         const b = row.dsm && t.dsmBreakdown[row.dsm] ? t.dsmBreakdown[row.dsm] : { total: 0 };
+        const dsmTotalSales = Math.round(b.total || 0);
         const creditVal = parseFloat(row.credit) || 0;
-        const netCashVal = b.total - creditVal;
+        const netCashVal = Math.round(dsmTotalSales - creditVal);
         sumNetCash += netCashVal;
         sumCredit += creditVal;
         const el = document.getElementById(`dsmNetCash-${idx}`);
         if (el) el.textContent = '₹ ' + fmtINR(netCashVal);
+        updateDsmExpBtnBadge(row, idx);
       });
 
       const extraList = getAdjList('extraCashList', 'extraCash');
       const minusList = getAdjList('creditMinusList', 'creditMinus');
       const extraCashSigned = sumAdjList(extraList, '+');
-      const finalNetCash = sumNetCash + t.partyCash + extraCashSigned;
+      const finalNetCash = Math.round(sumNetCash + t.partyCash + extraCashSigned);
       const creditSigned = sumAdjList(minusList, '-');
-      const finalCredit = sumCredit + creditSigned;
+      const finalCredit = Math.round(sumCredit + creditSigned);
 
       const extraSignStr = extraCashSigned >= 0 ? '+₹ ' + fmtINR(extraCashSigned) : '-₹ ' + fmtINR(Math.abs(extraCashSigned));
       const credSignStr = creditSigned <= 0 ? '-₹ ' + fmtINR(Math.abs(creditSigned)) : '+₹ ' + fmtINR(creditSigned);
@@ -1974,7 +2205,7 @@
           </div>
         </div>
       `;
-      document.getElementById('tabBody').innerHTML = html;
+      document.getElementById('tabBody').innerHTML = html + renderAllDsmCreditReportCard();
     }
 
     function refreshPartyNumbersOnly() {
@@ -2078,7 +2309,7 @@
       document.getElementById('tabBody').innerHTML = `
         <div class="card-box">
           <div class="card-head">
-            <div class="card-head-title">📊 Full Day Report (24 Hr Combined) — ${today}</div>
+            <div class="card-head-title">📊 Full Day Report (24 Hr Combined) — ${formatDateDMY(today)}</div>
             <button type="button" class="btn btn-sm btn-new" onclick="window.print()">🖨️ Print Full Day Report</button>
           </div>
           <div style="padding:10px 12px; background:#eff6ff; border-bottom:1px solid #bfdbfe; font-size:12.5px; font-weight:700; color:#1e3a8a;">
@@ -2145,13 +2376,17 @@
     }
     function deleteNozzle(type, idx) {
       const item = (state.nozzles[type] || [])[idx];
-      const label = item && item.name ? item.name : (type + ' Row ' + (idx + 1));
-      showConfirmModal('Are you sure you want to delete "' + label + '"?', () => {
+      if (!item) return;
+      const doDelete = () => {
         pushUndoSnapshot();
         state.nozzles[type].splice(idx, 1);
         persistOnly();
         renderAll();
-      }, 'Delete');
+      };
+      const hasData = (parseFloat(item.open) || 0) !== 0 || (parseFloat(item.close) || 0) !== 0 || (parseFloat(item.test) || 0) !== 0 || !!(item.dsm && item.dsm.trim());
+      if (!hasData) { doDelete(); return; }
+      const label = item.name ? item.name : (type + ' Row ' + (idx + 1));
+      showConfirmModal('Are you sure you want to delete "' + label + '"?', doDelete, 'Delete');
     }
 
     function updateOilPoint(idx, ptVal) {
@@ -2209,13 +2444,17 @@
     }
     function deleteOil(idx) {
       const item = (state.oils || [])[idx];
-      const label = item && item.name ? item.name : ('Oil Row ' + (idx + 1));
-      showConfirmModal('Are you sure you want to delete "' + label + '"?', () => {
+      if (!item) return;
+      const doDelete = () => {
         pushUndoSnapshot();
         state.oils.splice(idx, 1);
         persistOnly();
         renderAll();
-      }, 'Delete');
+      };
+      const hasData = !!(item.name && item.name.trim()) || (parseFloat(item.qty) || 0) !== 0 || (item.customAmount !== null && item.customAmount !== '' && (parseFloat(item.customAmount) || 0) !== 0) || !!(item.dsm && item.dsm.trim());
+      if (!hasData) { doDelete(); return; }
+      const label = item.name ? item.name : ('Oil Row ' + (idx + 1));
+      showConfirmModal('Are you sure you want to delete "' + label + '"?', doDelete, 'Delete');
     }
 
     function updateDsmRow(idx, field, val) {
@@ -2247,13 +2486,18 @@
     }
     function deleteDsmRow(idx) {
       const item = (state.dsmRows || [])[idx];
-      const label = item && item.dsm ? item.dsm : ('DSM Row ' + (idx + 1));
-      showConfirmModal('Are you sure you want to delete "' + label + '"?', () => {
+      if (!item) return;
+      const doDelete = () => {
         pushUndoSnapshot();
         state.dsmRows.splice(idx, 1);
         persistOnly();
         renderAll();
-      }, 'Delete');
+      };
+      const hasDetails = Array.isArray(item.creditDetails) && item.creditDetails.some(c => (c.party && c.party.trim()) || (parseFloat(c.amount) || 0) !== 0);
+      const hasData = !!(item.dsm && item.dsm.trim()) || (parseFloat(item.credit) || 0) !== 0 || hasDetails;
+      if (!hasData) { doDelete(); return; }
+      const label = item.dsm ? item.dsm : ('DSM Row ' + (idx + 1));
+      showConfirmModal('Are you sure you want to delete "' + label + '"?', doDelete, 'Delete');
     }
     function clearDsmRows() {
       showConfirmModal('Clear all rows in DSM Wise Report?', () => {
@@ -2299,11 +2543,18 @@
       const defaultSign = listKey === 'creditMinusList' ? '-' : '+';
       const list = getAdjList(listKey, legacyKey);
       if (list.length <= 1) return;
-      pushUndoSnapshot();
-      list.splice(idx, 1);
-      state[legacyKey] = sumAdjList(list, defaultSign);
-      persistOnly();
-      renderAll();
+      const entry = list[idx] || {};
+      const doDelete = () => {
+        pushUndoSnapshot();
+        list.splice(idx, 1);
+        state[legacyKey] = sumAdjList(list, defaultSign);
+        persistOnly();
+        renderAll();
+      };
+      const hasData = (parseFloat(entry.amount) || 0) !== 0 || !!(entry.name && entry.name.trim());
+      if (!hasData) { doDelete(); return; }
+      const label = (entry.name && entry.name.trim()) ? entry.name.trim() : ('₹ ' + (parseFloat(entry.amount) || 0));
+      showConfirmModal('Are you sure you want to delete "' + label + '"?', doDelete, 'Delete');
     }
 
     function updatePartyMode(idx, val) {
@@ -2326,59 +2577,266 @@
     }
     function deletePartyRow(idx) {
       const item = (state.partyRows || [])[idx];
-      const label = item && item.party ? item.party : ('Party Row ' + (idx + 1));
-      showConfirmModal('Are you sure you want to delete "' + label + '"?', () => {
+      if (!item) return;
+      const doDelete = () => {
         pushUndoSnapshot();
         state.partyRows.splice(idx, 1);
         persistOnly();
         renderAll();
-      }, 'Delete');
+      };
+      const hasData = !!(item.party && item.party.trim()) || (parseFloat(item.amount) || 0) !== 0 || !!(item.remark && item.remark.trim()) || !!(item.customMode && item.customMode.trim());
+      if (!hasData) { doDelete(); return; }
+      const label = item.party ? item.party : ('Party Row ' + (idx + 1));
+      showConfirmModal('Are you sure you want to delete "' + label + '"?', doDelete, 'Delete');
     }
 
-    function getNextShiftName(currentShift) {
+    function getDailyShiftSequence() {
       const shifts = ensureShiftList();
-      if (!shifts.length) return currentShift || 'Shift B';
-      const idx = shifts.indexOf(currentShift);
-      if (idx === -1) return shifts[1] || shifts[0];
-      return shifts[(idx + 1) % shifts.length];
+      if (shifts.length <= 1) return shifts;
+      const filtered = shifts.filter(s => !/^full\s*day/i.test(String(s).trim()));
+      return filtered.length ? filtered : shifts;
+    }
+
+    function advanceToShiftWithClosing(nextShift) {
+      pendingUndoSnapshot = null;
+      saveShiftToHistory(true, activeFileName);
+      pushUndoSnapshot();
+
+      (state.fuelTypes || []).forEach(ft => {
+        (state.nozzles[ft.key] || []).forEach(r => {
+          const closeVal = parseFloat(r.close) || 0;
+          if (closeVal > 0) r.open = closeVal;
+          r.close = 0;
+          r.test = 0;
+        });
+      });
+      (state.oils || []).forEach(o => {
+        const closeOil = parseFloat(o.close) || 0;
+        if (closeOil > 0) o.open = closeOil;
+        o.close = 0;
+        o.qty = 0;
+        o.customAmount = null;
+      });
+      (state.dsmRows || []).forEach(d => { d.credit = 0; d.creditDetails = []; });
+      state.partyRows = [];
+      state.extraCash = 0;
+      state.extraCashList = [{ name: '', amount: 0, sign: '+' }];
+      state.creditMinus = 0;
+      state.creditMinusList = [{ name: '', amount: 0, sign: '-' }]; state.manualStockSaved = false; state.manualStockRows = []; state.cashDenom = { d500: '', d200: '', d100: '', d50: '', d20: '', d10: '', coin: '', bankName: (state.cashDenom && state.cashDenom.bankName) || 'SBI Current' };
+      state.meta.shift = nextShift;
+      state.meta.date = viewingDate || getActiveBusinessDate();
+      activeFileHandle = null;
+      activeFileName = '';
+      saveShiftToHistory(true, '', state.meta.date);
+      persistOnly();
+      renderAll();
+      showToast('✨ Saved & Started ' + nextShift + ' (Closing → Opening set)!');
+    }
+
+    function openShiftLimitModal(seq) {
+      const nextLetter = String.fromCharCode(65 + seq.length);
+      const suggested = `Shift ${nextLetter}`;
+      document.getElementById('modalHeading').textContent = '⚠️ Shift Limit Reached (EOD Pending)';
+      document.getElementById('modalContent').innerHTML = `
+        <div style="background:#fef2f2; border:1px solid #fecaca; border-radius:6px; padding:12px; color:#991b1b;">
+          <div style="font-weight:800; font-size:13.5px; margin-bottom:4px;">आपने सिर्फ ${seq.length} शिफ्ट (${seq.map(escAttr).join(', ')}) सेट की हैं।</div>
+          <div style="font-size:12.5px; line-height:1.45;">
+            आज की आखिरी शिफ्ट चल रही है — जब तक दिन खत्म (<b>EOD / End of Day</b>) नहीं होता, आप तीसरी शिफ्ट में नहीं जा सकते या वापस पहली शिफ्ट पर नहीं लौट सकते।
+          </div>
+        </div>
+        <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:12px;">
+          <div style="font-weight:800; color:#1e3a8a; margin-bottom:6px;">नई एक्स्ट्रा शिफ्ट जोड़ें (Add New Shift):</div>
+          <div style="font-size:12px; color:#475569; margin-bottom:8px;">अगर आज एक और शिफ्ट चलानी है, तो नीचे नाम लिखकर जोड़ें (यह Master Setup में भी सेव हो जाएगी):</div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <input type="text" id="inlineNewShiftName" value="${escAttr(suggested)}" placeholder="e.g. Shift C" style="flex:1; min-width:160px; padding:6px 8px; border:1px solid #cbd5e1; border-radius:5px; font-weight:700;" />
+            <button type="button" class="btn btn-new" onclick="createAndStartExtraShift()">+ Add &amp; Start Shift</button>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <button type="button" class="btn btn-undo" style="background:#b45309; color:#fff;" onclick="closeModal(); performEndOfDay();">🔒 End of Day (EOD)</button>
+          <button type="button" class="btn btn-light" onclick="closeModal(); switchShiftFromDropdown('__FULL_DAY__');">📊 Full Day Report</button>
+          <button type="button" class="btn btn-light" onclick="closeModal(); openMasterFullPage();">⚙️ Master Setup</button>
+        </div>
+      `;
+      document.getElementById('modalWrap').classList.add('show');
+    }
+
+    function createAndStartExtraShift() {
+      const inp = document.getElementById('inlineNewShiftName');
+      const newName = (inp && inp.value ? inp.value : '').trim();
+      if (!newName) { showToast('Please enter a shift name!', true); return; }
+      const list = ensureShiftList();
+      if (!list.includes(newName)) {
+        const fdIdx = list.findIndex(s => /^full\s*day/i.test(String(s).trim()));
+        if (fdIdx !== -1) list.splice(fdIdx, 0, newName);
+        else list.push(newName);
+      }
+      closeModal();
+      advanceToShiftWithClosing(newName);
     }
 
     function startNewShift() {
-      const nextShift = getNextShiftName(state.meta.shift);
+      if (isPastReadOnly) {
+        showToast('View Only mode! Click Edit or Go to Today first.', true);
+        return;
+      }
+      if (viewingFullDay) {
+        showToast('Switch to an active shift first before starting New Shift.', true);
+        return;
+      }
+      const seq = getDailyShiftSequence();
+      const idx = seq.indexOf(state.meta.shift);
+      if (idx !== -1 && idx + 1 >= seq.length) {
+        openShiftLimitModal(seq);
+        return;
+      }
+      const nextShift = idx === -1 ? (seq[1] || seq[0]) : seq[idx + 1];
       showConfirmModal('Save current shift & start "' + nextShift + '"? Closing readings will become Opening readings!', () => {
-        pendingUndoSnapshot = null;
-        saveShiftToHistory(true, activeFileName);
-        pushUndoSnapshot();
-
-        (state.fuelTypes || []).forEach(ft => {
-          (state.nozzles[ft.key] || []).forEach(r => {
-            const closeVal = parseFloat(r.close) || 0;
-            if (closeVal > 0) r.open = closeVal;
-            r.close = 0;
-            r.test = 0;
-          });
-        });
-        (state.oils || []).forEach(o => {
-          const closeOil = parseFloat(o.close) || 0;
-          if (closeOil > 0) o.open = closeOil;
-          o.close = 0;
-          o.qty = 0;
-          o.customAmount = null;
-        });
-        (state.dsmRows || []).forEach(d => { d.credit = 0; });
-        state.partyRows = [];
-        state.extraCash = 0;
-        state.extraCashList = [{ name: '', amount: 0, sign: '+' }];
-        state.creditMinus = 0;
-        state.creditMinusList = [{ name: '', amount: 0, sign: '-' }];
-        state.meta.shift = nextShift;
-        state.meta.date = getTodayISO();
-        activeFileHandle = null;
-        activeFileName = '';
-        persistOnly();
-        renderAll();
-        showToast('✨ Saved & Started ' + nextShift + ' (Closing → Opening set)!');
+        advanceToShiftWithClosing(nextShift);
       }, 'Start New Shift', false);
+    }
+
+
+    function performEndOfDay() {
+      if (isPastReadOnly) {
+        showToast('View Only mode! Return to Active Day first.', true);
+        return;
+      }
+      if (viewingFullDay) {
+        viewingFullDay = false;
+      }
+      const curBizDate = getActiveBusinessDate();
+      const realToday = getTodayISO();
+      if (curBizDate >= realToday) {
+        showToast('⚠️ आज की तारीख (' + formatDateDMY(curBizDate) + ') अभी चल रही है — भविष्य की तारीख पर EOD नहीं हो सकता!', true);
+        return;
+      }
+      const nextBizDate = realToday;
+      const seq = getDailyShiftSequence();
+      const firstShift = seq[0] || 'Morning (Shift A)';
+
+      showConfirmModal(
+        `Complete End of Day (EOD) for ${formatDateDMY(curBizDate)} and start ${formatDateDMY(nextBizDate)} (${firstShift}) with Closing → Opening?`,
+        () => {
+          pendingUndoSnapshot = null;
+          saveShiftToHistory(true, activeFileName, curBizDate);
+          pushUndoSnapshot();
+
+          (state.fuelTypes || []).forEach(ft => {
+            (state.nozzles[ft.key] || []).forEach(r => {
+              const closeVal = parseFloat(r.close) || 0;
+              if (closeVal > 0) r.open = closeVal;
+              r.close = 0;
+              r.test = 0;
+            });
+          });
+          (state.oils || []).forEach(o => {
+            const closeOil = parseFloat(o.close) || 0;
+            if (closeOil > 0) o.open = closeOil;
+            o.close = 0;
+            o.qty = 0;
+            o.customAmount = null;
+          });
+          (state.dsmRows || []).forEach(d => { d.credit = 0; d.creditDetails = []; });
+          state.partyRows = [];
+          state.extraCash = 0;
+          state.extraCashList = [{ name: '', amount: 0, sign: '+' }];
+          state.creditMinus = 0;
+          state.creditMinusList = [{ name: '', amount: 0, sign: '-' }]; state.manualStockSaved = false; state.manualStockRows = []; state.cashDenom = { d500: '', d200: '', d100: '', d50: '', d20: '', d10: '', coin: '', bankName: (state.cashDenom && state.cashDenom.bankName) || 'SBI Current' };
+
+          setActiveBusinessDate(nextBizDate);
+          viewingDate = nextBizDate;
+          isPastReadOnly = false;
+          viewingFullDay = false;
+          state.meta.date = nextBizDate;
+          state.meta.shift = firstShift;
+          activeFileHandle = null;
+          activeFileName = '';
+          persistOnly();
+          renderAll();
+          showToast('🔒 EOD Done! Started ' + formatDateDMY(nextBizDate) + ' — ' + firstShift);
+        },
+        'Complete EOD',
+        false
+      );
+    }
+
+    function carryOpeningFromPrevShift() {
+      if (isPastReadOnly) {
+        showToast('View Only mode! Click Edit first.', true);
+        return;
+      }
+      if (viewingFullDay) {
+        showToast('Please select a shift first (not Full Day Report).', true);
+        return;
+      }
+      const targetDate = viewingDate || getTodayISO();
+      const seq = getDailyShiftSequence();
+      const curIdx = seq.indexOf(state.meta.shift);
+      const hist = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+
+      let prevEntry = null;
+      if (curIdx > 0) {
+        // Check earlier shifts on the same date
+        for (let i = curIdx - 1; i >= 0; i--) {
+          const found = hist.find(h => h.date === targetDate && h.shift === seq[i] && h.snapshot);
+          if (found) { prevEntry = found; break; }
+        }
+      }
+      if (!prevEntry) {
+        // Otherwise look for latest saved shift from an earlier date
+        const earlier = hist
+          .filter(h => h.date && h.date < targetDate && h.snapshot)
+          .sort((a, b) => (b.date.localeCompare(a.date)) || (b.id - a.id));
+        if (earlier.length) prevEntry = earlier[0];
+      }
+
+      if (!prevEntry) {
+        showToast('No previous shift closing found in history!', true);
+        return;
+      }
+
+      showConfirmModal(
+        'Load Opening readings from "' + prevEntry.shift + ' (' + formatDateDMY(prevEntry.date) + ')" Closing?',
+        () => {
+          pushUndoSnapshot();
+          const prevSnap = prevEntry.snapshot;
+          let updatedCount = 0;
+
+          (state.fuelTypes || []).forEach(ft => {
+            const curList = state.nozzles[ft.key] || [];
+            const prevList = (prevSnap.nozzles && prevSnap.nozzles[ft.key]) || [];
+            curList.forEach((r, idx) => {
+              const match = prevList.find(p => (p.id && r.id && p.id === r.id) || (p.name && r.name && p.name === r.name)) || prevList[idx];
+              if (match) {
+                const closeVal = parseFloat(match.close) || 0;
+                if (closeVal > 0) {
+                  r.open = closeVal;
+                  updatedCount++;
+                }
+              }
+            });
+          });
+
+          const prevOils = prevSnap.oils || [];
+          (state.oils || []).forEach((o, idx) => {
+            const match = prevOils.find(p => (p.id && o.id && p.id === o.id) || (p.name && o.name && p.name === o.name)) || prevOils[idx];
+            if (match) {
+              const closeOil = parseFloat(match.close) || 0;
+              if (closeOil > 0) {
+                o.open = closeOil;
+                updatedCount++;
+              }
+            }
+          });
+
+          persistOnly();
+          renderAll();
+          showToast('📥 Opening loaded from ' + prevEntry.shift + ' (' + updatedCount + ' readings)');
+        },
+        'Load Opening',
+        false
+      );
     }
 
     function resetAllData() {
@@ -2422,6 +2880,8 @@
       document.getElementById('drawerOverlay').classList.toggle('show', open);
     }
     function closeModal() {
+      const mb = document.querySelector('#modalWrap .modal-bottom');
+      if (mb) mb.style.display = '';
       document.getElementById('modalWrap').classList.remove('show');
       renderAll();
     }
@@ -2480,13 +2940,24 @@
 
     function renderMasterFullPage() {
       const shifts = ensureShiftList();
-      const shiftRowsHtml = shifts.map((s, i) => `
-        <div style="display:flex; gap:6px; align-items:center; margin-top:5px;">
-          <span style="font-weight:700; width:22px; color:#6b7280;">${i + 1}.</span>
-          <input type="text" value="${escAttr(s)}" style="flex:1; padding:5px 7px; border:1px solid #d1d5db; border-radius:5px; font-weight:600;" onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="editShiftItem(${i}, this.value)" />
+      const shiftRowsHtml = shifts.map((s, i) => {
+        const isFD = /^full\s*day/i.test(String(s).trim());
+        const t = getShiftTiming(s);
+        const dur = isFD ? '24 Hr' : calcShiftDurationText(t.start, t.end);
+        const timeControls = isFD
+          ? `<span class="pill-green" style="white-space:nowrap;">24 Hr</span>`
+          : `<input type="time" value="${escAttr(t.start)}" title="Start Time" style="padding:4px 5px; border:1px solid #d1d5db; border-radius:5px; font-size:11.5px; font-weight:600;" onchange="updateShiftTiming('${escAttr(s)}', 'start', this.value)" />
+             <span style="font-size:11px; color:#6b7280; font-weight:700;">to</span>
+             <input type="time" value="${escAttr(t.end)}" title="End Time" style="padding:4px 5px; border:1px solid #d1d5db; border-radius:5px; font-size:11.5px; font-weight:600;" onchange="updateShiftTiming('${escAttr(s)}', 'end', this.value)" />
+             <span class="pill-green" style="white-space:nowrap;">${dur}</span>`;
+        return `
+        <div style="display:flex; gap:5px; align-items:center; margin-top:5px; flex-wrap:wrap;">
+          <span style="font-weight:700; width:20px; color:#6b7280;">${i + 1}.</span>
+          <input type="text" value="${escAttr(s)}" style="flex:1; min-width:120px; padding:5px 7px; border:1px solid #d1d5db; border-radius:5px; font-weight:600;" onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="editShiftItem(${i}, this.value)" />
+          ${timeControls}
           <button type="button" class="btn-del" onclick="removeShiftItem(${i})">🗑️</button>
-        </div>
-      `).join('');
+        </div>`;
+      }).join('');
 
       const fuelRowsHtml = (state.fuelTypes || []).map((ft, idx) => `
         <tr>
@@ -2814,12 +3285,33 @@
       }, 'Delete');
     }
 
+    function updateShiftTiming(shiftName, field, val) {
+      if (!val) return;
+      pushUndoSnapshot();
+      if (!state.shiftTimings || typeof state.shiftTimings !== 'object') state.shiftTimings = getDefaultShiftTimings();
+      const cur = getShiftTiming(shiftName);
+      state.shiftTimings[shiftName] = { ...cur, [field]: val };
+      persistOnly();
+      renderMasterFullPage();
+      renderShiftDropdown();
+    }
+
     function applyShiftPreset(count) {
       pushUndoSnapshot();
+      if (!state.shiftTimings || typeof state.shiftTimings !== 'object') state.shiftTimings = getDefaultShiftTimings();
       if (count === 1) state.shiftList = ['Full Day (24 Hr)'];
-      else if (count === 2) state.shiftList = ['Morning (Shift A)', 'Night (Shift B)', 'Full Day (24 Hr)'];
-      else if (count === 3) state.shiftList = ['Morning (Shift A)', 'Evening (Shift B)', 'Night (Shift C)', 'Full Day (24 Hr)'];
-      else if (count === 4) state.shiftList = ['Shift 1 (Morning)', 'Shift 2 (Afternoon)', 'Shift 3 (Evening)', 'Shift 4 (Night)', 'Full Day (24 Hr)'];
+      else if (count === 2) {
+        state.shiftList = ['Morning (Shift A)', 'Night (Shift B)', 'Full Day (24 Hr)'];
+        state.shiftTimings['Morning (Shift A)'] = state.shiftTimings['Morning (Shift A)'] || { start: '10:00', end: '19:00' };
+        state.shiftTimings['Night (Shift B)'] = state.shiftTimings['Night (Shift B)'] || { start: '19:00', end: '10:00' };
+      } else if (count === 3) {
+        state.shiftList = ['Morning (Shift A)', 'Evening (Shift B)', 'Night (Shift C)', 'Full Day (24 Hr)'];
+        state.shiftTimings['Morning (Shift A)'] = state.shiftTimings['Morning (Shift A)'] || { start: '06:00', end: '14:00' };
+        state.shiftTimings['Evening (Shift B)'] = state.shiftTimings['Evening (Shift B)'] || { start: '14:00', end: '22:00' };
+        state.shiftTimings['Night (Shift C)'] = state.shiftTimings['Night (Shift C)'] || { start: '22:00', end: '06:00' };
+      } else if (count === 4) {
+        state.shiftList = ['Shift 1 (Morning)', 'Shift 2 (Afternoon)', 'Shift 3 (Evening)', 'Shift 4 (Night)', 'Full Day (24 Hr)'];
+      }
       if (!state.shiftList.includes(state.meta.shift)) state.meta.shift = state.shiftList[0];
       persistOnly();
       renderMasterFullPage();
@@ -2834,6 +3326,10 @@
       if (oldVal === val) return;
       pushUndoSnapshot();
       shifts[idx] = val;
+      if (state.shiftTimings && state.shiftTimings[oldVal]) {
+        state.shiftTimings[val] = state.shiftTimings[oldVal];
+        delete state.shiftTimings[oldVal];
+      }
       if (state.meta.shift === oldVal) state.meta.shift = val;
       persistOnly();
       renderMasterFullPage();
@@ -2843,13 +3339,17 @@
     function removeShiftItem(idx) {
       const shifts = ensureShiftList();
       if (shifts.length <= 1) { showToast('At least 1 shift must remain!', true); return; }
-      pushUndoSnapshot();
       const removed = shifts[idx];
-      shifts.splice(idx, 1);
-      if (state.meta.shift === removed) state.meta.shift = shifts[0];
-      persistOnly();
-      renderMasterFullPage();
-      renderShiftDropdown();
+      const doDelete = () => {
+        pushUndoSnapshot();
+        shifts.splice(idx, 1);
+        if (state.meta.shift === removed) state.meta.shift = shifts[0];
+        persistOnly();
+        renderMasterFullPage();
+        renderShiftDropdown();
+      };
+      if (!(removed && String(removed).trim())) { doDelete(); return; }
+      showConfirmModal('Are you sure you want to delete shift "' + removed + '"?', doDelete, 'Delete');
     }
 
     function addMasterItem(listKey, inputId) {
@@ -2864,10 +3364,15 @@
       if (listKey === 'shiftList') renderShiftDropdown();
     }
     function removeMasterItem(listKey, idx) {
-      pushUndoSnapshot();
-      state[listKey].splice(idx, 1);
-      persistOnly();
-      renderMasterFullPage();
+      const val = (state[listKey] || [])[idx];
+      const doDelete = () => {
+        pushUndoSnapshot();
+        state[listKey].splice(idx, 1);
+        persistOnly();
+        renderMasterFullPage();
+      };
+      if (!(val && String(val).trim())) { doDelete(); return; }
+      showConfirmModal('Are you sure you want to delete "' + val + '"?', doDelete, 'Delete');
     }
     function toggleDsmProducts(checked) { pushUndoSnapshot(); state.dsmShowProducts = checked; persistOnly(); }
     function setDsmUnit(unit) { pushUndoSnapshot(); state.dsmProductUnit = unit; persistOnly(); }
@@ -2891,7 +3396,7 @@
         const count = hist.filter(h => h.date === d).length;
         const fCount = fileMetas.filter(f => f.date === d).length;
         const badge = count || fCount ? ` (${count || fCount})` : '';
-        const label = d === today ? `${d} (Today${badge})` : `${d}${badge}`;
+        const label = d === today ? `${formatDateDMY(d)} (Today${badge})` : `${formatDateDMY(d)}${badge}`;
         return `<button type="button" class="cal-date-chip ${d === targetDate ? 'active' : ''}" onclick="openCalendarModal('${d}')">${label}</button>`;
       }).join('');
 
@@ -2907,7 +3412,7 @@
             return `
               <div style="border:1px solid #d1d5db; border-radius:6px; padding:9px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
                 <div>
-                  <div style="font-weight:800; color:#1e3a8a;">${escAttr(h.shift)} <span style="color:#374151;">(${h.date})</span> ${isToday ? '<span class="pill-green">Today</span>' : '<span class="pill-red">Past Record</span>'}</div>
+                  <div style="font-weight:800; color:#1e3a8a;">${escAttr(h.shift)} <span style="color:#374151;">(${formatDateDMY(h.date)})</span> ${isToday ? '<span class="pill-green">Today</span>' : '<span class="pill-red">Past Record</span>'}</div>
                   <div style="font-size:12px; color:#0369a1; font-weight:700; margin-top:2px;">Opening Shift: ${escAttr(openInfo)}</div>
                   ${fileBadge ? `<div style="font-size:11.5px; color:#15803d; font-weight:700; margin-top:2px;">💻 Computer File: ${escAttr(fileBadge)}</div>` : ''}
                   <div style="font-size:12px; color:#6b7280; margin-top:2px;">Total Sales: ₹ ${fmtINR(h.totalSales)} | Saved: ${escAttr(h.savedAt)}</div>
@@ -2922,12 +3427,12 @@
               </div>
             `;
           }).join('')
-        : `<p style="color:#6b7280; margin:4px 0;">No saved shift entry for <b>${targetDate}</b>.</p>`;
+        : `<p style="color:#6b7280; margin:4px 0;">No saved shift entry for <b>${formatDateDMY(targetDate)}</b>.</p>`;
 
       document.getElementById('modalContent').innerHTML = `
         <div style="background:#f0fdf4; padding:10px; border-radius:6px; border:1px solid #bbf7d0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
           <div>
-            <div style="font-weight:800; color:#15803d;">Today's Entry Date: ${today}</div>
+            <div style="font-weight:800; color:#15803d;">Today's Entry Date: ${formatDateDMY(today)}</div>
             <div style="font-size:12px; color:#166534;">New entry allowed only for Today. Click any past date (even 1 year old) to view saved files.</div>
           </div>
           <div style="display:flex; gap:6px; align-items:center;">
@@ -2960,7 +3465,7 @@
         wrap.innerHTML = `
           <div style="border:1px solid #bfdbfe; background:#eff6ff; border-radius:6px; padding:10px;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-              <strong style="color:#1e3a8a;">View Only: ${escAttr(h.shift)} (${h.date})</strong>
+              <strong style="color:#1e3a8a;">View Only: ${escAttr(h.shift)} (${formatDateDMY(h.date)})</strong>
               <button type="button" class="btn btn-sm btn-light" onclick="openCalendarModal('${h.date}')">← Back</button>
             </div>
             <div style="font-size:12px; margin-bottom:6px;"><b>Manager:</b> ${escAttr((snap.meta && snap.meta.manager) || '-')} | <b>Total Sales:</b> ₹ ${fmtINR(h.totalSales)}</div>
@@ -3021,7 +3526,7 @@
       hist.unshift(entry);
       // Unlimited history (no 50-item cap)
       localStorage.setItem(HISTORY_KEY, JSON.stringify(hist));
-      if (!silent) showToast('📌 ' + entry.shift + ' (' + today + ') saved to Shifts History!');
+      if (!silent) showToast('📌 ' + entry.shift + ' (' + formatDateDMY(today) + ') saved to Shifts History!');
     }
 
     function openHistoryModal() {
@@ -3037,7 +3542,7 @@
           return `
           <div style="border:1px solid #d1d5db; border-radius:6px; padding:9px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
             <div>
-              <div style="font-weight:800; color:#1e3a8a;">${escAttr(h.shift)} <span style="color:#374151; font-weight:700;">(${h.date})</span></div>
+              <div style="font-weight:800; color:#1e3a8a;">${escAttr(h.shift)} <span style="color:#374151; font-weight:700;">(${formatDateDMY(h.date)})</span></div>
               <div style="font-size:12px; color:#0369a1; font-weight:700; margin-top:2px;">Opening Shift: ${escAttr(openInfo)}</div>
               ${h.fileName ? `<div style="font-size:11.5px; color:#15803d; font-weight:700; margin-top:2px;">💻 File: ${escAttr(h.fileName)}</div>` : ''}
               <div style="font-size:12px; color:#6b7280; margin-top:2px;">Total Sales: ₹ ${fmtINR(h.totalSales)} | Saved: ${escAttr(h.savedAt)}</div>
@@ -3139,7 +3644,7 @@
       const shLabel = viewingFullDay ? 'Full Day Report (24 Hr)' : (state.meta.shift || '');
       el.innerHTML = `
         <div style="font-size:16px; font-weight:800;">${escAttr(pName)}${dCode}${sub}</div>
-        <div style="font-size:12px; font-weight:600; margin-top:2px;">Date: ${escAttr(viewingDate || getTodayISO())} | Shift: ${escAttr(shLabel)} | Manager: ${escAttr(state.meta.manager || '-')}</div>
+        <div style="font-size:12px; font-weight:600; margin-top:2px;">Date: ${escAttr(formatDateDMY(viewingDate || getTodayISO()))} | Shift: ${escAttr(shLabel)} | Manager: ${escAttr(state.meta.manager || '-')}</div>
       `;
     }
 
@@ -3173,7 +3678,12 @@
       if (!sel) return;
       const shifts = ensureShiftList();
       if (state.meta.shift && !shifts.includes(state.meta.shift)) shifts.unshift(state.meta.shift);
-      sel.innerHTML = shifts.map(s => `<option value="${escAttr(s)}">${escAttr(s)}</option>`).join('') +
+      sel.innerHTML = shifts.map(s => {
+        const isFD = /^full\s*day/i.test(String(s).trim());
+        const t = getShiftTiming(s);
+        const label = isFD ? s : `${s} (${fmtTime12(t.start)}–${fmtTime12(t.end)} • ${calcShiftDurationText(t.start, t.end)})`;
+        return `<option value="${escAttr(s)}">${escAttr(label)}</option>`;
+      }).join('') +
         `<option value="__FULL_DAY__">📊 Full Day Report (24 Hr)</option>`;
       sel.value = viewingFullDay ? '__FULL_DAY__' : (state.meta.shift || shifts[0]);
     }
@@ -3192,24 +3702,29 @@
         renderMasterFullPage();
         return;
       }
-      const today = getTodayISO();
-      const targetDate = viewingDate || today;
+      const bizDate = getActiveBusinessDate();
+      const maxD = bizDate > getTodayISO() ? bizDate : getTodayISO();
+      const targetDate = viewingDate || bizDate;
       state.meta.date = targetDate;
 
       const pName = state.meta.pumpName || 'Pump Ledger';
       const dCode = state.meta.dealerCode ? ` (${state.meta.dealerCode})` : '';
-      document.getElementById('headerTitle').textContent = pName + dCode;
+      const htEl = document.getElementById('headerTitle');
+      if (htEl) htEl.textContent = pName + dCode;
 
       const dateInp = document.getElementById('shiftDate');
       dateInp.value = targetDate;
       dateInp.removeAttribute('min');
-      dateInp.max = today;
+      dateInp.max = maxD;
+      const dispEl = document.getElementById('shiftDateDisplay');
+      if (dispEl) dispEl.textContent = formatDateDMY(targetDate);
 
+      const realToday = getTodayISO();
       const lbl = document.getElementById('shiftDateLabel');
       const pastCtrls = document.getElementById('pastDateControls');
       const pastBadge = document.getElementById('pastModeBadge');
       const editBtn = document.getElementById('btnEditPastDate');
-      if (targetDate !== today) {
+      if (targetDate !== bizDate && targetDate < realToday) {
         if (lbl) lbl.textContent = 'Viewing Date:';
         if (pastCtrls) pastCtrls.style.display = 'inline-flex';
         if (pastBadge) {
@@ -3238,6 +3753,1265 @@
         if (document.activeElement && document.activeElement.tagName === 'INPUT') document.activeElement.blur();
       }
     }, { passive: true });
+
+
+    /* === Shift Slip (पर्चा) + Last-Shift Stock + Cash Denomination + Print + JPEG WhatsApp Share === */
+    let currentParchaData = null;
+
+    function fmtQtySlip(num) {
+      const n = Number(num) || 0;
+      if (Math.abs(n - Math.round(n)) < 0.005) {
+        return Math.round(n).toLocaleString('en-IN');
+      }
+      return n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function isLastShiftOfDay() {
+      const seq = getDailyShiftSequence();
+      if (!seq.length) return false;
+      const curShift = (state && state.meta && state.meta.shift) || '';
+      const idx = seq.indexOf(curShift);
+      return idx !== -1 && idx === seq.length - 1;
+    }
+
+    function ensureCashDenom() {
+      if (!state.cashDenom || typeof state.cashDenom !== 'object') {
+        state.cashDenom = { d500: '', d200: '', d100: '', d50: '', d20: '', d10: '', coin: '', bankName: 'SBI Current' };
+      }
+      return state.cashDenom;
+    }
+
+    function getDefaultManualStockRows() {
+      if (Array.isArray(state.manualStockRows) && state.manualStockRows.length) {
+        return state.manualStockRows.map(r => ({ name: r.name || '', qty: r.qty || '' }));
+      }
+      const rows = [];
+      (state.fuelTypes || []).forEach(ft => {
+        if (/^hsd$/i.test(ft.key.trim())) {
+          rows.push({ name: 'HSD1', qty: '' });
+          rows.push({ name: 'HSD2', qty: '' });
+        } else {
+          rows.push({ name: ft.key, qty: '' });
+        }
+      });
+      return rows.length ? rows : [
+        { name: 'Speed', qty: '' },
+        { name: 'MS', qty: '' },
+        { name: 'HSD1', qty: '' },
+        { name: 'HSD2', qty: '' }
+      ];
+    }
+
+    function openShiftParchaFlow() {
+      if (viewingFullDay) {
+        showToast('कृपया पहले किसी एक Shift को चुनें।', true);
+        return;
+      }
+      if (isLastShiftOfDay() && !state.manualStockSaved) {
+        openParchaStockPrompt();
+      } else {
+        renderParchaModal(state.manualStockRows || []);
+      }
+    }
+
+    function openParchaStockPrompt() {
+      const rows = getDefaultManualStockRows();
+      document.getElementById('modalHeading').textContent = '🛢️ आख़िरी शिफ्ट का Stock भरें';
+      const mb = document.querySelector('#modalWrap .modal-bottom');
+      if (mb) mb.style.display = 'none';
+
+      const rowsHtml = rows.map(r => `
+        <div class="parcha-stock-row" style="display:grid; grid-template-columns:1fr 140px 36px; gap:8px; align-items:center;">
+          <input type="text" class="ps-name" value="${escAttr(r.name)}" placeholder="Tank / Fuel (e.g. MS, HSD1)" style="padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px; font-weight:700; font-size:13px;" />
+          <input type="number" step="0.01" class="ps-qty" value="${escAttr(r.qty)}" placeholder="0" style="padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px; font-weight:700; font-size:13px; text-align:right;" />
+          <button type="button" class="btn-del" onclick="deleteParchaStockRow(this)" style="height:34px;">🗑️</button>
+        </div>
+      `).join('');
+
+      document.getElementById('modalContent').innerHTML = `
+        <div style="font-size:12.5px; color:#1e3a8a; font-weight:700; background:#eff6ff; padding:9px 12px; border-radius:6px; border:1px solid #bfdbfe;">
+          यह आज की आखिरी शिफ्ट (<b>${escAttr(state.meta.shift)}</b>) है। एक बार Stock सेव करने के बाद बार-बार नहीं पूछेगा।
+        </div>
+        <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px 12px;">
+          <div style="display:grid; grid-template-columns:1fr 140px 36px; gap:8px; font-size:11px; font-weight:800; color:#475569; text-transform:uppercase; margin-bottom:6px; padding:0 2px;">
+            <span>Tank / Fuel Name</span>
+            <span style="text-align:right;">Closing Stock (L)</span>
+            <span></span>
+          </div>
+          <div id="parchaStockInputsWrap" style="display:flex; flex-direction:column; gap:7px;">
+            ${rowsHtml}
+          </div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding-top:4px; border-top:1px solid #e5e7eb;">
+          <button type="button" class="btn btn-sm btn-light" onclick="addParchaStockRow()">+ Add Tank / Fuel</button>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-light" onclick="closeModal()">Cancel</button>
+            <button type="button" class="btn btn-save" onclick="submitParchaStock()">✅ Save &amp; Shift Slip बनाएं</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('modalWrap').classList.add('show');
+    }
+
+    function addParchaStockRow() {
+      const wrap = document.getElementById('parchaStockInputsWrap');
+      if (!wrap) return;
+      const div = document.createElement('div');
+      div.className = 'parcha-stock-row';
+      div.style.cssText = 'display:grid; grid-template-columns:1fr 140px 36px; gap:8px; align-items:center;';
+      div.innerHTML = `
+        <input type="text" class="ps-name" value="" placeholder="Tank / Fuel Name" style="padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px; font-weight:700; font-size:13px;" />
+        <input type="number" step="0.01" class="ps-qty" value="" placeholder="0" style="padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px; font-weight:700; font-size:13px; text-align:right;" />
+        <button type="button" class="btn-del" onclick="deleteParchaStockRow(this)" style="height:34px;">🗑️</button>
+      `;
+      wrap.appendChild(div);
+    }
+
+    function deleteParchaStockRow(btn) {
+      const row = btn && btn.parentElement;
+      if (!row) return;
+      const nm = (row.querySelector('.ps-name') && row.querySelector('.ps-name').value || '').trim();
+      const qt = (row.querySelector('.ps-qty') && row.querySelector('.ps-qty').value || '').trim();
+      if (!nm && (!qt || parseFloat(qt) === 0)) { row.remove(); return; }
+      showConfirmModal('Are you sure you want to delete "' + (nm || qt) + '"?', () => { row.remove(); }, 'Delete');
+    }
+
+    function submitParchaStock() {
+      const wrap = document.getElementById('parchaStockInputsWrap');
+      const collected = [];
+      if (wrap) {
+        wrap.querySelectorAll('.parcha-stock-row').forEach(row => {
+          const name = (row.querySelector('.ps-name').value || '').trim();
+          const qty = (row.querySelector('.ps-qty').value || '').trim();
+          if (name) collected.push({ name, qty });
+        });
+      }
+      state.manualStockRows = collected;
+      state.manualStockSaved = true;
+      persistOnly();
+      renderParchaModal(collected);
+    }
+
+    function buildParchaData(stockRows) {
+      const targetDate = viewingDate || getActiveBusinessDate();
+      const curShift = state.meta.shift || '';
+      const isLast = isLastShiftOfDay();
+      const seq = getDailyShiftSequence();
+      const curIdx = seq.indexOf(curShift);
+
+      const prevSnapshots = [];
+      if (isLast && curIdx > 0) {
+        const hist = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+        for (let i = 0; i < curIdx; i++) {
+          const match = hist.find(h => h.date === targetDate && h.shift === seq[i] && h.snapshot);
+          if (match && match.snapshot) prevSnapshots.push(match.snapshot);
+        }
+      }
+
+      const saleLines = (state.fuelTypes || []).map(ft => {
+        const key = ft.key;
+        const rate = parseFloat(state.rates[key] !== undefined ? state.rates[key] : ft.rate) || 0;
+        let curL = 0;
+        (state.nozzles[key] || []).forEach(r => { curL += calcNozzle(r, rate).netL; });
+
+        if (isLast && prevSnapshots.length) {
+          const parts = prevSnapshots.map(snap => {
+            const sRate = parseFloat((snap.rates && snap.rates[key]) !== undefined ? snap.rates[key] : ft.rate) || 0;
+            let sL = 0;
+            ((snap.nozzles && snap.nozzles[key]) || []).forEach(r => { sL += calcNozzle(r, sRate).netL; });
+            return sL;
+          });
+          parts.push(curL);
+          const sumL = parts.reduce((a, b) => a + b, 0);
+          return { key, text: `${key} = ${parts.map(fmtQtySlip).join(' + ')} = ${fmtQtySlip(sumL)}` };
+        }
+        return { key, text: `${key} :- ${fmtQtySlip(curL)}` };
+      });
+
+      const t = getTotals();
+      let dsmGrandTotal = 0, sumCredit = 0, sumNetCash = 0;
+      (state.dsmRows || []).forEach(row => {
+        const b = row.dsm && t.dsmBreakdown[row.dsm] ? t.dsmBreakdown[row.dsm] : { total: 0 };
+        const rowTotal = Math.round(b.total || 0);
+        const cr = parseFloat(row.credit) || 0;
+        dsmGrandTotal += rowTotal;
+        sumCredit += cr;
+        sumNetCash += Math.round(rowTotal - cr);
+      });
+      const creditSigned = sumAdjList(getAdjList('creditMinusList', 'creditMinus'), '-');
+      const finalCreditExp = Math.round(sumCredit + creditSigned);
+      const extraCashSigned = sumAdjList(getAdjList('extraCashList', 'extraCash'), '+');
+      const finalNetCash = Math.round(sumNetCash + t.partyCash + extraCashSigned);
+
+      const cleanStock = (isLast && Array.isArray(stockRows))
+        ? stockRows.filter(s => s.name && s.qty !== '')
+        : [];
+
+      const partyDeposits = (state.partyRows || [])
+        .filter(p => (p.party && p.party.trim()) || (parseFloat(p.amount) || 0) !== 0)
+        .map(p => ({
+          party: (p.party || '').trim() || '-',
+          amount: parseFloat(p.amount) || 0,
+          mode: p.mode === 'Other' ? ((p.customMode || '').trim() || 'Other') : (p.mode || 'Cash')
+        }));
+
+      return {
+        pumpName: state.meta.pumpName || 'Pump Ledger',
+        dateDMY: formatDateDMY(targetDate),
+        shiftName: curShift,
+        isLast,
+        saleLines,
+        stockRows: cleanStock,
+        totalAmt: dsmGrandTotal,
+        expAmt: finalCreditExp,
+        expectedNetCash: finalNetCash,
+        partyDeposits
+      };
+    }
+
+    function calcDenomSummary() {
+      const cd = ensureCashDenom();
+      const denoms = [500, 200, 100, 50, 20, 10];
+      const rows = denoms.map(val => {
+        const cnt = parseInt(cd['d' + val], 10) || 0;
+        return { denom: val, count: cnt, amount: val * cnt };
+      });
+      const notesTotal = rows.reduce((a, r) => a + r.amount, 0);
+      const coinVal = parseFloat(cd.coin) || 0;
+      const finalTotal = notesTotal + coinVal;
+      const bankName = (cd.bankName || '').trim();
+      return { rows, notesTotal, coinVal, finalTotal, bankName };
+    }
+
+    function updateCashDenomField(field, val) {
+      const cd = ensureCashDenom();
+      cd[field] = val;
+      persistOnly();
+      refreshDenomUI();
+    }
+
+    function refreshDenomUI() {
+      const ds = calcDenomSummary();
+      ds.rows.forEach(r => {
+        const amtEl = document.getElementById('denomAmt_' + r.denom);
+        if (amtEl) amtEl.textContent = fmtQtySlip(r.amount);
+      });
+      const ntEl = document.getElementById('denomNotesTotal');
+      const ftEl = document.getElementById('denomFinalTotal');
+      const matchEl = document.getElementById('denomMatchBadge');
+      if (ntEl) ntEl.textContent = fmtQtySlip(ds.notesTotal);
+      if (ftEl) ftEl.textContent = fmtQtySlip(ds.finalTotal);
+      if (matchEl && currentParchaData) {
+        const expectedRounded = Math.round(currentParchaData.expectedNetCash || 0);
+        const diff = Math.round(ds.finalTotal) - expectedRounded;
+        if (diff === 0) {
+          matchEl.className = 'pill-green';
+          matchEl.textContent = '✅ DSM कुल नेट से बिल्कुल बराबर';
+        } else if (diff < 0) {
+          matchEl.className = 'pill-red';
+          matchEl.textContent = '⚠️ कम (Short): ₹ ' + fmtQtySlip(Math.abs(diff));
+        } else {
+          matchEl.className = 'pill-green';
+          matchEl.textContent = '➕ ज़्यादा (Excess): ₹ ' + fmtQtySlip(diff);
+        }
+      }
+      const printBox = document.getElementById('parchaDenomPrintArea');
+      if (printBox) printBox.innerHTML = buildDenomPrintHtml(ds);
+    }
+
+    function buildDenomPrintHtml(ds) {
+      const activeRows = ds.rows.filter(r => r.count > 0);
+      if (!activeRows.length && ds.coinVal <= 0) return '';
+      return `
+        <div style="margin-top:12px; padding-top:10px; border-top:1.5px dashed #0f172a;">
+          <div style="font-size:12px; font-weight:800; text-transform:uppercase; color:#1e3a8a; margin-bottom:4px;">Cash Denomination</div>
+          ${activeRows.map(r => `<div style="font-size:13px; font-weight:700;">${r.denom} × ${r.count} = ${fmtQtySlip(r.amount)}</div>`).join('')}
+          <div style="margin-top:6px; padding-top:5px; border-top:1px solid #cbd5e1; font-size:13.5px; font-weight:800;">
+            ${fmtQtySlip(ds.notesTotal)}${ds.bankName ? ' — ' + escAttr(ds.bankName) : ''}
+          </div>
+          <div style="font-size:13px; font-weight:700;">Coin :- ${fmtQtySlip(ds.coinVal)}</div>
+          <div style="margin-top:4px; padding-top:4px; border-top:1.5px solid #0f172a; font-size:14.5px; font-weight:800; color:#15803d;">
+            Final Net Cash :- ₹ ${fmtQtySlip(ds.finalTotal)}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderParchaModal(stockRows) {
+      const mb = document.querySelector('#modalWrap .modal-bottom');
+      if (mb) mb.style.display = '';
+      const data = buildParchaData(stockRows);
+      currentParchaData = data;
+      const cd = ensureCashDenom();
+      const ds = calcDenomSummary();
+      document.getElementById('modalHeading').textContent = '🧾 Shift Slip';
+
+      const saleHtml = data.saleLines.map(s =>
+        `<div style="font-size:14px; font-weight:700; color:#111827; padding:2px 0;">${escAttr(s.text)}</div>`
+      ).join('');
+
+      const stockHtml = data.stockRows.length ? `
+        <div style="margin-top:10px; padding-top:8px; border-top:1px dashed #94a3b8;">
+          <div style="font-size:12px; font-weight:800; text-transform:uppercase; color:#1e3a8a; margin-bottom:4px;">Stock</div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px 18px; font-size:13.5px; font-weight:700; color:#111827;">
+            ${data.stockRows.map(s => `<span>${escAttr(s.name)} :- ${escAttr(fmtQtySlip(s.qty))}</span>`).join('')}
+          </div>
+        </div>
+      ` : '';
+
+      const denomRowsHtml = ds.rows.map(r => `
+        <tr>
+          <td style="font-weight:800; padding:4px 6px;">₹ ${r.denom}</td>
+          <td style="text-align:center; padding:4px 6px;">×</td>
+          <td style="padding:4px 6px;"><input type="number" min="0" step="1" placeholder="0" value="${escAttr(cd['d' + r.denom])}" style="width:76px; padding:4px 6px; border:1px solid #cbd5e1; border-radius:4px; text-align:center; font-weight:700;" oninput="updateCashDenomField('d${r.denom}', this.value)" /></td>
+          <td style="text-align:center; padding:4px 6px;">=</td>
+          <td id="denomAmt_${r.denom}" style="text-align:right; font-weight:800; padding:4px 6px;">${fmtQtySlip(r.amount)}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('modalContent').innerHTML = `
+        <div id="parchaSlipPreview" style="background:#fff; border:2px solid #0f172a; border-radius:6px; padding:14px 16px; color:#111827;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:1.5px solid #0f172a; padding-bottom:8px; margin-bottom:10px; gap:8px;">
+            <div>
+              <div style="font-size:11px; font-weight:800; letter-spacing:1px; color:#475569; text-transform:uppercase;">ESTIMATE / SHIFT SLIP</div>
+              <div style="font-size:16px; font-weight:800; color:#0f172a;">${escAttr(data.shiftName)}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:13px; font-weight:800;">Date: ${escAttr(data.dateDMY)}</div>
+              <div style="font-size:11.5px; font-weight:600; color:#475569;">${escAttr(data.pumpName)}</div>
+            </div>
+          </div>
+
+          <div style="margin-bottom:10px;">
+            <div style="font-size:12px; font-weight:800; text-transform:uppercase; color:#1e3a8a; margin-bottom:4px;">Sale</div>
+            ${saleHtml}
+          </div>
+
+          ${stockHtml}
+
+          <div style="margin-top:12px; padding-top:10px; border-top:1.5px solid #0f172a; display:flex; flex-direction:column; gap:4px;">
+            <div style="font-size:15px; font-weight:800; color:#0f172a;">Total :- ₹ ${fmtINR(data.totalAmt)}</div>
+            <div style="font-size:15px; font-weight:800; color:#b91c1c;">Exp :- ₹ ${fmtINR(data.expAmt)}</div>
+          </div>
+
+          ${(data.partyDeposits && data.partyDeposits.length) ? `
+            <div style="margin-top:10px; padding-top:8px; border-top:1px dashed #94a3b8;">
+              <div style="font-size:12px; font-weight:800; text-transform:uppercase; color:#1e3a8a; margin-bottom:4px;">Party Deposit (जमा)</div>
+              <div style="display:flex; flex-direction:column; gap:3px; font-size:13px; font-weight:700; color:#111827;">
+                ${data.partyDeposits.map((p, i) => `
+                  <div style="display:flex; justify-content:space-between; gap:8px;">
+                    <span>${i + 1}. ${escAttr(p.party)}</span>
+                    <span style="white-space:nowrap;">₹ ${fmtINR(p.amount)} <span style="color:#475569;">(${escAttr(p.mode)})</span></span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <div id="parchaDenomPrintArea" class="parcha-denom-print" style="display:none;">
+            ${buildDenomPrintHtml(ds)}
+          </div>
+        </div>
+
+        <div class="parcha-denom-inputs" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px 12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+            <span style="font-weight:800; color:#1e3a8a; font-size:13px;">💵 नोट गिनती (Cash Denomination)</span>
+            <span style="font-size:12px; font-weight:700; color:#0f172a;">DSM कुल नेट: ₹ ${fmtINR(data.expectedNetCash)} (Round Off: ₹ ${fmtQtySlip(Math.round(data.expectedNetCash))})</span>
+          </div>
+          <table style="width:100%; border-collapse:collapse; font-size:12.5px; background:#fff; border:1px solid #e2e8f0; border-radius:6px;">
+            <tbody>${denomRowsHtml}</tbody>
+          </table>
+          <div style="margin-top:8px; display:flex; flex-direction:column; gap:6px; font-size:12.5px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+              <span><b>Notes Total (Bank):</b> ₹ <span id="denomNotesTotal" style="font-weight:800; color:#1e3a8a;">${fmtQtySlip(ds.notesTotal)}</span></span>
+              <input type="text" placeholder="Bank Name (e.g. SBI Current)" value="${escAttr(cd.bankName || '')}" style="flex:1; min-width:140px; padding:4px 8px; border:1px solid #cbd5e1; border-radius:5px; font-weight:700;" oninput="updateCashDenomField('bankName', this.value)" />
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+              <span style="font-weight:700;">Coin (सिक्के):</span>
+              <input type="number" min="0" step="1" placeholder="0" value="${escAttr(cd.coin)}" style="width:110px; padding:4px 8px; border:1px solid #cbd5e1; border-radius:5px; text-align:right; font-weight:700;" oninput="updateCashDenomField('coin', this.value)" />
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; padding-top:6px; border-top:1px dashed #94a3b8;">
+              <span style="font-size:14px; font-weight:800; color:#0f172a;">Final Total: ₹ <span id="denomFinalTotal">${fmtQtySlip(ds.finalTotal)}</span></span>
+              <span id="denomMatchBadge"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="parcha-actions" style="display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end;">
+          ${data.isLast ? `<button type="button" class="btn btn-sm btn-light" onclick="openParchaStockPrompt()">✏️ Edit Stock</button>` : ''}
+          <button type="button" class="btn btn-sm btn-light" onclick="downloadParchaJpeg()">💾 Save JPEG</button>
+          <button type="button" class="btn btn-sm btn-save" onclick="shareParchaWhatsAppJpeg()">📲 WhatsApp / Share JPEG</button>
+          <button type="button" class="btn btn-sm btn-new" onclick="printParchaSlip()">🖨️ Print</button>
+        </div>
+      `;
+      refreshDenomUI();
+      document.getElementById('modalWrap').classList.add('show');
+    }
+
+    function printParchaSlip() {
+      document.body.classList.add('printing-parcha');
+      window.print();
+      setTimeout(() => {
+        document.body.classList.remove('printing-parcha');
+      }, 400);
+    }
+
+    function generateParchaJpegBlob(data) {
+      return new Promise((resolve) => {
+        const ds = calcDenomSummary();
+        const activeDenoms = ds.rows.filter(r => r.count > 0);
+        const hasDenom = activeDenoms.length > 0 || ds.coinVal > 0;
+
+        const W = 720;
+        const pad = 34;
+        const lineH = 34;
+
+        let rowsCount = 4 + data.saleLines.length + 3;
+        if (data.stockRows.length) rowsCount += Math.ceil(data.stockRows.length / 2) + 2;
+        if (data.partyDeposits && data.partyDeposits.length) rowsCount += data.partyDeposits.length + 2;
+        if (hasDenom) rowsCount += activeDenoms.length + 5;
+        const H = Math.max(400, pad * 2 + rowsCount * lineH + 30);
+
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(14, 14, W - 28, H - 28);
+
+        let y = pad + 18;
+        ctx.fillStyle = '#475569';
+        ctx.font = 'bold 16px Arial, sans-serif';
+        ctx.fillText('ESTIMATE / SHIFT SLIP', pad, y);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#111827';
+        ctx.font = 'bold 20px Arial, sans-serif';
+        ctx.fillText('Date: ' + data.dateDMY, W - pad, y);
+        ctx.textAlign = 'left';
+
+        y += 32;
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 26px Arial, sans-serif';
+        ctx.fillText(data.shiftName, pad, y);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#475569';
+        ctx.font = 'bold 16px Arial, sans-serif';
+        ctx.fillText(data.pumpName, W - pad, y);
+        ctx.textAlign = 'left';
+
+        y += 18;
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(pad, y);
+        ctx.lineTo(W - pad, y);
+        ctx.stroke();
+
+        y += 32;
+        ctx.fillStyle = '#1e3a8a';
+        ctx.font = 'bold 18px Arial, sans-serif';
+        ctx.fillText('SALE', pad, y);
+
+        ctx.fillStyle = '#111827';
+        ctx.font = 'bold 22px Arial, sans-serif';
+        data.saleLines.forEach(s => {
+          y += 34;
+          ctx.fillText(s.text, pad, y);
+        });
+
+        if (data.stockRows.length) {
+          y += 22;
+          ctx.strokeStyle = '#94a3b8';
+          ctx.setLineDash([6, 6]);
+          ctx.beginPath();
+          ctx.moveTo(pad, y);
+          ctx.lineTo(W - pad, y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          y += 30;
+          ctx.fillStyle = '#1e3a8a';
+          ctx.font = 'bold 18px Arial, sans-serif';
+          ctx.fillText('STOCK', pad, y);
+
+          ctx.fillStyle = '#111827';
+          ctx.font = 'bold 21px Arial, sans-serif';
+          for (let i = 0; i < data.stockRows.length; i += 2) {
+            y += 34;
+            const left = data.stockRows[i];
+            const right = data.stockRows[i + 1];
+            ctx.fillText(`${left.name} :- ${fmtQtySlip(left.qty)}`, pad, y);
+            if (right) {
+              ctx.fillText(`${right.name} :- ${fmtQtySlip(right.qty)}`, W / 2 + 10, y);
+            }
+          }
+        }
+
+        y += 24;
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(pad, y);
+        ctx.lineTo(W - pad, y);
+        ctx.stroke();
+
+        y += 36;
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 24px Arial, sans-serif';
+        ctx.fillText(`Total :- ₹ ${fmtINR(data.totalAmt)}`, pad, y);
+
+        y += 36;
+        ctx.fillStyle = '#b91c1c';
+        ctx.font = 'bold 24px Arial, sans-serif';
+        ctx.fillText(`Exp :- ₹ ${fmtINR(data.expAmt)}`, pad, y);
+
+        if (data.partyDeposits && data.partyDeposits.length) {
+          y += 22;
+          ctx.strokeStyle = '#94a3b8';
+          ctx.setLineDash([6, 6]);
+          ctx.beginPath();
+          ctx.moveTo(pad, y);
+          ctx.lineTo(W - pad, y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          y += 28;
+          ctx.fillStyle = '#1e3a8a';
+          ctx.font = 'bold 18px Arial, sans-serif';
+          ctx.fillText('PARTY DEPOSIT', pad, y);
+
+          ctx.fillStyle = '#111827';
+          ctx.font = 'bold 20px Arial, sans-serif';
+          data.partyDeposits.forEach((p, idx) => {
+            y += 32;
+            ctx.fillText(`${idx + 1}. ${p.party}`, pad, y);
+            ctx.textAlign = 'right';
+            ctx.fillText(`₹ ${fmtINR(p.amount)} (${p.mode})`, W - pad, y);
+            ctx.textAlign = 'left';
+          });
+        }
+
+        if (hasDenom) {
+          y += 24;
+          ctx.strokeStyle = '#94a3b8';
+          ctx.setLineDash([6, 6]);
+          ctx.beginPath();
+          ctx.moveTo(pad, y);
+          ctx.lineTo(W - pad, y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          y += 30;
+          ctx.fillStyle = '#1e3a8a';
+          ctx.font = 'bold 18px Arial, sans-serif';
+          ctx.fillText('CASH DENOMINATION', pad, y);
+
+          ctx.fillStyle = '#111827';
+          ctx.font = 'bold 21px Arial, sans-serif';
+          activeDenoms.forEach(r => {
+            y += 32;
+            ctx.fillText(`${r.denom} × ${r.count}`, pad, y);
+            ctx.textAlign = 'right';
+            ctx.fillText(`= ${fmtQtySlip(r.amount)}`, W - pad, y);
+            ctx.textAlign = 'left';
+          });
+
+          y += 18;
+          ctx.strokeStyle = '#64748b';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(pad, y);
+          ctx.lineTo(W - pad, y);
+          ctx.stroke();
+
+          y += 32;
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 22px Arial, sans-serif';
+          ctx.fillText(ds.bankName ? `Bank (${ds.bankName})` : 'Notes Total', pad, y);
+          ctx.textAlign = 'right';
+          ctx.fillText(fmtQtySlip(ds.notesTotal), W - pad, y);
+          ctx.textAlign = 'left';
+
+          y += 32;
+          ctx.font = 'bold 21px Arial, sans-serif';
+          ctx.fillText('Coin', pad, y);
+          ctx.textAlign = 'right';
+          ctx.fillText(fmtQtySlip(ds.coinVal), W - pad, y);
+          ctx.textAlign = 'left';
+
+          y += 16;
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(pad, y);
+          ctx.lineTo(W - pad, y);
+          ctx.stroke();
+
+          y += 34;
+          ctx.fillStyle = '#15803d';
+          ctx.font = 'bold 24px Arial, sans-serif';
+          ctx.fillText('Final Net Cash', pad, y);
+          ctx.textAlign = 'right';
+          ctx.fillText(`₹ ${fmtQtySlip(ds.finalTotal)}`, W - pad, y);
+          ctx.textAlign = 'left';
+        }
+
+        canvas.toBlob(blob => resolve(blob), 'image/jpeg', 0.95);
+      });
+    }
+
+    async function downloadParchaJpeg() {
+      if (!currentParchaData) return;
+      const blob = await generateParchaJpegBlob(currentParchaData);
+      if (!blob) return;
+      const safeDate = currentParchaData.dateDMY.replace(/\//g, '-');
+      const safeShift = currentParchaData.shiftName.replace(/[^a-zA-Z0-9]/g, '_');
+      const fileName = `Pump_Slip_${safeDate}_${safeShift}.jpg`;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('💾 JPEG फोटो डाउनलोड हो गई: ' + fileName);
+    }
+
+    async function shareParchaWhatsAppJpeg() {
+      if (!currentParchaData) return;
+      const blob = await generateParchaJpegBlob(currentParchaData);
+      if (!blob) return;
+      const safeDate = currentParchaData.dateDMY.replace(/\//g, '-');
+      const safeShift = currentParchaData.shiftName.replace(/[^a-zA-Z0-9]/g, '_');
+      const fileName = `Pump_Slip_${safeDate}_${safeShift}.jpg`;
+      const file = new File([blob], fileName, { type: 'image/jpeg' });
+
+      if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: `${currentParchaData.shiftName} (${currentParchaData.dateDMY})`,
+            text: `${currentParchaData.pumpName} — ${currentParchaData.shiftName} (${currentParchaData.dateDMY})`
+          });
+          showToast('📲 Share Sheet से WhatsApp पर भेजें!');
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      await downloadParchaJpeg();
+      showToast('📲 JPEG डाउनलोड हो गई है — अब WhatsApp में अटैच करके भेज दें!');
+    }
+
+
+    /* === DSM Wise Credit / Exp Party Breakdown & Full Report in Party Tab === */
+    let partyDsmFilter = 'ALL';
+
+    function getDsmDetailsSum(row) {
+      const list = Array.isArray(row && row.creditDetails) ? row.creditDetails : [];
+      return list.reduce((acc, item) => acc + (parseFloat(item.amount) || 0), 0);
+    }
+
+    function getDsmExpBtnStyle(row) {
+      const creditVal = Math.round(parseFloat(row && row.credit) || 0);
+      const detSum = Math.round(getDsmDetailsSum(row));
+      if (creditVal === 0 && detSum === 0) {
+        return { text: '📝 लिखें', style: 'padding:4px 8px; font-size:11.5px; white-space:nowrap;', title: 'Credit / Exp विवरण लिखें' };
+      }
+      if (detSum === creditVal) {
+        return { text: '📝 ✅ OK', style: 'padding:4px 8px; font-size:11.5px; white-space:nowrap; background:#dcfce7; border-color:#86efac; color:#15803d;', title: 'Credit मिलान पूरा (OK)' };
+      }
+      return { text: '📝 ⚠️ बाकी', style: 'padding:4px 8px; font-size:11.5px; white-space:nowrap; background:#fef2f2; border-color:#fca5a5; color:#b91c1c;', title: `Credit बाकी/फर्क: ₹ ${fmtQtySlip(creditVal - detSum)}` };
+    }
+
+    function getDsmExpBtnHtml(row, idx) {
+      const st = getDsmExpBtnStyle(row);
+      return `<button type="button" id="dsmExpBtn-${idx}" class="btn btn-sm btn-light" style="${st.style}" title="${escAttr(st.title)}" onclick="openDsmCreditModal(${idx})">${st.text}</button>`;
+    }
+
+    function updateDsmExpBtnBadge(row, idx) {
+      const btn = document.getElementById('dsmExpBtn-' + idx);
+      if (!btn) return;
+      const st = getDsmExpBtnStyle(row);
+      btn.textContent = st.text;
+      btn.setAttribute('style', st.style);
+      btn.title = st.title;
+    }
+
+    function openDsmCreditModal(rowIdx) {
+      const row = (state.dsmRows || [])[rowIdx];
+      if (!row) return;
+      if (!Array.isArray(row.creditDetails)) row.creditDetails = [];
+      if (!row.creditDetails.length) {
+        row.creditDetails.push({ id: 'cd_' + Date.now(), party: '', amount: '' });
+      }
+
+      const mb = document.querySelector('#modalWrap .modal-bottom');
+      if (mb) mb.style.display = 'none';
+
+      const dsmTitle = row.dsm ? row.dsm : `Point ${row.point || (rowIdx + 1)}`;
+      document.getElementById('modalHeading').textContent = `📒 ${dsmTitle} — Credit / Exp हिसाब`;
+
+      const partyDatalist = (state.partyList || []).map(p => `<option value="${escAttr(p)}"></option>`).join('');
+      const rowsHtml = row.creditDetails.map((item, i) => `
+        <div class="dsm-cd-row" style="display:grid; grid-template-columns:1fr 125px 36px; gap:7px; align-items:center;">
+          <input type="text" list="dsmPartyDatalist" value="${escAttr(item.party)}" placeholder="Party Name (चुनें या लिखें)" style="padding:6px 8px; border:1px solid #cbd5e1; border-radius:5px; font-weight:700; font-size:13px;" oninput="updateDsmCreditItem(${rowIdx}, ${i}, 'party', this.value)" />
+          <input type="number" step="1" min="0" value="${escAttr(item.amount)}" placeholder="Amount ₹" style="padding:6px 8px; border:1px solid #cbd5e1; border-radius:5px; font-weight:700; font-size:13px; text-align:right;" oninput="updateDsmCreditItem(${rowIdx}, ${i}, 'amount', this.value)" />
+          <button type="button" class="btn-del" style="height:32px;" onclick="deleteDsmCreditItem(${rowIdx}, ${i})">🗑️</button>
+        </div>
+      `).join('');
+
+      document.getElementById('modalContent').innerHTML = `
+        <datalist id="dsmPartyDatalist">${partyDatalist}</datalist>
+        <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div>
+            <div style="font-size:12px; color:#1e3a8a; font-weight:700;">DSM Credit (लक्ष्य): <b>₹ ${fmtINR(row.credit || 0)}</b></div>
+            <div style="font-size:12.5px; color:#0f172a; font-weight:800; margin-top:2px;">पर्चियों का जोड़: ₹ <span id="dsmCdSumVal">0.00</span></div>
+          </div>
+          <span id="dsmCdMatchBadge"></span>
+        </div>
+        <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px;">
+          <div style="display:grid; grid-template-columns:1fr 125px 36px; gap:7px; font-size:11px; font-weight:800; color:#475569; text-transform:uppercase; margin-bottom:6px;">
+            <span>Party / Detail Name</span>
+            <span style="text-align:right;">Amount (₹)</span>
+            <span></span>
+          </div>
+          <div id="dsmCdRowsWrap" style="display:flex; flex-direction:column; gap:6px; max-height:44vh; overflow-y:auto;">
+            ${rowsHtml}
+          </div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding-top:4px; border-top:1px solid #e5e7eb;">
+          <button type="button" class="btn btn-sm btn-light" onclick="addDsmCreditItem(${rowIdx})">+ Add Party Slip</button>
+          <button type="button" class="btn btn-save" onclick="closeModal()">✅ Save &amp; Done</button>
+        </div>
+      `;
+      refreshDsmCreditModalTotals(rowIdx);
+      document.getElementById('modalWrap').classList.add('show');
+    }
+
+    function refreshDsmCreditModalTotals(rowIdx) {
+      const row = (state.dsmRows || [])[rowIdx];
+      if (!row) return;
+      const sum = Math.round(getDsmDetailsSum(row));
+      const target = Math.round(parseFloat(row.credit) || 0);
+      const sumEl = document.getElementById('dsmCdSumVal');
+      const badgeEl = document.getElementById('dsmCdMatchBadge');
+      if (sumEl) sumEl.textContent = fmtINR(sum);
+      if (badgeEl) {
+        const diff = sum - target;
+        if (diff === 0) {
+          badgeEl.className = 'pill-green';
+          badgeEl.textContent = '✅ मिलान पूरा (OK)';
+        } else if (diff < 0) {
+          badgeEl.className = 'pill-red';
+          badgeEl.textContent = '⚠️ कम (Short): ₹ ' + fmtQtySlip(Math.abs(diff));
+        } else {
+          badgeEl.className = 'pill-green';
+          badgeEl.textContent = '➕ ज़्यादा (Excess): ₹ ' + fmtQtySlip(diff);
+        }
+      }
+      updateDsmExpBtnBadge(row, rowIdx);
+    }
+
+    function updateDsmCreditItem(rowIdx, itemIdx, field, val) {
+      const row = (state.dsmRows || [])[rowIdx];
+      if (!row || !row.creditDetails || !row.creditDetails[itemIdx]) return;
+      row.creditDetails[itemIdx][field] = field === 'amount' ? (val === '' ? '' : (parseFloat(val) || 0)) : val;
+      persistOnly();
+      refreshDsmCreditModalTotals(rowIdx);
+    }
+
+    function addDsmCreditItem(rowIdx) {
+      const row = (state.dsmRows || [])[rowIdx];
+      if (!row) return;
+      if (!Array.isArray(row.creditDetails)) row.creditDetails = [];
+      row.creditDetails.push({ id: 'cd_' + Date.now(), party: '', amount: '' });
+      persistOnly();
+      openDsmCreditModal(rowIdx);
+      const wrap = document.getElementById('dsmCdRowsWrap');
+      if (wrap) wrap.scrollTop = wrap.scrollHeight;
+    }
+
+    function deleteDsmCreditItem(rowIdx, itemIdx) {
+      const row = (state.dsmRows || [])[rowIdx];
+      if (!row || !Array.isArray(row.creditDetails)) return;
+      const item = row.creditDetails[itemIdx];
+      if (!item) return;
+      const doDelete = () => {
+        row.creditDetails.splice(itemIdx, 1);
+        persistOnly();
+        openDsmCreditModal(rowIdx);
+      };
+      const hasData = !!(item.party && item.party.trim()) || (item.amount !== '' && item.amount !== null && item.amount !== undefined && (parseFloat(item.amount) || 0) !== 0);
+      if (!hasData) { doDelete(); return; }
+      const label = (item.party && item.party.trim()) ? item.party.trim() : ('₹ ' + item.amount);
+      showConfirmModal('Are you sure you want to delete "' + label + '"?', doDelete, 'Delete');
+    }
+
+    function setPartyDsmFilter(val) {
+      partyDsmFilter = val || 'ALL';
+      renderTab();
+    }
+
+    function renderAllDsmCreditReportCard() {
+      const dsmRows = state.dsmRows || [];
+      let dsmCreditSubTotal = 0;
+      const dsmNames = [];
+      const entries = [];
+
+      dsmRows.forEach((row, rIdx) => {
+        const dName = row.dsm || `Point ${row.point || (rIdx + 1)}`;
+        if (!dsmNames.includes(dName)) dsmNames.push(dName);
+        dsmCreditSubTotal += Math.round(parseFloat(row.credit) || 0);
+        (row.creditDetails || []).forEach(item => {
+          const amt = parseFloat(item.amount) || 0;
+          if ((item.party && item.party.trim()) || amt > 0) {
+            entries.push({ type: 'dsm', rIdx, dsmName: dName, party: item.party || '-', amount: amt });
+          }
+        });
+      });
+
+      const minusList = getAdjList('creditMinusList', 'creditMinus');
+      const adjEntries = [];
+      minusList.forEach(item => {
+        const amt = parseFloat(item.amount) || 0;
+        const nm = (item.name || '').trim();
+        if (amt > 0 || nm) {
+          const sign = item.sign === '+' ? '+' : '-';
+          const signedAmt = sign === '-' ? -amt : amt;
+          adjEntries.push({
+            type: 'adj',
+            dsmName: 'Office / Credit Adj.',
+            party: nm || 'क्रेडिट समायोजन',
+            sign,
+            amount: amt,
+            signedAmt
+          });
+        }
+      });
+
+      const creditSigned = Math.round(sumAdjList(minusList, '-'));
+      const finalCreditTarget = Math.round(dsmCreditSubTotal + creditSigned);
+
+      let filtered = [];
+      if (partyDsmFilter === 'ALL') {
+        filtered = [...entries, ...adjEntries];
+      } else if (partyDsmFilter === '__ADJ__') {
+        filtered = adjEntries;
+      } else {
+        filtered = entries.filter(e => e.dsmName === partyDsmFilter);
+      }
+
+      const allEntriesTotal = Math.round(entries.reduce((a, e) => a + e.amount, 0));
+      const finalCombinedTotal = Math.round(allEntriesTotal + creditSigned);
+      const filteredTotal = Math.round(filtered.reduce((a, e) => a + (e.type === 'adj' ? e.signedAmt : e.amount), 0));
+
+      const subDiff = allEntriesTotal - dsmCreditSubTotal;
+      let subMatchBadge = '';
+      if (subDiff === 0) {
+        subMatchBadge = `<span class="pill-green">✅ Sub-Total Match</span>`;
+      } else if (subDiff < 0) {
+        subMatchBadge = `<span class="pill-red">⚠️ कम: ₹ ${fmtQtySlip(Math.abs(subDiff))}</span>`;
+      } else {
+        subMatchBadge = `<span class="pill-green">➕ ज़्यादा: ₹ ${fmtQtySlip(subDiff)}</span>`;
+      }
+
+      const finalDiff = finalCombinedTotal - finalCreditTarget;
+      let finalMatchBadge = '';
+      if (finalDiff === 0) {
+        finalMatchBadge = `<span class="pill-green">✅ कुल क्रेडिट Match</span>`;
+      } else if (finalDiff < 0) {
+        finalMatchBadge = `<span class="pill-red">⚠️ कम: ₹ ${fmtQtySlip(Math.abs(finalDiff))}</span>`;
+      } else {
+        finalMatchBadge = `<span class="pill-green">➕ ज़्यादा: ₹ ${fmtQtySlip(finalDiff)}</span>`;
+      }
+
+      const filterOpts = `<option value="ALL" ${partyDsmFilter === 'ALL' ? 'selected' : ''}>All DSM (${dsmNames.length})</option>` +
+        dsmNames.map(n => `<option value="${escAttr(n)}" ${partyDsmFilter === n ? 'selected' : ''}>${escAttr(n)}</option>`).join('') +
+        (adjEntries.length ? `<option value="__ADJ__" ${partyDsmFilter === '__ADJ__' ? 'selected' : ''}>Office / Credit Adj. (${adjEntries.length})</option>` : '');
+
+      const rowsHtml = filtered.length
+        ? filtered.map((e, i) => {
+          if (e.type === 'adj') {
+            const amtColor = e.sign === '-' ? '#b91c1c' : '#15803d';
+            return `
+              <tr style="background:#fffbeb;">
+                <td class="col-sn">${i + 1}</td>
+                <td style="font-weight:700; color:#92400e;">${escAttr(e.dsmName)}</td>
+                <td style="font-weight:700;">${escAttr(e.party)}</td>
+                <td style="text-align:right; font-weight:800; color:${amtColor};">${e.sign} ₹ ${fmtINR(e.amount)}</td>
+                <td class="col-del"><button type="button" class="btn btn-sm btn-light" style="padding:3px 7px; font-size:11.5px;" title="DSM Wise टैब में बदलें" onclick="switchTab('dsm')">✏️</button></td>
+              </tr>
+            `;
+          }
+          return `
+            <tr>
+              <td class="col-sn">${i + 1}</td>
+              <td style="font-weight:700; color:#1e3a8a;">${escAttr(e.dsmName)}</td>
+              <td style="font-weight:700;">${escAttr(e.party)}</td>
+              <td style="text-align:right; font-weight:700;">₹ ${fmtINR(e.amount)}</td>
+              <td class="col-del"><button type="button" class="btn btn-sm btn-light" style="padding:3px 7px; font-size:11.5px;" onclick="openDsmCreditModal(${e.rIdx})">✏️</button></td>
+            </tr>
+          `;
+        }).join('')
+        : `<tr><td colspan="5" style="text-align:center; color:#6b7280; padding:12px;">अभी कोई DSM Credit पर्ची नहीं जोड़ी गई है — DSM Wise Report में हर DSM के आगे <b>📝</b> बटन से जोड़ें।</td></tr>`;
+
+      const adjFooterRow = (partyDsmFilter === 'ALL' && (adjEntries.length > 0 || creditSigned !== 0)) ? `
+        <tr style="background:#f0fdf4;">
+          <td colspan="3" style="font-weight:800; color:#166534;">
+            Final Total (DSM + समायोजन)
+            <span style="margin-left:8px; font-weight:600; color:#475569;">| कुल क्रेडिट (लक्ष्य): ₹ ${fmtINR(finalCreditTarget)}</span>
+          </td>
+          <td style="text-align:right; font-weight:800; color:#166534;">₹ ${fmtINR(finalCombinedTotal)}</td>
+          <td style="text-align:right;">${finalMatchBadge}</td>
+        </tr>
+      ` : '';
+
+      return `
+        <div class="card-box">
+          <div class="card-head">
+            <div class="card-head-title">📋 All DSM Credit / Exp Full Report</div>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <select style="padding:4px 8px; border:1px solid #cbd5e1; border-radius:5px; font-size:12px; font-weight:700;" onchange="setPartyDsmFilter(this.value)">${filterOpts}</select>
+              <button type="button" class="btn btn-sm btn-save" style="padding:4px 8px; font-size:11.5px;" onclick="exportDsmCreditExcel()">📊 Excel</button>
+              <button type="button" class="btn btn-sm btn-new" style="padding:4px 8px; font-size:11.5px;" onclick="exportDsmCreditPdf()">📄 PDF</button>
+              <button type="button" class="btn btn-sm btn-light" style="padding:4px 8px; font-size:11.5px;" onclick="exportDsmCreditJpg()">🖼️ JPG</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="ledger-table sales-sticky-table">
+              <thead>
+                <tr>
+                  <th class="col-sn">S.N.</th>
+                  <th>DSM Name</th>
+                  <th>Party / Detail Name</th>
+                  <th style="text-align:right;">Amount (₹)</th>
+                  <th class="col-del">Edit</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="3">
+                    ${partyDsmFilter === 'ALL' ? 'DSM पर्चियों का जोड़' : (partyDsmFilter === '__ADJ__' ? 'Office / Credit Adj. Total' : escAttr(partyDsmFilter))}
+                    <span style="margin-left:8px; font-weight:600; color:#475569;">| DSM Credit Sub-Total: ₹ ${fmtINR(dsmCreditSubTotal)}</span>
+                  </td>
+                  <td style="text-align:right; color:#1e3a8a;">₹ ${fmtINR(partyDsmFilter === 'ALL' ? allEntriesTotal : filteredTotal)}</td>
+                  <td style="text-align:right;">${subMatchBadge}</td>
+                </tr>
+                ${adjFooterRow}
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+
+    function getDsmCreditReportExportData() {
+      const dsmRows = state.dsmRows || [];
+      let dsmCreditSubTotal = 0;
+      const entries = [];
+      dsmRows.forEach((row, rIdx) => {
+        const dName = row.dsm || `Point ${row.point || (rIdx + 1)}`;
+        dsmCreditSubTotal += Math.round(parseFloat(row.credit) || 0);
+        (row.creditDetails || []).forEach(item => {
+          const amt = parseFloat(item.amount) || 0;
+          if ((item.party && item.party.trim()) || amt > 0) {
+            entries.push({ type: 'dsm', dsmName: dName, party: item.party || '-', amount: amt });
+          }
+        });
+      });
+
+      const minusList = getAdjList('creditMinusList', 'creditMinus');
+      const adjEntries = [];
+      minusList.forEach(item => {
+        const amt = parseFloat(item.amount) || 0;
+        const nm = (item.name || '').trim();
+        if (amt > 0 || nm) {
+          const sign = item.sign === '+' ? '+' : '-';
+          adjEntries.push({
+            type: 'adj',
+            dsmName: 'Office / Credit Adj.',
+            party: nm || 'क्रेडिट समायोजन',
+            sign,
+            amount: amt,
+            signedAmt: sign === '-' ? -amt : amt
+          });
+        }
+      });
+
+      const creditSigned = Math.round(sumAdjList(minusList, '-'));
+      const finalCreditTarget = Math.round(dsmCreditSubTotal + creditSigned);
+
+      let filtered = [];
+      if (partyDsmFilter === 'ALL') filtered = [...entries, ...adjEntries];
+      else if (partyDsmFilter === '__ADJ__') filtered = adjEntries;
+      else filtered = entries.filter(e => e.dsmName === partyDsmFilter);
+
+      const allEntriesTotal = Math.round(entries.reduce((a, e) => a + e.amount, 0));
+      const finalCombinedTotal = Math.round(allEntriesTotal + creditSigned);
+      const filteredTotal = Math.round(filtered.reduce((a, e) => a + (e.type === 'adj' ? e.signedAmt : e.amount), 0));
+
+      return {
+        pumpName: state.meta.pumpName || 'Pump Ledger',
+        dateDMY: formatDateDMY(viewingDate || getActiveBusinessDate()),
+        shiftName: state.meta.shift || '',
+        filterLabel: partyDsmFilter === 'ALL' ? 'All DSM' : (partyDsmFilter === '__ADJ__' ? 'Office / Credit Adj.' : partyDsmFilter),
+        filtered,
+        adjEntries,
+        creditSigned,
+        dsmCreditSubTotal,
+        allEntriesTotal,
+        filteredTotal,
+        finalCreditTarget,
+        finalCombinedTotal
+      };
+    }
+
+    function exportDsmCreditExcel() {
+      const d = getDsmCreditReportExportData();
+      const rowsHtml = d.filtered.map((e, i) => `
+        <tr>
+          <td style="text-align:center;">${i + 1}</td>
+          <td>${escAttr(e.dsmName)}</td>
+          <td>${escAttr(e.party)}</td>
+          <td style="text-align:right;">${e.type === 'adj' ? e.signedAmt : e.amount}</td>
+        </tr>
+      `).join('');
+
+      const adjRow = (partyDsmFilter === 'ALL' && (d.adjEntries.length > 0 || d.creditSigned !== 0)) ? `
+        <tr style="font-weight:bold; background:#f0fdf4;">
+          <td colspan="3">Final Total (DSM + समायोजन) | कुल क्रेडिट: ₹ ${fmtINR(d.finalCreditTarget)}</td>
+          <td style="text-align:right;">${d.finalCombinedTotal}</td>
+        </tr>` : '';
+
+      const htmlDoc = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">
+        <head><meta charset="UTF-8" /></head>
+        <body>
+          <table border="1" cellspacing="0" cellpadding="5">
+            <tr><th colspan="4" style="font-size:14pt;">${escAttr(d.pumpName)} — All DSM Credit / Exp Report</th></tr>
+            <tr><td colspan="4"><b>Date:</b> ${escAttr(d.dateDMY)} | <b>Shift:</b> ${escAttr(d.shiftName)} | <b>Filter:</b> ${escAttr(d.filterLabel)}</td></tr>
+            <tr style="background:#0f172a; color:#ffffff; font-weight:bold;">
+              <th>S.N.</th><th>DSM Name</th><th>Party / Detail Name</th><th>Amount (₹)</th>
+            </tr>
+            ${rowsHtml}
+            <tr style="font-weight:bold; background:#f1f5f9;">
+              <td colspan="3">${partyDsmFilter === 'ALL' ? 'DSM पर्चियों का जोड़' : escAttr(d.filterLabel)} | Sub-Total: ₹ ${fmtINR(d.dsmCreditSubTotal)}</td>
+              <td style="text-align:right;">${partyDsmFilter === 'ALL' ? d.allEntriesTotal : d.filteredTotal}</td>
+            </tr>
+            ${adjRow}
+          </table>
+        </body></html>`;
+
+      const blob = new Blob(['\uFEFF' + htmlDoc], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+      const safeDate = d.dateDMY.replace(/\//g, '-');
+      const safeShift = d.shiftName.replace(/[^a-zA-Z0-9]/g, '_');
+      const fileName = `DSM_Credit_Report_${safeDate}_${safeShift}.xls`;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('📊 Excel फ़ाइल डाउनलोड हो गई: ' + fileName);
+    }
+
+    function exportDsmCreditPdf() {
+      const d = getDsmCreditReportExportData();
+      let host = document.getElementById('dsmCreditPrintHost');
+      if (!host) {
+        host = document.createElement('div');
+        host.id = 'dsmCreditPrintHost';
+        host.style.display = 'none';
+        document.body.appendChild(host);
+      }
+
+      const rowsHtml = d.filtered.length ? d.filtered.map((e, i) => `
+        <tr style="${e.type === 'adj' ? 'background:#fffbeb;' : ''}">
+          <td style="text-align:center; padding:6px; border:1px solid #cbd5e1;">${i + 1}</td>
+          <td style="padding:6px; border:1px solid #cbd5e1; font-weight:700;">${escAttr(e.dsmName)}</td>
+          <td style="padding:6px; border:1px solid #cbd5e1; font-weight:700;">${escAttr(e.party)}</td>
+          <td style="text-align:right; padding:6px; border:1px solid #cbd5e1; font-weight:700;">${e.type === 'adj' ? e.sign + ' ' : ''}₹ ${fmtINR(e.amount)}</td>
+        </tr>
+      `).join('') : `<tr><td colspan="4" style="text-align:center; padding:12px; border:1px solid #cbd5e1;">कोई एंट्री नहीं है</td></tr>`;
+
+      const adjRow = (partyDsmFilter === 'ALL' && (d.adjEntries.length > 0 || d.creditSigned !== 0)) ? `
+        <tr style="background:#f0fdf4; font-weight:800;">
+          <td colspan="3" style="padding:7px; border:1px solid #94a3b8;">Final Total (DSM + समायोजन) | कुल क्रेडिट: ₹ ${fmtINR(d.finalCreditTarget)}</td>
+          <td style="text-align:right; padding:7px; border:1px solid #94a3b8;">₹ ${fmtINR(d.finalCombinedTotal)}</td>
+        </tr>` : '';
+
+      host.innerHTML = `
+        <div style="padding:18px; font-family:Arial, sans-serif; color:#111827;">
+          <div style="border-bottom:2px solid #0f172a; padding-bottom:8px; margin-bottom:12px;">
+            <div style="font-size:18px; font-weight:800; color:#0f172a;">${escAttr(d.pumpName)} — All DSM Credit / Exp Full Report</div>
+            <div style="font-size:12.5px; font-weight:600; color:#334155; margin-top:3px;">Date: ${escAttr(d.dateDMY)} | Shift: ${escAttr(d.shiftName)} | Filter: ${escAttr(d.filterLabel)}</div>
+          </div>
+          <table style="width:100%; border-collapse:collapse; font-size:13px;">
+            <thead>
+              <tr style="background:#0f172a; color:#fff;">
+                <th style="padding:7px; border:1px solid #0f172a; width:45px;">S.N.</th>
+                <th style="padding:7px; border:1px solid #0f172a; text-align:left;">DSM Name</th>
+                <th style="padding:7px; border:1px solid #0f172a; text-align:left;">Party / Detail Name</th>
+                <th style="padding:7px; border:1px solid #0f172a; text-align:right;">Amount (₹)</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+            <tfoot>
+              <tr style="background:#f1f5f9; font-weight:800;">
+                <td colspan="3" style="padding:7px; border:1px solid #94a3b8;">${partyDsmFilter === 'ALL' ? 'DSM पर्चियों का जोड़' : escAttr(d.filterLabel)} | Sub-Total: ₹ ${fmtINR(d.dsmCreditSubTotal)}</td>
+                <td style="text-align:right; padding:7px; border:1px solid #94a3b8;">₹ ${fmtINR(partyDsmFilter === 'ALL' ? d.allEntriesTotal : d.filteredTotal)}</td>
+              </tr>
+              ${adjRow}
+            </tfoot>
+          </table>
+        </div>
+      `;
+
+      document.body.classList.add('printing-dsm-credit');
+      window.print();
+      setTimeout(() => {
+        document.body.classList.remove('printing-dsm-credit');
+      }, 400);
+    }
+
+    function exportDsmCreditJpg() {
+      const d = getDsmCreditReportExportData();
+      const W = 820;
+      const pad = 32;
+      const rowH = 36;
+      const hasAdjRow = (partyDsmFilter === 'ALL' && (d.adjEntries.length > 0 || d.creditSigned !== 0));
+      const rowsLen = Math.max(1, d.filtered.length);
+      const H = Math.max(320, 175 + rowsLen * rowH + (hasAdjRow ? 96 : 56));
+
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(12, 12, W - 24, H - 24);
+
+      let y = 46;
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 22px Arial, sans-serif';
+      ctx.fillText('All DSM Credit / Exp Full Report', pad, y);
+
+      ctx.textAlign = 'right';
+      ctx.font = 'bold 16px Arial, sans-serif';
+      ctx.fillStyle = '#334155';
+      ctx.fillText('Date: ' + d.dateDMY, W - pad, y);
+      ctx.textAlign = 'left';
+
+      y += 26;
+      ctx.font = 'bold 14px Arial, sans-serif';
+      ctx.fillStyle = '#475569';
+      ctx.fillText(`${d.pumpName}  |  ${d.shiftName}  |  Filter: ${d.filterLabel}`, pad, y);
+
+      y += 18;
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(pad, y, W - pad * 2, 34);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 14px Arial, sans-serif';
+      ctx.fillText('S.N.', pad + 10, y + 22);
+      ctx.fillText('DSM Name', pad + 65, y + 22);
+      ctx.fillText('Party / Detail Name', pad + 260, y + 22);
+      ctx.textAlign = 'right';
+      ctx.fillText('Amount (₹)', W - pad - 12, y + 22);
+      ctx.textAlign = 'left';
+
+      y += 34;
+      if (!d.filtered.length) {
+        ctx.fillStyle = '#6b7280';
+        ctx.font = '15px Arial, sans-serif';
+        ctx.fillText('कोई DSM Credit पर्ची नहीं जोड़ी गई है', pad + 12, y + 24);
+        y += rowH;
+      } else {
+        d.filtered.forEach((e, idx) => {
+          if (e.type === 'adj') {
+            ctx.fillStyle = '#fffbeb';
+            ctx.fillRect(pad, y, W - pad * 2, rowH);
+          } else if (idx % 2 === 1) {
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(pad, y, W - pad * 2, rowH);
+          }
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(pad, y, W - pad * 2, rowH);
+
+          ctx.fillStyle = '#111827';
+          ctx.font = 'bold 14px Arial, sans-serif';
+          ctx.fillText(String(idx + 1), pad + 12, y + 23);
+          ctx.fillStyle = e.type === 'adj' ? '#92400e' : '#1e3a8a';
+          ctx.fillText(String(e.dsmName).slice(0, 22), pad + 65, y + 23);
+          ctx.fillStyle = '#111827';
+          ctx.fillText(String(e.party).slice(0, 32), pad + 260, y + 23);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = e.type === 'adj' ? (e.sign === '-' ? '#b91c1c' : '#15803d') : '#111827';
+          ctx.fillText(`${e.type === 'adj' ? e.sign + ' ' : ''}₹ ${fmtINR(e.amount)}`, W - pad - 12, y + 23);
+          ctx.textAlign = 'left';
+          y += rowH;
+        });
+      }
+
+      ctx.fillStyle = '#f1f5f9';
+      ctx.fillRect(pad, y, W - pad * 2, 38);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.strokeRect(pad, y, W - pad * 2, 38);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 14px Arial, sans-serif';
+      const subLbl = `${partyDsmFilter === 'ALL' ? 'DSM पर्चियों का जोड़' : d.filterLabel} | Sub-Total: ₹ ${fmtINR(d.dsmCreditSubTotal)}`;
+      ctx.fillText(subLbl, pad + 12, y + 24);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#1e3a8a';
+      ctx.fillText(`₹ ${fmtINR(partyDsmFilter === 'ALL' ? d.allEntriesTotal : d.filteredTotal)}`, W - pad - 12, y + 24);
+      ctx.textAlign = 'left';
+      y += 38;
+
+      if (hasAdjRow) {
+        ctx.fillStyle = '#f0fdf4';
+        ctx.fillRect(pad, y, W - pad * 2, 38);
+        ctx.strokeStyle = '#86efac';
+        ctx.strokeRect(pad, y, W - pad * 2, 38);
+        ctx.fillStyle = '#166534';
+        ctx.font = 'bold 14px Arial, sans-serif';
+        ctx.fillText(`Final Total (DSM + समायोजन) | कुल क्रेडिट: ₹ ${fmtINR(d.finalCreditTarget)}`, pad + 12, y + 24);
+        ctx.textAlign = 'right';
+        ctx.fillText(`₹ ${fmtINR(d.finalCombinedTotal)}`, W - pad - 12, y + 24);
+        ctx.textAlign = 'left';
+      }
+
+      canvas.toBlob(blob => {
+        if (!blob) return;
+        const safeDate = d.dateDMY.replace(/\//g, '-');
+        const safeShift = d.shiftName.replace(/[^a-zA-Z0-9]/g, '_');
+        const fileName = `DSM_Credit_Report_${safeDate}_${safeShift}.jpg`;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('🖼️ JPG इमेज डाउनलोड हो गई: ' + fileName);
+      }, 'image/jpeg', 0.95);
+    }
 
     updateRealTimeHeader();
     setInterval(updateRealTimeHeader, 1000);
