@@ -230,6 +230,14 @@
       color: #fff;
       border-color: #1e3a8a;
     }
+    #tab-sales { background: #eff6ff; color: #1e40af; border-color: #93c5fd; }
+    #tab-sales.active { background: #1d4ed8; color: #fff; border-color: #1d4ed8; box-shadow: 0 2px 6px rgba(29,78,216,0.28); }
+    #tab-dsm { background: #ecfdf5; color: #065f46; border-color: #6ee7b7; }
+    #tab-dsm.active { background: #059669; color: #fff; border-color: #059669; box-shadow: 0 2px 6px rgba(5,150,105,0.28); }
+    #tab-party { background: #fffbeb; color: #92400e; border-color: #fcd34d; }
+    #tab-party.active { background: #d97706; color: #fff; border-color: #d97706; box-shadow: 0 2px 6px rgba(217,119,6,0.28); }
+    #tab-masterlist { background: #f5f3ff; color: #5b21b6; border-color: #c4b5fd; }
+    #tab-masterlist.active { background: #7c3aed; color: #fff; border-color: #7c3aed; box-shadow: 0 2px 6px rgba(124,58,237,0.28); }
 
     /* Section Card */
     .card-box {
@@ -333,7 +341,7 @@
     .col-sn { width: 38px; text-align: center; font-weight: 700; }
     .col-noz { width: 78px; }
     .col-pt { width: 88px; }
-    .col-dsm { width: 135px; }
+    .col-dsm { width: 165px; min-width: 155px; }
     .col-read { width: 102px; }
     .col-test { width: 76px; }
     .col-net { width: 88px; text-align: center; font-weight: 700; color: #0369a1; }
@@ -560,7 +568,7 @@
     }
     .cal-date-chip.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
     .oil-inline-btn {
-      padding: 4px 7px;
+      padding: 3px 6px;
       font-size: 11px;
       font-weight: 700;
       border-radius: 5px;
@@ -1854,7 +1862,7 @@
               <td class="col-sn">${idx + 1}</td>
               <td class="col-noz"><input type="text" value="${escAttr(r.name)}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateNozzle('${escAttr(key)}', ${idx}, 'name', this.value)" /></td>
               <td class="col-dsm"><select onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="updateNozzle('${escAttr(key)}', ${idx}, 'dsm', this.value)">${dsmOpts}</select></td>
-              <td style="text-align:center; min-width:86px;">${getNozzleOilBtnHtml(r.dsm, r.point)}</td>
+              <td style="text-align:center; width:62px; min-width:62px; max-width:68px; padding:4px 3px;">${getNozzleOilBtnHtml(r.dsm, r.point)}</td>
               <td class="col-read"><input type="number" step="0.01" style="text-align:center;" value="${r.open}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateNozzle('${escAttr(key)}', ${idx}, 'open', this.value)" /></td>
               <td class="col-read"><input type="number" step="0.01" style="text-align:center;" value="${r.close}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateNozzle('${escAttr(key)}', ${idx}, 'close', this.value)" /></td>
               <td class="col-net" id="gross-${key}-${idx}">${fmtQty(grossL)}</td>
@@ -1880,14 +1888,14 @@
                     <th class="col-sn">S.N.</th>
                     <th class="col-noz">Nozzle</th>
                     <th class="col-dsm">DSM Name</th>
-                    <th style="min-width:86px;">Oil</th>
-                    <th class="col-read">Opening</th>
-                    <th class="col-read">Closing</th>
-                    <th class="col-net">Sale (L)</th>
-                    <th class="col-test">Testing</th>
-                    <th class="col-net">Net Sale (L)</th>
-                    <th class="col-rate">Rate (₹)</th>
-                    <th class="col-amt">Amount (₹)</th>
+                    <th style="width:62px; min-width:62px; max-width:68px;">Oil</th>
+                    <th class="col-read">Opening<br><span style="font-size:9.5px; color:#93c5fd; font-weight:700;">(A)</span></th>
+                    <th class="col-read">Closing<br><span style="font-size:9.5px; color:#93c5fd; font-weight:700;">(B)</span></th>
+                    <th class="col-net">Sale (L)<br><span style="font-size:9.5px; color:#fde047; font-weight:700;">(B - A = C)</span></th>
+                    <th class="col-test">Testing<br><span style="font-size:9.5px; color:#93c5fd; font-weight:700;">(D)</span></th>
+                    <th class="col-net">Net Sale (L)<br><span style="font-size:9.5px; color:#fde047; font-weight:700;">(C - D = E)</span></th>
+                    <th class="col-rate">Rate (₹)<br><span style="font-size:9.5px; color:#93c5fd; font-weight:700;">(F)</span></th>
+                    <th class="col-amt">Amount (₹)<br><span style="font-size:9.5px; color:#86efac; font-weight:700;">(E × F = G)</span></th>
                     <th class="col-del">Del</th>
                   </tr>
                 </thead>
@@ -3887,6 +3895,28 @@
       }).join('') +
         `<option value="__FULL_DAY__">📊 Full Day Report (24 Hr)</option>`;
       sel.value = viewingFullDay ? '__FULL_DAY__' : (state.meta.shift || shifts[0]);
+      applyShiftSelectHighlight(sel);
+    }
+
+    function applyShiftSelectHighlight(sel) {
+      if (!sel) return;
+      const val = String(sel.value || '');
+      let bg = '#eff6ff', border = '#2563eb', color = '#1e3a8a';
+      if (val === '__FULL_DAY__' || /full\s*day/i.test(val)) {
+        bg = '#dcfce7'; border = '#16a34a'; color = '#166534';
+      } else if (/shift\s*a|morning/i.test(val)) {
+        bg = '#fef3c7'; border = '#d97706'; color = '#92400e';
+      } else if (/shift\s*b|evening/i.test(val)) {
+        bg = '#dbeafe'; border = '#2563eb'; color = '#1e3a8a';
+      } else if (/shift\s*c|night/i.test(val)) {
+        bg = '#ede9fe'; border = '#7c3aed'; color = '#5b21b6';
+      }
+      sel.style.background = bg;
+      sel.style.border = '2px solid ' + border;
+      sel.style.color = color;
+      sel.style.fontWeight = '800';
+      sel.style.borderRadius = '6px';
+      sel.style.padding = '4px 8px';
     }
 
     function updateTopbarHeightVar() {
@@ -5260,7 +5290,7 @@
       }
       const ok = hasDsmOilEntry(dsmName);
       const cls = ok ? 'oil-inline-btn ok' : 'oil-inline-btn';
-      const txt = ok ? '🛢️ ✅ OK' : '🛢️ Oil';
+      const txt = ok ? '🛢️ ✅' : '🛢️ Oil';
       const ttl = ok ? `${dsmName} की Oil एंट्री हो चुकी है — बदलने के लिए क्लिक करें` : `${dsmName} की Oil एंट्री जोड़ें`;
       return `<button type="button" class="${cls}" data-oil-dsm="${escAttr(dsmName)}" title="${escAttr(ttl)}" onclick="openDsmOilModal('${escAttr(dsmName).replace(/'/g, "\\'")}', ${parseInt(defaultPt, 10) || 1})">${txt}</button>`;
     }
@@ -5270,7 +5300,7 @@
         const dsm = btn.getAttribute('data-oil-dsm');
         const ok = hasDsmOilEntry(dsm);
         btn.className = ok ? 'oil-inline-btn ok' : 'oil-inline-btn';
-        btn.textContent = ok ? '🛢️ ✅ OK' : '🛢️ Oil';
+        btn.textContent = ok ? '🛢️ ✅' : '🛢️ Oil';
       });
     }
 
@@ -5433,6 +5463,56 @@
 
     /* === Feature 2: Master List 4th Tab + Compact 4-Tab Expenses Popover === */
     let masterListSubTab = 'party';
+    let mlAlphaAsc = true;
+    let mlNumAsc = true;
+
+    function sortMasterList(listKey, mode) {
+      if (!Array.isArray(state[listKey]) || state[listKey].length < 2) return;
+      pushUndoSnapshot();
+      if (mode === 'alpha') {
+        state[listKey].sort((a, b) => mlAlphaAsc
+          ? String(a).localeCompare(String(b), undefined, { sensitivity: 'base' })
+          : String(b).localeCompare(String(a), undefined, { sensitivity: 'base' })
+        );
+        mlAlphaAsc = !mlAlphaAsc;
+      } else {
+        state[listKey].reverse();
+        mlNumAsc = !mlNumAsc;
+      }
+      persistOnly();
+      renderMasterListTab();
+    }
+
+    function renderMasterListDupSuggest(listKey, rawVal) {
+      const box = document.getElementById('mlDupSuggestBox');
+      if (!box) return;
+      const q = String(rawVal || '').trim().toLowerCase();
+      if (!q) {
+        box.style.display = 'none';
+        box.innerHTML = '';
+        return;
+      }
+      const list = state[listKey] || [];
+      const matches = list.filter(item => String(item || '').toLowerCase().includes(q));
+      if (!matches.length) {
+        box.style.display = 'block';
+        box.style.background = '#f0fdf4';
+        box.style.borderColor = '#86efac';
+        box.innerHTML = `<span style="color:#15803d; font-weight:700;">✅ नया नाम — लिस्ट में पहले से नहीं है (Enter या + Add दबाएं)</span>`;
+        return;
+      }
+      const exact = matches.some(m => String(m).trim().toLowerCase() === q);
+      box.style.display = 'block';
+      box.style.background = exact ? '#fef2f2' : '#fffbeb';
+      box.style.borderColor = exact ? '#fca5a5' : '#fcd34d';
+      const pills = matches.slice(0, 8).map(m =>
+        `<span style="display:inline-block; background:#fff; border:1px solid ${exact && String(m).trim().toLowerCase() === q ? '#ef4444' : '#cbd5e1'}; color:#111827; padding:2px 7px; border-radius:4px; font-weight:700; margin:2px 4px 2px 0;">${escAttr(m)}</span>`
+      ).join('');
+      const msg = exact
+        ? `<div style="color:#b91c1c; font-weight:800; margin-bottom:3px;">🚫 यह नाम पहले से जुड़ा हुआ है (डबल नहीं जुड़ेगा):</div>`
+        : `<div style="color:#92400e; font-weight:800; margin-bottom:3px;">⚠️ मिलते-जुलते नाम पहले से मौजूद हैं:</div>`;
+      box.innerHTML = msg + pills;
+    }
     let expSuggestCat = 'ALL';
     let expSuggestState = null;
 
@@ -5512,10 +5592,13 @@
           : `<tr><td colspan="3" style="text-align:center; padding:14px; color:#6b7280;">लिस्ट खाली है — ऊपर से नया नाम जोड़ें।</td></tr>`;
 
         bodyHtml = `
-          <div style="display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap;">
-            <input type="text" id="mlNewItemInput" placeholder="${cfg.placeholder}" style="flex:1; min-width:190px; padding:6px 10px; border:1px solid #cbd5e1; border-radius:6px; font-weight:700; font-size:13px;" onkeydown="if(event.key==='Enter'){ event.preventDefault(); addMasterListRow('${cfg.key}'); }" />
+          <div style="display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap; align-items:center;">
+            <input type="text" id="mlNewItemInput" placeholder="${cfg.placeholder}" autocomplete="off" style="flex:1; min-width:190px; padding:6px 10px; border:1px solid #cbd5e1; border-radius:6px; font-weight:700; font-size:13px;" oninput="renderMasterListDupSuggest('${cfg.key}', this.value)" onkeydown="if(event.key==='Enter'){ event.preventDefault(); addMasterListRow('${cfg.key}'); }" />
             <button type="button" class="btn btn-sm btn-new" onclick="addMasterListRow('${cfg.key}')">+ Add</button>
+            <button type="button" class="btn btn-sm btn-light" title="Sort A to Z / Z to A" onclick="sortMasterList('${cfg.key}', 'alpha')">${mlAlphaAsc ? '🔤 A–Z' : '🔤 Z–A'}</button>
+            <button type="button" class="btn btn-sm btn-light" title="Reverse / Serial Order 1–9" onclick="sortMasterList('${cfg.key}', 'num')">${mlNumAsc ? '🔢 1–9' : '🔢 9–1'}</button>
           </div>
+          <div id="mlDupSuggestBox" style="display:none; margin-bottom:8px; padding:6px 9px; border-radius:6px; background:#fffbeb; border:1px solid #fcd34d; font-size:12px;"></div>
           <div class="table-wrap">
             <table class="ledger-table sales-sticky-table">
               <thead>
