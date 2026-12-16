@@ -2254,7 +2254,12 @@
           <tr>
             <td class="col-sn">${idx + 1}</td>
             <td class="col-pt"><select onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="updateDsmRow(${idx}, 'point', this.value)">${ptOpts}</select></td>
-            <td class="col-dsm"><select onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="updateDsmRow(${idx}, 'dsm', this.value)">${dsmOpts}</select></td>
+            <td class="col-dsm">
+              <button type="button" onclick="openDsmReportPopover(${idx}, this)" style="width:100%; padding:5px 6px; border:1px solid #cbd5e1; border-radius:4px; font-size:13px; font-weight:600; color:${row.dsm ? '#111827' : '#4b5563'}; background:#fff; display:flex; align-items:center; justify-content:space-between; gap:4px; text-align:left; cursor:pointer;" title="DSM चुनें या नया जोड़ें">
+                <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${row.dsm ? escAttr(row.dsm) : '-- Select DSM --'}</span>
+                <span style="font-size:10px; color:#475569; flex-shrink:0;">▾</span>
+              </button>
+            </td>
             <td style="text-align:center; min-width:92px;">${getDsmExpBtnHtml(row, idx)}</td>
             ${prodCols}
             <td id="dsmNetCash-${idx}" style="text-align:center; font-weight:700; color:#0369a1;">₹ ${fmtINR(netCashVal)}</td>
@@ -6252,6 +6257,9 @@
       const sorted = Array.from(pts).sort((a, b) => a - b);
       return { assigned: true, text: sorted.map(p => 'Point ' + p).join(', ') };
     }
+    function openDsmReportPopover(idx, btnEl) {
+      openDsmPopoverShared('dsmReport', '', idx, btnEl);
+    }
     function openOilDsmPopover(idx, btnEl) {
       openDsmPopoverShared('oil', '', idx, btnEl);
     }
@@ -6289,7 +6297,9 @@
       const { mode, fuelKey, idx } = nozzleDsmPopState;
       const curDsm = mode === 'oil'
         ? ((state.oils && state.oils[idx] && state.oils[idx].dsm) || '')
-        : ((state.nozzles[fuelKey] && state.nozzles[fuelKey][idx] && state.nozzles[fuelKey][idx].dsm) || '');
+        : mode === 'dsmReport'
+          ? ((state.dsmRows && state.dsmRows[idx] && state.dsmRows[idx].dsm) || '')
+          : ((state.nozzles[fuelKey] && state.nozzles[fuelKey][idx] && state.nozzles[fuelKey][idx].dsm) || '');
       wrap.innerHTML = renderDsmPopoverListItems(query, curDsm);
     }
     function openDsmPopoverShared(mode, fuelKey, idx, btnEl) {
@@ -6306,7 +6316,9 @@
 
       const curDsm = mode === 'oil'
         ? ((state.oils && state.oils[idx] && state.oils[idx].dsm) || '')
-        : ((state.nozzles[fuelKey] && state.nozzles[fuelKey][idx] && state.nozzles[fuelKey][idx].dsm) || '');
+        : mode === 'dsmReport'
+          ? ((state.dsmRows && state.dsmRows[idx] && state.dsmRows[idx].dsm) || '')
+          : ((state.nozzles[fuelKey] && state.nozzles[fuelKey][idx] && state.nozzles[fuelKey][idx].dsm) || '');
 
       pop.innerHTML = `
         <div style="display:flex; gap:5px; align-items:center; margin-bottom:5px; padding-bottom:6px; border-bottom:1px dashed #cbd5e1;">
@@ -6328,6 +6340,8 @@
       if (mode === 'oil') {
         updateOil(idx, 'dsm', dsmName);
         renderAll();
+      } else if (mode === 'dsmReport') {
+        updateDsmRow(idx, 'dsm', dsmName);
       } else {
         updateNozzle(fuelKey, idx, 'dsm', dsmName);
       }
@@ -6347,6 +6361,8 @@
       if (mode === 'oil') {
         updateOil(idx, 'dsm', chosen);
         renderAll();
+      } else if (mode === 'dsmReport') {
+        updateDsmRow(idx, 'dsm', chosen);
       } else {
         updateNozzle(fuelKey, idx, 'dsm', chosen);
       }
