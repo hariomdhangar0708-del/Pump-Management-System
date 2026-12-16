@@ -275,6 +275,12 @@
       overflow-x: clip;
       -webkit-overflow-scrolling: touch;
     }
+    .dsm-table-wrap {
+      overflow-x: auto;
+    }
+    #tabBody .dsm-table-wrap .sales-sticky-table thead th {
+      top: 0;
+    }
     table.ledger-table {
       width: 100%;
       border-collapse: collapse;
@@ -338,11 +344,20 @@
       border-color: #2563eb;
       background: #eff6ff;
     }
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
     .col-sn { width: 38px; text-align: center; font-weight: 700; }
-    .col-noz { width: 78px; }
-    .col-pt { width: 88px; }
-    .col-dsm { width: 165px; min-width: 155px; }
-    .col-read { width: 102px; }
+    .col-noz { width: 90px; min-width: 86px; }
+    .col-pt { width: 94px; min-width: 90px; }
+    .col-dsm { width: 142px; min-width: 135px; }
+    .col-read { width: 108px; min-width: 100px; }
     .col-test { width: 76px; }
     .col-net { width: 88px; text-align: center; font-weight: 700; color: #0369a1; }
     .col-rate { width: 84px; }
@@ -609,6 +624,63 @@
       color: #fff;
       border-color: #1e3a8a;
     }
+    .ms-banner {
+      background: linear-gradient(135deg, #eff6ff 0%, #f5f3ff 52%, #ecfdf5 100%);
+      border: 1px solid #c7d2fe;
+      border-radius: 8px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .ms-subtabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .ms-subtab {
+      padding: 7px 14px;
+      border-radius: 7px;
+      border: 1.5px solid #cbd5e1;
+      font-weight: 800;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    #msTab-general { background: #eff6ff; color: #1e40af; border-color: #93c5fd; }
+    #msTab-general.active { background: #1d4ed8; color: #fff; border-color: #1d4ed8; box-shadow: 0 2px 6px rgba(29,78,216,0.28); }
+    #msTab-mpd { background: #ecfdf5; color: #065f46; border-color: #6ee7b7; }
+    #msTab-mpd.active { background: #059669; color: #fff; border-color: #059669; box-shadow: 0 2px 6px rgba(5,150,105,0.28); }
+    #msTab-oil { background: #fffbeb; color: #92400e; border-color: #fcd34d; }
+    #msTab-oil.active { background: #d97706; color: #fff; border-color: #d97706; box-shadow: 0 2px 6px rgba(217,119,6,0.28); }
+    .oil-suggest-popover {
+      position: fixed;
+      z-index: 320;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.2);
+      padding: 5px;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 230px;
+      max-width: 340px;
+      max-height: 230px;
+      overflow-y: auto;
+    }
+    .oil-suggest-popover.show { display: flex; }
+    #langSelect {
+      background: #dcfce7;
+      border: 1.5px solid #16a34a;
+      color: #15803d;
+      font-weight: 800;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
     .exp-suggest-popover {
       position: fixed;
       z-index: 300;
@@ -808,7 +880,13 @@
           <input type="text" id="shiftManager" placeholder="Manager Name" style="width:135px;" onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="updateMeta('manager', this.value)" />
         </div>
       </div>
-      <div style="font-size:11.5px; color:#6b7280; font-weight:600;" id="saveStatus">Offline Auto-Save Active</div>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <select id="langSelect" title="Switch Language / भाषा बदलें" onchange="setAppLang(this.value)">
+          <option value="hi">🌐 Hinglish</option>
+          <option value="en">🌐 English</option>
+        </select>
+        <div style="font-size:11.5px; color:#6b7280; font-weight:600;" id="saveStatus">Offline Auto-Save Active</div>
+      </div>
     </div>
 
     <!-- Summary Cards -->
@@ -1860,8 +1938,18 @@
           return `
             <tr>
               <td class="col-sn">${idx + 1}</td>
-              <td class="col-noz"><input type="text" value="${escAttr(r.name)}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateNozzle('${escAttr(key)}', ${idx}, 'name', this.value)" /></td>
-              <td class="col-dsm"><select onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="updateNozzle('${escAttr(key)}', ${idx}, 'dsm', this.value)">${dsmOpts}</select></td>
+              <td class="col-noz">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:3px; padding:4px 5px; border:1px solid #cbd5e1; border-radius:4px; background:#f8fafc; font-size:12px; font-weight:700; color:#111827;" title="Nozzle Locked (${escAttr(r.name)} • Point ${parseInt(r.point, 10) || 1})">
+                  <span style="overflow:hidden; text-overflow:ellipsis;">${escAttr(r.name)}</span>
+                  <button type="button" onclick="openNozzlePointPopover('${escAttr(key).replace(/'/g, "\\'")}', ${idx}, this)" title="Point / MPD बदलें" style="font-size:9.5px; font-weight:800; background:#e0e7ff; color:#1e3a8a; padding:1px 4px; border-radius:3px; border:1px solid #bfdbfe; cursor:pointer; flex-shrink:0; line-height:1.2;">P${parseInt(r.point, 10) || 1}</button>
+                </div>
+              </td>
+              <td class="col-dsm">
+                <button type="button" onclick="openNozzleDsmPopover('${escAttr(key).replace(/'/g, "\\'")}', ${idx}, this)" style="width:100%; padding:5px 6px; border:1px solid #cbd5e1; border-radius:4px; font-size:13px; font-weight:600; color:${r.dsm ? '#111827' : '#4b5563'}; background:#fff; display:flex; align-items:center; justify-content:space-between; gap:4px; text-align:left; cursor:pointer;" title="DSM चुनें या नया जोड़ें">
+                  <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${r.dsm ? escAttr(r.dsm) : '-- Select DSM --'}</span>
+                  <span style="font-size:10px; color:#475569; flex-shrink:0;">▾</span>
+                </button>
+              </td>
               <td style="text-align:center; width:62px; min-width:62px; max-width:68px; padding:4px 3px;">${getNozzleOilBtnHtml(r.dsm, r.point)}</td>
               <td class="col-read"><input type="number" step="0.01" style="text-align:center;" value="${r.open}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateNozzle('${escAttr(key)}', ${idx}, 'open', this.value)" /></td>
               <td class="col-read"><input type="number" step="0.01" style="text-align:center;" value="${r.close}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateNozzle('${escAttr(key)}', ${idx}, 'close', this.value)" /></td>
@@ -1938,8 +2026,18 @@
           <tr>
             <td class="col-sn">${idx + 1}</td>
             <td class="col-pt"><select onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="updateOilPoint(${idx}, this.value)">${ptOpts}</select></td>
-            <td style="min-width:150px;"><input type="text" list="oilMasterDatalist" value="${escAttr(o.name)}" placeholder="Select or Type Oil" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOilName(${idx}, this.value)" /></td>
-            <td class="col-dsm"><select onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="updateOil(${idx}, 'dsm', this.value)">${dsmOpts}</select></td>
+            <td style="min-width:150px;">
+              <div style="position:relative; display:flex; align-items:center;">
+                <input type="text" id="oilNameInp_${idx}" value="${escAttr(o.name)}" placeholder="Select or Type Oil" autocomplete="off" style="padding-right:24px;" onfocus="captureEditStart(); openOilSuggestPopover('main', ${idx}, this, false)" onblur="commitEditEnd(); handleOilSuggestBlur()" oninput="updateOilName(${idx}, this.value); openOilSuggestPopover('main', ${idx}, this, true)" />
+                <button type="button" tabindex="-1" title="Show All Oils" style="position:absolute; right:3px; border:none; background:transparent; cursor:pointer; font-size:12px; color:#64748b; padding:2px 4px; width:auto;" onmousedown="event.preventDefault(); toggleOilSuggestPopover('main', ${idx})">▾</button>
+              </div>
+            </td>
+            <td class="col-dsm">
+              <button type="button" onclick="openOilDsmPopover(${idx}, this)" style="width:100%; padding:5px 6px; border:1px solid #cbd5e1; border-radius:4px; font-size:13px; font-weight:600; color:${o.dsm ? '#111827' : '#4b5563'}; background:#fff; display:flex; align-items:center; justify-content:space-between; gap:4px; text-align:left; cursor:pointer;" title="DSM चुनें या नया जोड़ें">
+                <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${o.dsm ? escAttr(o.dsm) : '-- Select DSM --'}</span>
+                <span style="font-size:10px; color:#475569; flex-shrink:0;">▾</span>
+              </button>
+            </td>
             <td class="col-read"><input type="number" step="0.01" style="text-align:center;" value="${parseFloat(o.open) || 0}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOil(${idx}, 'open', this.value)" /></td>
             <td class="col-read"><input type="number" step="0.01" data-allow-empty="1" placeholder="0" style="text-align:center;" value="${escAttr(closeValAttr)}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOil(${idx}, 'close', this.value)" /></td>
             <td class="col-net" id="oilQty-${idx}">${fmtQty(q)}</td>
@@ -2215,7 +2313,7 @@
                   </div>
                 </div>
               </div>
-          <div class="table-wrap">
+          <div class="table-wrap dsm-table-wrap">
             <table class="ledger-table sales-sticky-table">
               <thead>
                 <tr>
@@ -2263,13 +2361,11 @@
                   <td class="col-amt">₹ ${fmtINR(sumTotal)}</td>
                   <td></td>
                 </tr>
-                <tr>
-                  <td colspan="${(showProd ? fuels.length + 1 : 0) + 8}" style="text-align:right; background:#f8fafc; border-top:1px dashed #cbd5e1; padding:8px 10px;">
-                    <button type="button" class="btn btn-sm btn-new" onclick="openShiftParchaFlow()" title="Open Shift Summary Slip">🧾 Shift Slip</button>
-                  </td>
-                </tr>
               </tfoot>
             </table>
+          </div>
+          <div style="display:flex; justify-content:flex-end; align-items:center; padding:8px 12px; background:#f8fafc; border-top:1px dashed #cbd5e1;">
+            <button type="button" class="btn btn-sm btn-new" onclick="openShiftParchaFlow()" title="Open Shift Summary Slip">🧾 Shift Slip</button>
           </div>
           <div style="padding:9px 12px; background:#f8fafc; border-top:1px solid #e5e7eb; font-size:12px;">
             <div style="font-weight:700;">कुल पार्टी एंट्री: ₹ ${fmtINR(t.totalParty)} (Cash: ₹ ${fmtINR(t.partyCash)}, Credit: ₹ ${fmtINR(t.partyCredit)}, Digital/Other: ₹ ${fmtINR(t.partyOnline)})</div>
@@ -2564,12 +2660,86 @@
       persistOnly();
       refreshSalesNumbersOnly();
     }
+    function getNextAutoNozzleName(type) {
+      const existing = state.nozzles[type] || [];
+      let maxN = existing.length;
+      existing.forEach(n => {
+        const m = String(n.name || '').match(/-(\d+)$/);
+        if (m) maxN = Math.max(maxN, parseInt(m[1], 10));
+      });
+      return `${type}-${maxN + 1}`;
+    }
     function addNozzle(type) {
+      const mb = document.querySelector('#modalWrap .modal-bottom');
+      if (mb) mb.style.display = 'none';
+      const _hdrEx = document.getElementById('modalHeaderExtra');
+      if (_hdrEx) _hdrEx.innerHTML = '';
+      const autoName = getNextAutoNozzleName(type);
+      const pts = getAllPoints();
+      const ptOpts = pts.map(pt =>
+        `<option value="${pt.num}">${escAttr(pt.label)} — ${escAttr(pt.desc)}</option>`
+      ).join('');
+      document.getElementById('modalHeading').textContent = `⛽ नया Nozzle जोड़ें (${type})`;
+      document.getElementById('modalContent').innerHTML = `
+        <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:6px; padding:10px 12px; font-size:12.5px; color:#1e3a8a; font-weight:700;">
+          नया नोज़ल अपने-आप <b>Master Setup</b> के चुने हुए MPD / Point से भी जुड़ जाएगा।
+        </div>
+        <div style="display:flex; flex-direction:column; gap:10px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px;">
+          <div>
+            <label style="font-weight:800; font-size:12px; color:#334155; display:block; margin-bottom:4px;">नोज़ल का नाम (Auto-Assigned / लॉक):</label>
+            <input type="text" value="${escAttr(autoName)}" readonly style="width:100%; padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px; background:#e2e8f0; color:#0f172a; font-weight:800; font-size:13.5px; cursor:not-allowed;" />
+          </div>
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; gap:6px;">
+              <label style="font-weight:800; font-size:12px; color:#334155;">कौन-सा MPD / Point चुनें:</label>
+              <button type="button" class="btn btn-sm btn-new" style="padding:3px 9px; font-size:11.5px;" onclick="addMpdFromNozzleModal()">+ New MPD</button>
+            </div>
+            <select id="addNozzlePointSelect" style="width:100%; padding:7px 10px; border:1px solid #2563eb; border-radius:6px; background:#fff; color:#111827; font-weight:700; font-size:13px;">
+              ${ptOpts}
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:4px; border-top:1px solid #e5e7eb;">
+          <button type="button" class="btn btn-light" onclick="closeModal()">Cancel</button>
+          <button type="button" class="btn btn-save" onclick="confirmAddNozzle('${escAttr(type).replace(/'/g, "\\'")}', '${escAttr(autoName).replace(/'/g, "\\'")}')">✅ Add Nozzle</button>
+        </div>
+      `;
+      document.getElementById('modalWrap').classList.add('show'); applyLanguageToDom();
+    }
+    function addMpdFromNozzleModal() {
       pushUndoSnapshot();
-      const nextNum = (state.nozzles[type] || []).length + 1;
-      state.nozzles[type].push({ id: type + Date.now(), name: `${type}-${nextNum}`, point: 1, dsm: getDsmForPoint(1), open: 0, close: 0, test: 0 });
+      const next = (state.mpds || []).length + 1;
+      if (!Array.isArray(state.mpds)) state.mpds = [];
+      state.mpds.push({ id: 'mpd' + Date.now(), name: `MPD ${next}` });
       persistOnly();
-      renderAll();
+      const sel = document.getElementById('addNozzlePointSelect');
+      if (sel) {
+        const pts = getAllPoints();
+        sel.innerHTML = pts.map(pt =>
+          `<option value="${pt.num}">${escAttr(pt.label)} — ${escAttr(pt.desc)}</option>`
+        ).join('');
+        const newSideAPt = (next - 1) * 2 + 1;
+        sel.value = String(newSideAPt);
+      }
+      showToast(`✅ MPD ${next} (Point ${(next - 1) * 2 + 1} & ${next * 2}) जुड़ गया!`);
+    }
+    function confirmAddNozzle(type, autoName) {
+      const sel = document.getElementById('addNozzlePointSelect');
+      const ptNum = parseInt(sel ? sel.value : '1', 10) || 1;
+      pushUndoSnapshot();
+      if (!state.nozzles[type]) state.nozzles[type] = [];
+      state.nozzles[type].push({
+        id: type + Date.now(),
+        name: autoName,
+        point: ptNum,
+        dsm: getDsmForPoint(ptNum),
+        open: 0,
+        close: 0,
+        test: 0
+      });
+      persistOnly();
+      closeModal();
+      showToast(`✅ ${autoName} को Point ${ptNum} में जोड़ दिया गया`);
     }
     function deleteNozzle(type, idx) {
       const item = (state.nozzles[type] || [])[idx];
@@ -2858,7 +3028,7 @@
           <button type="button" class="btn btn-light" onclick="closeModal(); openMasterFullPage();">⚙️ Master Setup</button>
         </div>
       `;
-      document.getElementById('modalWrap').classList.add('show');
+      document.getElementById('modalWrap').classList.add('show'); applyLanguageToDom();
     }
 
     function createAndStartExtraShift() {
@@ -3187,13 +3357,18 @@
       function buildSideBoxHtml(sideTitle, ptNum, sideKey) {
         const assigned = allNozzles.filter(nz => nz.point === ptNum);
         const unassigned = allNozzles.filter(nz => nz.point !== ptNum);
-        const rowsHtml = assigned.map(nz => `
+        const rowsHtml = assigned.map(nz => {
+          const nzFuelOpts = (state.fuelTypes || []).map(ft =>
+            `<option value="${escAttr(ft.key)}" ${ft.key === nz.fuelKey ? 'selected' : ''}>${escAttr(ft.key)}</option>`
+          ).join('');
+          return `
           <div style="display:flex; align-items:center; gap:5px; margin-bottom:5px; background:#fff; border:1px solid #cbd5e1; border-radius:6px; padding:3px 6px; min-width:0; box-sizing:border-box;">
-            <span style="flex-shrink:0; font-size:10px; font-weight:800; background:#e0e7ff; color:#1e3a8a; padding:2px 6px; border-radius:4px; min-width:38px; text-align:center;">${escAttr(nz.fuelKey)}</span>
+            <select title="प्रोडक्ट बदलें (MS / Speed / HSD)" onchange="changeMpdNozzleFuel('${escAttr(nz.fuelKey)}', ${nz.nIdx}, this.value)" style="flex-shrink:0; font-size:10.5px; font-weight:800; background:#e0e7ff; color:#1e3a8a; padding:2px 4px; border-radius:4px; border:1px solid #bfdbfe; cursor:pointer;">${nzFuelOpts}</select>
             <input type="text" value="${escAttr(nz.name)}" style="flex:1; min-width:0; width:100%; font-size:12px; font-weight:700; border:1px solid #e2e8f0; border-radius:4px; padding:2px 6px;" onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="renameMpdNozzle('${escAttr(nz.fuelKey)}', ${nz.nIdx}, this.value)" />
             <button type="button" title="Remove from this Side" onclick="unassignNozzleFromPoint('${escAttr(nz.fuelKey)}', ${nz.nIdx})" style="flex-shrink:0; background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; border-radius:4px; padding:2px 7px; font-size:11px; font-weight:800; cursor:pointer;">✕</button>
           </div>
-        `).join('');
+        `;
+        }).join('');
 
         const assignExistingHtml = unassigned.length ? `
           <select style="font-size:11px; padding:3px 5px; border:1px solid #cbd5e1; border-radius:5px; max-width:135px;" onchange="if(this.value){ const parts=this.value.split('::'); assignNozzleToPoint(parts[0], parseInt(parts[1],10), ${ptNum}); }">
@@ -3248,13 +3423,7 @@
         </tr>
       `).join('');
 
-      document.getElementById('masterPageWrap').innerHTML = `
-        <div class="card-box">
-          <div class="card-head" style="background:#0f172a; color:#fff;">
-            <div style="font-size:15px; font-weight:800;">⚙️ Master Setup Settings (Full Page)</div>
-            <button type="button" class="btn btn-new" onclick="closeMasterFullPage()">← Back to Daily Sheet</button>
-          </div>
-          <div style="padding:14px; display:flex; flex-direction:column; gap:14px;">
+      const msGeneralHtml = `
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:12px;">
               <div style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #d1d5db;">
                 <label style="font-weight:800; display:block; margin-bottom:6px;">Petrol Pump / Header Name</label>
@@ -3297,7 +3466,6 @@
               </div>
             </div>
 
-            <!-- Custom Fuel Types -->
             <div class="card-box" style="margin:0;">
               <div class="card-head">
                 <div class="card-head-title">⛽ Custom Fuel / Product Types &amp; Rates</div>
@@ -3310,8 +3478,9 @@
                 </table>
               </div>
             </div>
+      `;
 
-            <!-- MPD & Point Mapping (2 Sides per MPD) -->
+      const msMpdHtml = `
             <div class="card-box" style="margin:0;">
               <div class="card-head">
                 <div class="card-head-title">🏭 MPD &amp; Point Mapping (2 Sides per MPD — Auto-Fills DSM)</div>
@@ -3319,8 +3488,9 @@
               </div>
               <div style="padding:10px;" class="mpd-grid">${mpdCardsHtml}</div>
             </div>
+      `;
 
-            <!-- Excel-Style Oil Master Sheet -->
+      const msOilHtml = `
             <div class="card-box" style="margin:0;">
               <div class="card-head">
                 <div class="card-head-title">🛢️ Oil &amp; Lubricants Master Stock Sheet (Excel-Style)</div>
@@ -3333,7 +3503,29 @@
                 </table>
               </div>
             </div>
+      `;
 
+      const msBodyHtml = masterSetupSubTab === 'mpd' ? msMpdHtml : (masterSetupSubTab === 'oil' ? msOilHtml : msGeneralHtml);
+
+      document.getElementById('masterPageWrap').innerHTML = `
+        <div class="card-box">
+          <div class="card-head" style="background:#0f172a; color:#fff;">
+            <div style="font-size:15px; font-weight:800;">⚙️ Master Setup Settings (Full Page)</div>
+            <button type="button" class="btn btn-new" onclick="closeMasterFullPage()">← Back to Daily Sheet</button>
+          </div>
+          <div style="padding:14px; display:flex; flex-direction:column; gap:12px;">
+            <div class="ms-banner">
+              <div>
+                <div style="font-size:13.5px; font-weight:800; color:#1e3a8a;">🎛️ पंप मास्टर कंट्रोल सेंटर (Station, MPD &amp; Oil Setup)</div>
+                <div style="font-size:11.5px; font-weight:600; color:#475569;">नीचे दिए गए 3 रंगीन टैब से अपनी पंप सेटिंग्स, MPD-Point मैपिंग और Oil स्टॉक आसानी से मैनेज करें।</div>
+              </div>
+              <div class="ms-subtabs">
+                <button type="button" id="msTab-general" class="ms-subtab ${masterSetupSubTab === 'general' ? 'active' : ''}" onclick="switchMasterSetupSubTab('general')">🏪 Pump, Shifts &amp; Rates</button>
+                <button type="button" id="msTab-mpd" class="ms-subtab ${masterSetupSubTab === 'mpd' ? 'active' : ''}" onclick="switchMasterSetupSubTab('mpd')">🏭 MPD &amp; Points</button>
+                <button type="button" id="msTab-oil" class="ms-subtab ${masterSetupSubTab === 'oil' ? 'active' : ''}" onclick="switchMasterSetupSubTab('oil')">🛢️ Oil &amp; Lubricants</button>
+              </div>
+            </div>
+            ${msBodyHtml}
           </div>
           <div style="padding:12px 14px; background:#f8fafc; border-top:1px solid #d1d5db; display:flex; justify-content:flex-end; align-items:center; gap:10px;">
             <button type="button" class="btn btn-light" onclick="cancelMasterChanges()">Cancel</button>
@@ -3341,6 +3533,7 @@
           </div>
         </div>
       `;
+      applyLanguageToDom();
     }
 
     function addFuelType() {
@@ -3387,12 +3580,181 @@
       }, 'Delete');
     }
 
-    function addMpd() {
+    let mpdAddConfig = { total: 4, sideA: 2, sideB: 2, fuelsA: [], fuelsB: [] };
+
+    function changeMpdNozzleFuel(oldFuelKey, nIdx, newFuelKey) {
+      if (!newFuelKey || oldFuelKey === newFuelKey) return;
+      const list = state.nozzles[oldFuelKey] || [];
+      const row = list[nIdx];
+      if (!row) return;
       pushUndoSnapshot();
-      const next = (state.mpds || []).length + 1;
-      state.mpds.push({ id: 'mpd' + Date.now(), name: `MPD ${next}` });
+      list.splice(nIdx, 1);
+      if (!state.nozzles[newFuelKey]) state.nozzles[newFuelKey] = [];
+      row.name = getNextAutoNozzleName(newFuelKey);
+      state.nozzles[newFuelKey].push(row);
       persistOnly();
       renderMasterFullPage();
+      showToast(`✅ नोज़ल अब ${newFuelKey} (${row.name}) में बदल गया`);
+    }
+
+    function addMpd() {
+      const defFuel = (state.fuelTypes && state.fuelTypes[0] && state.fuelTypes[0].key) || 'MS';
+      mpdAddConfig = {
+        total: 4,
+        sideA: 2,
+        sideB: 2,
+        fuelsA: [defFuel, defFuel],
+        fuelsB: [defFuel, defFuel]
+      };
+      openAddMpdModal();
+    }
+
+    function syncMpdConfigArrays() {
+      const defFuel = (state.fuelTypes && state.fuelTypes[0] && state.fuelTypes[0].key) || 'MS';
+      while (mpdAddConfig.fuelsA.length < mpdAddConfig.sideA) mpdAddConfig.fuelsA.push(defFuel);
+      while (mpdAddConfig.fuelsB.length < mpdAddConfig.sideB) mpdAddConfig.fuelsB.push(defFuel);
+      mpdAddConfig.fuelsA.length = mpdAddConfig.sideA;
+      mpdAddConfig.fuelsB.length = mpdAddConfig.sideB;
+    }
+
+    function setMpdTotalNozzles(val) {
+      const n = Math.max(1, parseInt(val, 10) || 1);
+      mpdAddConfig.total = n;
+      if (n % 2 === 0) {
+        mpdAddConfig.sideA = n / 2;
+        mpdAddConfig.sideB = n / 2;
+      } else {
+        mpdAddConfig.sideA = Math.ceil(n / 2);
+        mpdAddConfig.sideB = Math.floor(n / 2);
+      }
+      syncMpdConfigArrays();
+      openAddMpdModal();
+    }
+
+    function setMpdSideCount(side, val) {
+      const total = mpdAddConfig.total;
+      let count = Math.max(0, Math.min(total, parseInt(val, 10) || 0));
+      if (side === 'A') {
+        mpdAddConfig.sideA = count;
+        mpdAddConfig.sideB = total - count;
+      } else {
+        mpdAddConfig.sideB = count;
+        mpdAddConfig.sideA = total - count;
+      }
+      syncMpdConfigArrays();
+      openAddMpdModal();
+    }
+
+    function openAddMpdModal() {
+      const mb = document.querySelector('#modalWrap .modal-bottom');
+      if (mb) mb.style.display = 'none';
+      const _hdrEx = document.getElementById('modalHeaderExtra');
+      if (_hdrEx) _hdrEx.innerHTML = '';
+
+      const next = (state.mpds || []).length + 1;
+      const ptA = (next - 1) * 2 + 1;
+      const ptB = (next - 1) * 2 + 2;
+      const total = mpdAddConfig.total;
+      const isOdd = total % 2 !== 0;
+
+      document.getElementById('modalHeading').textContent = `🏭 नया MPD ${next} जोड़ें (Point ${ptA} & Point ${ptB})`;
+
+      const quickBtns = [2, 4, 6, 8, 10].map(q => {
+        const active = total === q;
+        return `<button type="button" class="btn btn-sm ${active ? 'btn-new' : 'btn-light'}" style="min-width:40px; justify-content:center;" onclick="setMpdTotalNozzles(${q})">${q}</button>`;
+      }).join('');
+
+      const fuelOptsFor = (selectedKey) => (state.fuelTypes || []).map(ft =>
+        `<option value="${escAttr(ft.key)}" ${ft.key === selectedKey ? 'selected' : ''}>${escAttr(ft.key)} (${escAttr(ft.name)})</option>`
+      ).join('');
+
+      const sideARows = Array.from({ length: mpdAddConfig.sideA }, (_, i) => `
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:5px;">
+          <span style="font-size:12px; font-weight:700; color:#334155;">Nozzle ${i + 1}:</span>
+          <select style="flex:1; padding:4px 6px; border:1px solid #cbd5e1; border-radius:5px; font-weight:700; font-size:12px;" onchange="mpdAddConfig.fuelsA[${i}] = this.value">${fuelOptsFor(mpdAddConfig.fuelsA[i])}</select>
+        </div>
+      `).join('') || `<div style="font-size:11.5px; color:#94a3b8;">0 Nozzles</div>`;
+
+      const sideBRows = Array.from({ length: mpdAddConfig.sideB }, (_, i) => `
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:5px;">
+          <span style="font-size:12px; font-weight:700; color:#334155;">Nozzle ${i + 1}:</span>
+          <select style="flex:1; padding:4px 6px; border:1px solid #cbd5e1; border-radius:5px; font-weight:700; font-size:12px;" onchange="mpdAddConfig.fuelsB[${i}] = this.value">${fuelOptsFor(mpdAddConfig.fuelsB[i])}</select>
+        </div>
+      `).join('') || `<div style="font-size:11.5px; color:#94a3b8;">0 Nozzles</div>`;
+
+      document.getElementById('modalContent').innerHTML = `
+        <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:10px 12px;">
+          <div style="font-weight:800; font-size:13px; color:#1e3a8a; margin-bottom:6px;">इस MPD में कुल कितने नोज़ल हैं?</div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+            ${quickBtns}
+            <span style="font-size:11.5px; font-weight:700; color:#475569; margin-left:4px;">Custom:</span>
+            <input type="number" min="1" step="1" value="${total}" style="width:68px; padding:4px 7px; border:1px solid #2563eb; border-radius:5px; font-weight:800; text-align:center;" onchange="setMpdTotalNozzles(this.value)" />
+          </div>
+        </div>
+
+        <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px 12px;">
+          <div style="font-size:12px; font-weight:800; color:${isOdd ? '#b45309' : '#15803d'}; margin-bottom:8px;">
+            ${isOdd
+              ? `⚠️ कुल ${total} नोज़ल हैं — बताएं Side A और Side B में कितने-कितने नोज़ल रहेंगे:`
+              : `✅ कुल ${total} नोज़ल अपने-आप दोनों साइड बराबर (${mpdAddConfig.sideA} + ${mpdAddConfig.sideB}) बँट गए हैं:`}
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px;">
+            <div style="background:#fff; border:1px solid #cbd5e1; border-radius:6px; padding:8px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; border-bottom:1px solid #e2e8f0; padding-bottom:5px;">
+                <span style="font-weight:800; color:#1e3a8a;">Side A (Point ${ptA})</span>
+                <input type="number" min="0" max="${total}" value="${mpdAddConfig.sideA}" style="width:52px; padding:2px 5px; border:1px solid #cbd5e1; border-radius:4px; text-align:center; font-weight:800;" onchange="setMpdSideCount('A', this.value)" />
+              </div>
+              ${sideARows}
+            </div>
+            <div style="background:#fff; border:1px solid #cbd5e1; border-radius:6px; padding:8px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; border-bottom:1px solid #e2e8f0; padding-bottom:5px;">
+                <span style="font-weight:800; color:#1e3a8a;">Side B (Point ${ptB})</span>
+                <input type="number" min="0" max="${total}" value="${mpdAddConfig.sideB}" style="width:52px; padding:2px 5px; border:1px solid #cbd5e1; border-radius:4px; text-align:center; font-weight:800;" onchange="setMpdSideCount('B', this.value)" />
+              </div>
+              ${sideBRows}
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:4px; border-top:1px solid #e5e7eb;">
+          <button type="button" class="btn btn-light" onclick="closeModal()">Cancel</button>
+          <button type="button" class="btn btn-save" onclick="confirmAddMpdFromModal()">✅ Save MPD &amp; Nozzles</button>
+        </div>
+      `;
+      document.getElementById('modalWrap').classList.add('show');
+      applyLanguageToDom();
+    }
+
+    function confirmAddMpdFromModal() {
+      pushUndoSnapshot();
+      const next = (state.mpds || []).length + 1;
+      if (!Array.isArray(state.mpds)) state.mpds = [];
+      state.mpds.push({ id: 'mpd' + Date.now(), name: `MPD ${next}` });
+
+      const ptA = (next - 1) * 2 + 1;
+      const ptB = (next - 1) * 2 + 2;
+      const createSideNozzles = (fuels, ptNum) => {
+        const dsm = getDsmForPoint(ptNum) || '';
+        (fuels || []).forEach((fuelKey, i) => {
+          if (!state.nozzles[fuelKey]) state.nozzles[fuelKey] = [];
+          const autoName = getNextAutoNozzleName(fuelKey);
+          state.nozzles[fuelKey].push({
+            id: fuelKey.toLowerCase().replace(/[^a-z0-9]/g, '') + '_' + Date.now() + '_' + ptNum + '_' + i,
+            name: autoName,
+            point: ptNum,
+            dsm,
+            open: 0,
+            close: 0,
+            test: 0
+          });
+        });
+      };
+
+      createSideNozzles(mpdAddConfig.fuelsA, ptA);
+      createSideNozzles(mpdAddConfig.fuelsB, ptB);
+      persistOnly();
+      closeModal();
+      showToast(`✅ MPD ${next} (${mpdAddConfig.total} Nozzles) जुड़ गया!`);
     }
     function updateMpdName(idx, val) {
       pushUndoSnapshot();
@@ -3630,7 +3992,7 @@
           ${matchesHtml}
         </div>
       `;
-      document.getElementById('modalWrap').classList.add('show');
+      document.getElementById('modalWrap').classList.add('show'); applyLanguageToDom();
     }
 
     function viewPastShiftReadOnly(origIdx) {
@@ -3741,7 +4103,7 @@
         `;
         }).join('');
       }
-      document.getElementById('modalWrap').classList.add('show');
+      document.getElementById('modalWrap').classList.add('show'); applyLanguageToDom();
     }
 
     async function loadHistoryShift(idx) {
@@ -3856,6 +4218,7 @@
       }
       applyReadOnlyState();
       updatePrintStationHeader();
+      applyLanguageToDom();
     }
 
     function fmtTimeCompact(hhmm) {
@@ -3973,6 +4336,7 @@
       renderCards();
       renderTab();
       updateUndoRedo();
+      applyLanguageToDom();
     }
 
     window.addEventListener('focus', () => {
@@ -4082,7 +4446,7 @@
           </div>
         </div>
       `;
-      document.getElementById('modalWrap').classList.add('show');
+      document.getElementById('modalWrap').classList.add('show'); applyLanguageToDom();
     }
 
     function addParchaStockRow() {
@@ -4382,7 +4746,7 @@
         </div>
       `;
       refreshDenomUI();
-      document.getElementById('modalWrap').classList.add('show');
+      document.getElementById('modalWrap').classList.add('show'); applyLanguageToDom();
     }
 
     function printParchaSlip() {
@@ -4733,7 +5097,7 @@
         </div>
       `;
       refreshDsmCreditModalTotals(rowIdx);
-      document.getElementById('modalWrap').classList.add('show');
+      document.getElementById('modalWrap').classList.add('show'); applyLanguageToDom();
     }
 
     function refreshDsmCreditModalTotals(rowIdx) {
@@ -5332,7 +5696,12 @@
             return `
               <tr>
                 <td style="padding:4px;"><select style="padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700;" onchange="updateModalOil(${realIdx}, 'point', this.value, '${escAttr(dsmName).replace(/'/g, "\\'")}', ${defaultPt})">${ptOpts}</select></td>
-                <td style="padding:4px; min-width:130px;"><input type="text" list="modalOilMasterDatalist" value="${escAttr(o.name)}" placeholder="Select or Type Oil" style="width:100%; padding:4px 6px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700;" oninput="updateModalOilName(${realIdx}, this.value)" /></td>
+                <td style="padding:4px; min-width:140px;">
+                  <div style="position:relative; display:flex; align-items:center;">
+                    <input type="text" id="modalOilNameInp_${realIdx}" value="${escAttr(o.name)}" placeholder="Select or Type Oil" autocomplete="off" style="width:100%; padding:4px 22px 4px 6px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700;" onfocus="openOilSuggestPopover('modal', ${realIdx}, this, false)" onblur="handleOilSuggestBlur()" oninput="updateModalOilName(${realIdx}, this.value); openOilSuggestPopover('modal', ${realIdx}, this, true)" />
+                    <button type="button" tabindex="-1" title="Show All Oils" style="position:absolute; right:3px; border:none; background:transparent; cursor:pointer; font-size:12px; color:#64748b; padding:2px 4px; width:auto;" onmousedown="event.preventDefault(); toggleOilSuggestPopover('modal', ${realIdx})">▾</button>
+                  </div>
+                </td>
                 <td style="padding:4px; width:72px;"><input type="number" step="0.01" style="width:100%; text-align:center; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700;" value="${parseFloat(o.open) || 0}" oninput="updateModalOil(${realIdx}, 'open', this.value)" /></td>
                 <td style="padding:4px; width:72px;"><input type="number" step="0.01" data-allow-empty="1" placeholder="0" style="width:100%; text-align:center; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700;" value="${escAttr(closeVal)}" oninput="updateModalOil(${realIdx}, 'close', this.value)" /></td>
                 <td style="padding:4px; text-align:center; font-weight:800; color:#0369a1;" id="mOilQty_${realIdx}">${fmtQty(q)}</td>
@@ -5371,7 +5740,7 @@
           <button type="button" class="btn btn-save" onclick="closeModal()">✅ Save &amp; Done</button>
         </div>
       `;
-      document.getElementById('modalWrap').classList.add('show');
+      document.getElementById('modalWrap').classList.add('show'); applyLanguageToDom();
     }
 
     function refreshModalOilRow(realIdx) {
@@ -5723,7 +6092,7 @@
       return out;
     }
 
-    function openExpSuggestPopover(rowIdx, itemIdx, inputEl) {
+    function openExpSuggestPopover(rowIdx, itemIdx, inputEl, showAll = true) {
       expSuggestState = { rowIdx, itemIdx, inputEl };
       const pop = ensureExpSuggestPopover();
       const rect = inputEl.getBoundingClientRect();
@@ -5731,7 +6100,7 @@
       pop.style.top = Math.min(rect.bottom + 4, window.innerHeight - 250) + 'px';
       pop.style.width = Math.max(250, rect.width) + 'px';
       pop.classList.add('show');
-      renderExpSuggestPopoverContent(inputEl.value || '');
+      renderExpSuggestPopoverContent(showAll ? '' : (inputEl.value || ''));
     }
 
     function toggleExpSuggestPopover(rowIdx, itemIdx) {
@@ -5741,7 +6110,7 @@
         hideExpSuggestPopover();
       } else {
         inp.focus();
-        openExpSuggestPopover(rowIdx, itemIdx, inp);
+        openExpSuggestPopover(rowIdx, itemIdx, inp, true);
       }
     }
 
@@ -5820,8 +6189,468 @@
       }, 150);
     }
 
+    
+    let masterSetupSubTab = 'general';
+    function switchMasterSetupSubTab(sub) {
+      masterSetupSubTab = sub;
+      renderMasterFullPage();
+      applyLanguageToDom();
+    }
+
+
+
+    let nozzleDsmPopState = null;
+    function ensureNozzleDsmPopover() {
+      let pop = document.getElementById('nozzleDsmPopover');
+      if (!pop) {
+        pop = document.createElement('div');
+        pop.id = 'nozzleDsmPopover';
+        pop.className = 'oil-suggest-popover';
+        pop.style.zIndex = '326';
+        pop.style.maxHeight = 'none';
+        pop.style.overflowY = 'visible';
+        pop.addEventListener('mousedown', (e) => { e.stopPropagation(); });
+        document.body.appendChild(pop);
+      }
+      return pop;
+    }
+    function hideNozzleDsmPopover() {
+      const pop = document.getElementById('nozzleDsmPopover');
+      if (pop) pop.classList.remove('show');
+      nozzleDsmPopState = null;
+    }
+    function getDsmAssignedSummary(dsmName) {
+      const pts = new Set();
+      (state.dsmRows || []).forEach(r => {
+        if (r.dsm === dsmName) {
+          const p = parseInt(r.point, 10);
+          if (p > 0) pts.add(p);
+        }
+      });
+      if (!pts.size) return { assigned: false, text: 'Free' };
+      const sorted = Array.from(pts).sort((a, b) => a - b);
+      return { assigned: true, text: sorted.map(p => 'Point ' + p).join(', ') };
+    }
+    function openOilDsmPopover(idx, btnEl) {
+      openDsmPopoverShared('oil', '', idx, btnEl);
+    }
+    function openNozzleDsmPopover(fuelKey, idx, btnEl) {
+      openDsmPopoverShared('nozzle', fuelKey, idx, btnEl);
+    }
+    function openDsmPopoverShared(mode, fuelKey, idx, btnEl) {
+      const pop = ensureNozzleDsmPopover();
+      if (nozzleDsmPopState && nozzleDsmPopState.mode === mode && nozzleDsmPopState.fuelKey === fuelKey && nozzleDsmPopState.idx === idx && pop.classList.contains('show')) {
+        hideNozzleDsmPopover();
+        return;
+      }
+      nozzleDsmPopState = { mode, fuelKey, idx };
+      const rect = btnEl.getBoundingClientRect();
+      pop.style.left = Math.min(rect.left, window.innerWidth - 275) + 'px';
+      pop.style.top = Math.min(rect.bottom + 4, window.innerHeight - 280) + 'px';
+      pop.style.width = '260px';
+
+      const curDsm = mode === 'oil'
+        ? ((state.oils && state.oils[idx] && state.oils[idx].dsm) || '')
+        : ((state.nozzles[fuelKey] && state.nozzles[fuelKey][idx] && state.nozzles[fuelKey][idx].dsm) || '');
+      const itemsHtml = (state.dsmList || []).map(d => {
+        const info = getDsmAssignedSummary(d);
+        const tagStyle = info.assigned
+          ? 'background:#dbeafe; color:#1e40af;'
+          : 'background:#dcfce7; color:#15803d;';
+        return `
+          <button type="button" class="exp-suggest-item" style="${d === curDsm ? 'background:#eff6ff; color:#1d4ed8;' : ''}" onclick="pickDsmFromSharedPopover('${escAttr(d).replace(/'/g, "\\'")}')">
+            <span>${escAttr(d)}</span>
+            <span class="exp-suggest-tag" style="${tagStyle}">${escAttr(info.text)}</span>
+          </button>
+        `;
+      }).join('');
+
+      pop.innerHTML = `
+        <div style="display:flex; flex-direction:column; gap:2px; max-height:195px; overflow-y:auto;">
+          <button type="button" class="exp-suggest-item" style="color:#6b7280;" onclick="pickDsmFromSharedPopover('')">
+            <span>-- Select DSM --</span>
+          </button>
+          ${itemsHtml}
+        </div>
+        <div style="display:flex; gap:5px; align-items:center; margin-top:5px; padding-top:6px; border-top:1px dashed #cbd5e1;">
+          <input type="text" id="quickAddDsmInp" placeholder="नया DSM जोड़ें..." autocomplete="off" style="flex:1; min-width:0; padding:4px 7px; border:1px solid #cbd5e1; border-radius:5px; font-size:12px; font-weight:700;" onkeydown="if(event.key==='Enter'){ event.preventDefault(); quickAddNewDsmFromPopover(); }" />
+          <button type="button" class="btn btn-sm btn-new" style="padding:4px 8px; font-size:11.5px;" onclick="quickAddNewDsmFromPopover()">+ Add</button>
+        </div>
+      `;
+      pop.classList.add('show');
+      applyLanguageToDom();
+    }
+    function pickDsmFromSharedPopover(dsmName) {
+      if (!nozzleDsmPopState) return;
+      const { mode, fuelKey, idx } = nozzleDsmPopState;
+      hideNozzleDsmPopover();
+      pushUndoSnapshot();
+      if (mode === 'oil') {
+        updateOil(idx, 'dsm', dsmName);
+        renderAll();
+      } else {
+        updateNozzle(fuelKey, idx, 'dsm', dsmName);
+      }
+    }
+    function quickAddNewDsmFromPopover() {
+      if (!nozzleDsmPopState) return;
+      const { mode, fuelKey, idx } = nozzleDsmPopState;
+      const inp = document.getElementById('quickAddDsmInp');
+      const val = (inp && inp.value ? inp.value : '').trim();
+      if (!val) return;
+      pushUndoSnapshot();
+      if (!Array.isArray(state.dsmList)) state.dsmList = [];
+      const existing = state.dsmList.find(x => x.toLowerCase() === val.toLowerCase());
+      const chosen = existing || val;
+      if (!existing) state.dsmList.push(chosen);
+      hideNozzleDsmPopover();
+      if (mode === 'oil') {
+        updateOil(idx, 'dsm', chosen);
+        renderAll();
+      } else {
+        updateNozzle(fuelKey, idx, 'dsm', chosen);
+      }
+      showToast(existing ? `✅ "${chosen}" सिलेक्ट हो गया` : `✅ नया DSM "${chosen}" जुड़ गया और सिलेक्ट हो गया`);
+    }
+    document.addEventListener('click', (e) => {
+      if (nozzleDsmPopState && !e.target.closest('#nozzleDsmPopover') && !e.target.closest('.col-dsm button')) {
+        hideNozzleDsmPopover();
+      }
+    });
+
+    let nozzlePtPopState = null;
+    function ensureNozzlePointPopover() {
+      let pop = document.getElementById('nozzlePointPopover');
+      if (!pop) {
+        pop = document.createElement('div');
+        pop.id = 'nozzlePointPopover';
+        pop.className = 'oil-suggest-popover';
+        pop.style.zIndex = '325';
+        pop.addEventListener('mousedown', (e) => { e.stopPropagation(); });
+        document.body.appendChild(pop);
+      }
+      return pop;
+    }
+    function hideNozzlePointPopover() {
+      const pop = document.getElementById('nozzlePointPopover');
+      if (pop) pop.classList.remove('show');
+      nozzlePtPopState = null;
+    }
+    function openNozzlePointPopover(fuelKey, idx, btnEl) {
+      const pop = ensureNozzlePointPopover();
+      if (nozzlePtPopState && nozzlePtPopState.fuelKey === fuelKey && nozzlePtPopState.idx === idx && pop.classList.contains('show')) {
+        hideNozzlePointPopover();
+        return;
+      }
+      nozzlePtPopState = { fuelKey, idx };
+      const rect = btnEl.getBoundingClientRect();
+      pop.style.left = Math.min(rect.left, window.innerWidth - 245) + 'px';
+      pop.style.top = Math.min(rect.bottom + 4, window.innerHeight - 230) + 'px';
+      pop.style.width = '230px';
+
+      const curPt = parseInt((state.nozzles[fuelKey] && state.nozzles[fuelKey][idx] && state.nozzles[fuelKey][idx].point), 10) || 1;
+      const pts = getAllPoints();
+      pop.innerHTML = pts.map(pt => `
+        <button type="button" class="exp-suggest-item" style="${pt.num === curPt ? 'background:#eff6ff; color:#1d4ed8;' : ''}" onclick="updateNozzlePoint('${escAttr(fuelKey).replace(/'/g, "\\'")}', ${idx}, ${pt.num})">
+          <span><b>P${pt.num}</b> — ${escAttr(pt.desc)}</span>
+          ${pt.num === curPt ? '<span class="exp-suggest-tag" style="background:#dbeafe; color:#1d4ed8;">✓</span>' : ''}
+        </button>
+      `).join('');
+      pop.classList.add('show');
+    }
+    function updateNozzlePoint(fuelKey, idx, ptNum) {
+      const row = state.nozzles[fuelKey] && state.nozzles[fuelKey][idx];
+      if (!row) return;
+      pushUndoSnapshot();
+      row.point = ptNum;
+      const autoDsm = getDsmForPoint(ptNum);
+      if (autoDsm) row.dsm = autoDsm;
+      hideNozzlePointPopover();
+      persistOnly();
+      renderAll();
+      showToast(`✅ ${row.name} को Point ${ptNum} में सेट कर दिया गया`);
+    }
+    document.addEventListener('click', (e) => {
+      if (nozzlePtPopState && !e.target.closest('#nozzlePointPopover') && !e.target.closest('.col-noz button')) {
+        hideNozzlePointPopover();
+      }
+    });
+
+    /* === Full-List Oil Suggest Popover (Daily Sales Sheet & Oil Entry Modal) === */
+    let oilSuggestState = null;
+    function ensureOilSuggestPopover() {
+      let pop = document.getElementById('oilSuggestPopover');
+      if (!pop) {
+        pop = document.createElement('div');
+        pop.id = 'oilSuggestPopover';
+        pop.className = 'oil-suggest-popover';
+        pop.addEventListener('mousedown', (e) => { e.preventDefault(); });
+        document.body.appendChild(pop);
+      }
+      return pop;
+    }
+    function hideOilSuggestPopover() {
+      const pop = document.getElementById('oilSuggestPopover');
+      if (pop) pop.classList.remove('show');
+      oilSuggestState = null;
+    }
+    function openOilSuggestPopover(mode, idx, inputEl, filterByQuery = false) {
+      if (!inputEl) return;
+      oilSuggestState = { mode, idx, inputEl };
+      const pop = ensureOilSuggestPopover();
+      const rect = inputEl.getBoundingClientRect();
+      pop.style.left = Math.min(rect.left, window.innerWidth - 260) + 'px';
+      pop.style.top = Math.min(rect.bottom + 4, window.innerHeight - 245) + 'px';
+      pop.style.width = Math.max(240, rect.width) + 'px';
+      pop.classList.add('show');
+
+      const q = filterByQuery ? String(inputEl.value || '').trim().toLowerCase() : '';
+      let list = (state.oilMaster || []);
+      if (q) list = list.filter(om => String(om.name || '').toLowerCase().includes(q));
+
+      pop.innerHTML = list.length
+        ? list.map(om => `
+            <button type="button" class="exp-suggest-item" onclick="pickOilSuggestion('${escAttr(om.name).replace(/'/g, "\\'")}')">
+              <span>${escAttr(om.name)}${om.packSize ? ' (' + escAttr(om.packSize) + ')' : ''}</span>
+              <span class="exp-suggest-tag">₹${om.rate}</span>
+            </button>
+          `).join('')
+        : `<div style="font-size:11.5px; color:#64748b; padding:6px 8px; font-weight:600;">कोई मैच नहीं — नया नाम सीधे टाइप करें</div>`;
+    }
+    function toggleOilSuggestPopover(mode, idx) {
+      const inpId = mode === 'modal' ? `modalOilNameInp_${idx}` : `oilNameInp_${idx}`;
+      const inp = document.getElementById(inpId);
+      if (!inp) return;
+      const pop = document.getElementById('oilSuggestPopover');
+      if (oilSuggestState && oilSuggestState.mode === mode && oilSuggestState.idx === idx && pop && pop.classList.contains('show')) {
+        hideOilSuggestPopover();
+      } else {
+        inp.focus();
+        openOilSuggestPopover(mode, idx, inp, false);
+      }
+    }
+    function pickOilSuggestion(name) {
+      if (!oilSuggestState) return;
+      const { mode, idx, inputEl } = oilSuggestState;
+      if (inputEl) inputEl.value = name;
+      if (mode === 'modal') updateModalOilName(idx, name);
+      else updateOilName(idx, name);
+      hideOilSuggestPopover();
+    }
+    function handleOilSuggestBlur() {
+      setTimeout(() => {
+        if (oilSuggestState && document.activeElement !== oilSuggestState.inputEl) {
+          hideOilSuggestPopover();
+        }
+      }, 150);
+    }
+
+    /* === Persistent Language Switcher (Hinglish default / English) === */
+    const LANG_KEY = 'pump_ledger_lang_v1';
+    function getAppLang() {
+      try {
+        return localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'hi';
+      } catch (e) {
+        return 'hi';
+      }
+    }
+    function setAppLang(lang) {
+      const clean = lang === 'en' ? 'en' : 'hi';
+      try { localStorage.setItem(LANG_KEY, clean); } catch (e) {}
+      if (masterViewOpen) renderMasterFullPage();
+      else renderAll();
+      applyLanguageToDom();
+      showToast(clean === 'en' ? '🌐 Language switched to English' : '🌐 भाषा: Hinglish');
+    }
+
+    const EN_EXACT_MAP = {
+      '📝 लिखें': '📝 Add/Edit',
+      '📝 ⚠️ बाकी': '📝 ⚠️ Due',
+      '✅ मिलान पूरा (OK)': '✅ Matched (OK)',
+      'पर्चियों का जोड़:': 'Slips Total:',
+      'DSM Credit (लक्ष्य):': 'DSM Credit (Target):',
+      'DSM पर्चियों का जोड़': 'DSM Slips Total',
+      '✅ कुल क्रेडिट Match': '✅ Total Credit Match',
+      'नया नाम — लिस्ट में पहले से नहीं है (Enter या + Add दबाएं)': 'New name — not in list yet (Press Enter or + Add)',
+      '✅ नया नाम — लिस्ट में पहले से नहीं है (Enter या + Add दबाएं)': '✅ New name — not in list yet (Press Enter or + Add)',
+      '🚫 यह नाम पहले से जुड़ा हुआ है (डबल नहीं जुड़ेगा):': '🚫 Already exists in list (Duplicate not allowed):',
+      '⚠️ मिलते-जुलते नाम पहले से मौजूद हैं:': '⚠️ Similar names already exist:',
+      '🎛️ पंप मास्टर कंट्रोल सेंटर (Station, MPD & Oil Setup)': '🎛️ Pump Master Control Center (Station, MPD & Oil Setup)',
+      'नीचे दिए गए 3 रंगीन टैब से अपनी पंप सेटिंग्स, MPD-Point मैपिंग और Oil स्टॉक आसानी से मैनेज करें।': 'Manage station settings, MPD-Point mapping, and Oil stock using the 3 color tabs below.',
+      '💵 नोट गिनती (Cash Denomination)': '💵 Cash Denomination',
+      'Coin (सिक्के):': 'Coins:',
+      '✅ DSM कुल नेट से बिल्कुल बराबर': '✅ Matches DSM Net Total',
+      '🛢️ आख़िरी शिफ्ट का Stock भरें': '🛢️ Enter Last Shift Closing Stock',
+      '✅ Save & Shift Slip बनाएं': '✅ Save & Create Shift Slip',
+      'क्रेडिट समायोजन': 'Credit Adjustment',
+      'कोई मैच नहीं — नया नाम सीधे टाइप करें': 'No match — type custom name directly',
+      'कोई मैच नहीं — सीधे टाइप करके सेव करें (New Entries में जुड़ जाएगा)': 'No match — type to save (added to New Entries)',
+      'अभी कोई नई मैन्युअल एंट्री नहीं है। जब आप Expenses में कोई नया नाम लिखेंगे तो वह अपने आप यहाँ दिखेगा।': 'No manual entries yet. Any new name typed in Expenses will appear here.',
+      'लिस्ट खाली है — ऊपर से नया नाम जोड़ें।': 'List is empty — add a new name above.',
+      'अभी कोई DSM Credit पर्ची नहीं जोड़ी गई है — DSM Wise Report में हर DSM के आगे 📝 बटन से जोड़ें।': 'No DSM Credit slips added yet — add using the 📝 button in DSM Wise Report.'
+    };
+
+    const EN_REPLACE_PAIRS = [
+      ['पार्टी जमा (Cash):', 'Party Deposit (Cash):'],
+      ['क्रेडिट समायोजन:', 'Credit Adj.:'],
+      ['समायोजन:', 'Adjustment:'],
+      ['कुल नेट:', 'Net Total:'],
+      ['कुल क्रेडिट (लक्ष्य):', 'Total Credit (Target):'],
+      ['कुल क्रेडिट:', 'Total Credit:'],
+      ['कुल पार्टी एंट्री:', 'Total Party Entries:'],
+      ['नियम: केवल Party Cash', 'Rule: Only Party Cash'],
+      ['ही Net Cash के नीचे जुड़ा है—Credit या अन्य पेमेंट DSM Credit में नहीं जुड़ते।', 'is added under Net Cash — Credit or other modes do not affect DSM Credit.'],
+      ['DSM पर्चियों का जोड़', 'DSM Slips Total'],
+      ['Final Total (DSM + समायोजन)', 'Final Total (DSM + Adj.)'],
+      ['⚠️ कम (Short):', '⚠️ Short:'],
+      ['➕ ज़्यादा (Excess):', '➕ Excess:'],
+      ['⚠️ कम:', '⚠️ Short:'],
+      ['➕ ज़्यादा:', '➕ Excess:'],
+      ['यहाँ की गई एंट्री सीधे नीचे वाले', 'Entries here sync directly to'],
+      ['और', 'and'],
+      ['में जुड़ जाएगी।', 'below.'],
+      ['के लिए अभी कोई Oil आइटम नहीं है — नीचे', 'has no Oil items yet — click'],
+      ['पर क्लिक करें।', 'below.'],
+      ['यहाँ दिखने वाले नए नामों को एक क्लिक में', 'Move new names shown here in one click to'],
+      ['लिस्ट में मूव कर सकते हैं।', 'list.'],
+      ['नया Nozzle जोड़ें', 'Add New Nozzle'],
+      ['नया नोज़ल अपने-आप', 'New nozzle will also auto-link to'],
+      ['के चुने हुए MPD / Point से भी जुड़ जाएगा।', 'selected MPD / Point.'],
+      ['नोज़ल का नाम (Auto-Assigned / लॉक):', 'Nozzle Name (Auto-Assigned / Locked):'],
+      ['कौन-सा MPD / Point चुनें:', 'Select MPD / Point:'],
+      ['Party / DSM / Online (चुनें या लिखें)', 'Party / DSM / Online (Select or Type)'],
+      ['नया Party नाम जोड़ें...', 'Add new Party name...'],
+      ['नया DSM नाम जोड़ें...', 'Add new DSM name...'],
+      ['नया DSM जोड़ें...', 'Add new DSM...'],
+      ['जैसे Cash, UPI, Paytm, HDFC, SBI...', 'e.g. Cash, UPI, Paytm, HDFC, SBI...'],
+      ['Credit / Exp हिसाब', 'Credit / Exp Details'],
+      ['(लक्ष्य):', '(Target):'],
+      ['पर्चियों का जोड़:', 'Slips Total:']
+    ];
+
+    function translateTextStr(txt) {
+      if (!txt || typeof txt !== 'string') return txt;
+      const trimmed = txt.trim();
+      if (EN_EXACT_MAP[trimmed]) return txt.replace(trimmed, EN_EXACT_MAP[trimmed]);
+      let out = txt;
+      for (let i = 0; i < EN_REPLACE_PAIRS.length; i++) {
+        const [hi, en] = EN_REPLACE_PAIRS[i];
+        if (out.includes(hi)) out = out.split(hi).join(en);
+      }
+      return out;
+    }
+
+    function applyLanguageToDom() {
+      const lang = getAppLang();
+      const sel = document.getElementById('langSelect');
+      if (sel) sel.value = lang;
+      if (lang !== 'en') return;
+
+      const walk = (root) => {
+        if (!root) return;
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+        let node;
+        while ((node = walker.nextNode())) {
+          if (node.parentElement && (node.parentElement.tagName === 'SCRIPT' || node.parentElement.tagName === 'STYLE')) continue;
+          const orig = node.nodeValue;
+          const next = translateTextStr(orig);
+          if (next !== orig) node.nodeValue = next;
+        }
+        root.querySelectorAll('input[placeholder], button[title]').forEach(el => {
+          if (el.placeholder) {
+            const np = translateTextStr(el.placeholder);
+            if (np !== el.placeholder) el.placeholder = np;
+          }
+          if (el.title) {
+            const nt = translateTextStr(el.title);
+            if (nt !== el.title) el.title = nt;
+          }
+        });
+      };
+      walk(document.getElementById('mainWrap'));
+      walk(document.getElementById('masterPageWrap'));
+      walk(document.getElementById('modalWrap'));
+      walk(document.getElementById('oilSuggestPopover'));
+      walk(document.getElementById('expSuggestPopover'));
+      walk(document.getElementById('nozzleDsmPopover'));
+    }
+
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') hideExpSuggestPopover();
+      if (e.key === 'Escape') { hideExpSuggestPopover(); hideOilSuggestPopover(); hideNozzlePointPopover(); hideNozzleDsmPopover(); }
+    });
+
+    // Stop mouse wheel scroll from changing focused number inputs
+    document.addEventListener('wheel', () => {
+      const ae = document.activeElement;
+      if (ae && ae.tagName === 'INPUT' && ae.type === 'number') {
+        ae.blur();
+      }
+    }, { passive: true, capture: true });
+
+    // Excel-style 4-way Arrow Key navigation inside ledger tables
+    document.addEventListener('keydown', (e) => {
+      if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+      const el = e.target;
+      if (!el || !el.closest) return;
+      const td = el.closest('table.ledger-table td');
+      if (!td) return;
+
+      // Ignore if any dropdown popover is currently open
+      if (
+        document.getElementById('nozzleDsmPopover')?.classList.contains('show') ||
+        document.getElementById('nozzlePointPopover')?.classList.contains('show') ||
+        document.getElementById('oilSuggestPopover')?.classList.contains('show') ||
+        document.getElementById('expSuggestPopover')?.classList.contains('show')
+      ) return;
+
+      const tr = td.closest('tr');
+      const table = td.closest('table.ledger-table');
+      if (!tr || !table) return;
+
+      const isFocusable = (node) => node && !node.disabled && node.offsetParent !== null && !node.classList.contains('btn-del');
+      const getRowControls = (row) => Array.from(row.querySelectorAll('input, select, button')).filter(isFocusable);
+
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        // For text inputs, allow normal cursor movement unless at the start/end
+        if (el.tagName === 'INPUT' && el.type !== 'number' && typeof el.selectionStart === 'number') {
+          if (e.key === 'ArrowLeft' && el.selectionStart > 0) return;
+          if (e.key === 'ArrowRight' && el.selectionStart < (el.value || '').length) return;
+        }
+        e.preventDefault();
+        const allTables = Array.from((el.closest('#tabBody, #masterPageWrap, #modalContent') || document).querySelectorAll('table.ledger-table'));
+        const allControls = [];
+        allTables.forEach(tb => {
+          tb.querySelectorAll('tbody tr').forEach(r => {
+            getRowControls(r).forEach(ctrl => allControls.push(ctrl));
+          });
+        });
+        const idx = allControls.indexOf(el);
+        if (idx === -1) return;
+        const nextCtrl = e.key === 'ArrowRight' ? allControls[idx + 1] : allControls[idx - 1];
+        if (nextCtrl) nextCtrl.focus();
+        return;
+      }
+
+      if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        const colIdx = td.cellIndex;
+        const allRows = [];
+        const scope = el.closest('#tabBody, #masterPageWrap, #modalContent') || table;
+        scope.querySelectorAll('table.ledger-table tbody tr').forEach(r => allRows.push(r));
+        const rIdx = allRows.indexOf(tr);
+        if (rIdx === -1) return;
+        const step = e.key === 'ArrowDown' ? 1 : -1;
+        for (let i = rIdx + step; i >= 0 && i < allRows.length; i += step) {
+          const targetRow = allRows[i];
+          const targetCell = targetRow.cells[colIdx];
+          if (targetCell) {
+            const ctrl = Array.from(targetCell.querySelectorAll('input, select, button')).find(isFocusable);
+            if (ctrl) { ctrl.focus(); return; }
+          }
+          const fallback = getRowControls(targetRow)[0];
+          if (fallback) { fallback.focus(); return; }
+        }
+      }
     });
 
     updateRealTimeHeader();
