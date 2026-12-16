@@ -344,6 +344,26 @@
       border-color: #2563eb;
       background: #eff6ff;
     }
+    table.ledger-table input.read-open-inp {
+      background: #eff6ff !important;
+      border: 1.5px solid #93c5fd !important;
+      color: #1e3a8a !important;
+    }
+    table.ledger-table input.read-open-inp:focus {
+      background: #dbeafe !important;
+      border-color: #2563eb !important;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.22);
+    }
+    table.ledger-table input.read-close-inp {
+      background: #fefce8 !important;
+      border: 1.5px solid #fcd34d !important;
+      color: #854d0e !important;
+    }
+    table.ledger-table input.read-close-inp:focus {
+      background: #fef9c3 !important;
+      border-color: #d97706 !important;
+      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.22);
+    }
     input[type="number"]::-webkit-outer-spin-button,
     input[type="number"]::-webkit-inner-spin-button {
       -webkit-appearance: none;
@@ -655,6 +675,7 @@
     #msTab-oil { background: #fffbeb; color: #92400e; border-color: #fcd34d; }
     #msTab-oil.active { background: #d97706; color: #fff; border-color: #d97706; box-shadow: 0 2px 6px rgba(217,119,6,0.28); }
     .oil-suggest-popover {
+      overscroll-behavior: contain;
       position: fixed;
       z-index: 320;
       background: #ffffff;
@@ -682,6 +703,7 @@
       cursor: pointer;
     }
     .exp-suggest-popover {
+      overscroll-behavior: contain;
       position: fixed;
       z-index: 300;
       background: #ffffff;
@@ -881,6 +903,7 @@
         </div>
       </div>
       <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm btn-new" id="btnQuickAddFuel" onclick="openQuickAddFuelModal()" title="नया Fuel / Product टाइप जोड़ें">+ Add Fuel Type</button>
         <select id="langSelect" title="Switch Language / भाषा बदलें" onchange="setAppLang(this.value)">
           <option value="hi">🌐 Hinglish</option>
           <option value="en">🌐 English</option>
@@ -1932,7 +1955,8 @@
       let html = '';
       const pts = getAllPoints();
 
-      (state.fuelTypes || []).forEach(sec => {
+      const fuelListAll = state.fuelTypes || [];
+      fuelListAll.forEach((sec, secIdx) => {
         const key = sec.key;
         const rate = parseFloat(state.rates[key] !== undefined ? state.rates[key] : sec.rate) || 0;
         const rows = state.nozzles[key] || [];
@@ -1964,8 +1988,8 @@
                 </button>
               </td>
               <td style="text-align:center; width:62px; min-width:62px; max-width:68px; padding:4px 3px;">${getNozzleOilBtnHtml(r.dsm, r.point)}</td>
-              <td class="col-read"><input type="number" step="0.01" style="text-align:center;" value="${r.open}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateNozzle('${escAttr(key)}', ${idx}, 'open', this.value)" /></td>
-              <td class="col-read"><input type="number" step="0.01" style="text-align:center;" value="${r.close}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateNozzle('${escAttr(key)}', ${idx}, 'close', this.value)" /></td>
+              <td class="col-read"><input type="number" step="0.01" class="read-open-inp" style="text-align:center;" value="${r.open}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateNozzle('${escAttr(key)}', ${idx}, 'open', this.value)" /></td>
+              <td class="col-read"><input type="number" step="0.01" class="read-close-inp" style="text-align:center;" value="${r.close}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateNozzle('${escAttr(key)}', ${idx}, 'close', this.value)" /></td>
               <td class="col-net" id="gross-${key}-${idx}">${fmtQty(grossL)}</td>
               <td class="col-test"><input type="number" step="0.01" style="text-align:center;" value="${r.test}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateNozzle('${escAttr(key)}', ${idx}, 'test', this.value)" /></td>
               <td class="col-net" id="net-${key}-${idx}">${fmtQty(netL)}</td>
@@ -1979,7 +2003,11 @@
         html += `
           <div class="card-box">
             <div class="card-head">
-              <div class="card-head-title">${escAttr(sec.icon || '⛽')} ${escAttr(sec.name || key)} Nozzle Readings</div>
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <div class="card-head-title">${escAttr(sec.icon || '⛽')} ${escAttr(sec.name || key)} Nozzle Readings</div>
+                <button type="button" class="btn btn-sm btn-light" style="padding:1px 6px; font-size:11px;" title="ऊपर ले जाएं" onclick="moveFuelSection('${escAttr(key).replace(/'/g, "\\'")}', -1)" ${secIdx === 0 ? 'disabled' : ''}>⬆️</button>
+                <button type="button" class="btn btn-sm btn-light" style="padding:1px 6px; font-size:11px;" title="नीचे ले जाएं" onclick="moveFuelSection('${escAttr(key).replace(/'/g, "\\'")}', 1)" ${secIdx === fuelListAll.length - 1 ? 'disabled' : ''}>⬇️</button>
+              </div>
               <button type="button" class="btn btn-sm btn-light" onclick="addNozzle('${escAttr(key)}')">+ Add Nozzle</button>
             </div>
             <div class="table-wrap">
@@ -2872,12 +2900,28 @@
         refreshDsmNumbersOnly();
       }
     }
+    let addMpdFromDsmReportFlag = false;
     function addDsmRow() {
-      pushUndoSnapshot();
-      const nextPt = (state.dsmRows || []).length + 1;
-      state.dsmRows.push({ id: 'dr' + Date.now(), point: nextPt, dsm: '', credit: 0 });
-      persistOnly();
-      renderAll();
+      const pts = getAllPoints();
+      const usedPts = new Set((state.dsmRows || []).map(r => parseInt(r.point, 10)).filter(n => n > 0));
+      const missingPt = pts.find(pt => !usedPts.has(pt.num));
+      if (missingPt) {
+        pushUndoSnapshot();
+        state.dsmRows.push({ id: 'dr' + Date.now(), point: missingPt.num, dsm: '', credit: 0 });
+        persistOnly();
+        renderAll();
+        return;
+      }
+      const mpdCount = (state.mpds || []).length;
+      showConfirmModal(
+        `आपके सिस्टम में अभी ${mpdCount} MPD (कुल ${pts.length} Points) हैं और सभी पॉइंट की रो पहले से जुड़ी हुई हैं। क्या आप 1 और नया MPD (MPD ${mpdCount + 1}) जोड़ना चाहते हैं?`,
+        () => {
+          addMpdFromDsmReportFlag = true;
+          addMpd();
+        },
+        '+ Add MPD',
+        false
+      );
     }
     function deleteDsmRow(idx) {
       const item = (state.dsmRows || [])[idx];
@@ -2898,6 +2942,10 @@
       showConfirmModal('Clear all rows in DSM Wise Report?', () => {
         pushUndoSnapshot();
         state.dsmRows = [];
+        (state.fuelTypes || []).forEach(ft => {
+          (state.nozzles[ft.key] || []).forEach(r => { r.dsm = ''; });
+        });
+        (state.oils || []).forEach(o => { o.dsm = ''; });
         persistOnly();
         renderAll();
       }, 'Clear All');
@@ -3508,7 +3556,7 @@
 
       const msMpdHtml = `
             <div class="card-box" style="margin:0;">
-              <div class="card-head">
+              <div class="card-head sticky-block" style="top:var(--topbar-h, 46px); z-index:20; box-shadow:0 2px 6px rgba(15,23,42,0.08);">
                 <div class="card-head-title">🏭 MPD &amp; Point Mapping (2 Sides per MPD — Auto-Fills DSM)</div>
                 <button type="button" class="btn btn-sm btn-new" onclick="addMpd()">+ Add MPD</button>
               </div>
@@ -3562,6 +3610,79 @@
       applyLanguageToDom();
     }
 
+    function moveFuelSection(fuelKey, dir) {
+      const list = state.fuelTypes || [];
+      const idx = list.findIndex(f => f.key === fuelKey);
+      const target = idx + dir;
+      if (idx === -1 || target < 0 || target >= list.length) return;
+      pushUndoSnapshot();
+      const tmp = list[idx];
+      list[idx] = list[target];
+      list[target] = tmp;
+      persistOnly();
+      renderAll();
+    }
+    function openQuickAddFuelModal() {
+      const mb = document.querySelector('#modalWrap .modal-bottom');
+      if (mb) mb.style.display = 'none';
+      const _hdrEx = document.getElementById('modalHeaderExtra');
+      if (_hdrEx) _hdrEx.innerHTML = '';
+      const fuels = state.fuelTypes || [];
+      const posOpts = `<option value="0">सबसे ऊपर (Before ${escAttr(fuels[0] ? fuels[0].key : 'First')})</option>` +
+        fuels.map((f, i) => `<option value="${i + 1}" ${i === fuels.length - 1 ? 'selected' : ''}>${escAttr(f.key)} के बाद (After ${escAttr(f.name)})</option>`).join('');
+      document.getElementById('modalHeading').textContent = '⛽ नया Fuel / Product Type जोड़ें';
+      document.getElementById('modalContent').innerHTML = `
+        <div style="display:flex; flex-direction:column; gap:10px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px;">
+          <div>
+            <label style="font-weight:800; font-size:12px; color:#334155; display:block; margin-bottom:4px;">Short Code (जैसे Power HSD, XP95, CNG):</label>
+            <input type="text" id="qfKeyInp" placeholder="e.g. Power HSD" style="width:100%; padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px; font-weight:700;" />
+          </div>
+          <div>
+            <label style="font-weight:800; font-size:12px; color:#334155; display:block; margin-bottom:4px;">Full Display Name (जैसे Power HSD Diesel):</label>
+            <input type="text" id="qfNameInp" placeholder="e.g. Power HSD (Diesel)" style="width:100%; padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px; font-weight:700;" />
+          </div>
+          <div style="display:grid; grid-template-columns:120px 1fr; gap:8px;">
+            <div>
+              <label style="font-weight:800; font-size:12px; color:#334155; display:block; margin-bottom:4px;">Rate (₹/L):</label>
+              <input type="number" step="0.01" id="qfRateInp" value="100" style="width:100%; padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px; font-weight:700; text-align:center;" />
+            </div>
+            <div>
+              <label style="font-weight:800; font-size:12px; color:#334155; display:block; margin-bottom:4px;">कहाँ जोड़ें (Position):</label>
+              <select id="qfPosSel" style="width:100%; padding:7px 10px; border:1px solid #2563eb; border-radius:6px; font-weight:700; background:#fff;">${posOpts}</select>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:4px; border-top:1px solid #e5e7eb;">
+          <button type="button" class="btn btn-light" onclick="closeModal()">Cancel</button>
+          <button type="button" class="btn btn-save" onclick="confirmQuickAddFuel()">✅ Save Fuel Type</button>
+        </div>
+      `;
+      document.getElementById('modalWrap').classList.add('show');
+      applyLanguageToDom();
+      setTimeout(() => { document.getElementById('qfKeyInp')?.focus(); }, 30);
+    }
+    function confirmQuickAddFuel() {
+      const keyInp = document.getElementById('qfKeyInp');
+      const nameInp = document.getElementById('qfNameInp');
+      const rateInp = document.getElementById('qfRateInp');
+      const posSel = document.getElementById('qfPosSel');
+      const cleanKey = (keyInp && keyInp.value ? keyInp.value : '').trim();
+      if (!cleanKey) { showToast('कृपया Short Code लिखें!', true); return; }
+      if ((state.fuelTypes || []).some(f => f.key.toLowerCase() === cleanKey.toLowerCase())) {
+        showToast('यह Fuel Type पहले से मौजूद है!', true);
+        return;
+      }
+      const dispName = (nameInp && nameInp.value ? nameInp.value : '').trim() || cleanKey;
+      const rateVal = parseFloat(rateInp ? rateInp.value : '100') || 0;
+      const pos = Math.max(0, Math.min((state.fuelTypes || []).length, parseInt(posSel ? posSel.value : '0', 10) || 0));
+      pushUndoSnapshot();
+      state.fuelTypes.splice(pos, 0, { key: cleanKey, name: dispName, icon: '⛽', rate: rateVal });
+      state.rates[cleanKey] = rateVal;
+      state.nozzles[cleanKey] = [{ id: cleanKey + Date.now(), name: `${cleanKey}-1`, point: 1, dsm: getDsmForPoint(1), open: 0, close: 0, test: 0 }];
+      persistOnly();
+      closeModal();
+      showToast(`✅ "${dispName}" जुड़ गया!`);
+    }
     function addFuelType() {
       const code = prompt('Enter short Fuel Code (e.g. Power, CNG, XP95):');
       if (!code || !code.trim()) return;
@@ -3778,6 +3899,16 @@
 
       createSideNozzles(mpdAddConfig.fuelsA, ptA);
       createSideNozzles(mpdAddConfig.fuelsB, ptB);
+      if (addMpdFromDsmReportFlag) {
+        addMpdFromDsmReportFlag = false;
+        if (!Array.isArray(state.dsmRows)) state.dsmRows = [];
+        if (!state.dsmRows.some(r => parseInt(r.point, 10) === ptA)) {
+          state.dsmRows.push({ id: 'dr_' + Date.now() + '_a', point: ptA, dsm: '', credit: 0 });
+        }
+        if (!state.dsmRows.some(r => parseInt(r.point, 10) === ptB)) {
+          state.dsmRows.push({ id: 'dr_' + Date.now() + '_b', point: ptB, dsm: '', credit: 0 });
+        }
+      }
       persistOnly();
       closeModal();
       showToast(`✅ MPD ${next} (${mpdAddConfig.total} Nozzles) जुड़ गया!`);
@@ -5721,7 +5852,7 @@
             const closeVal = (o.close !== '' && o.close !== null && o.close !== undefined) ? o.close : '';
             return `
               <tr>
-                <td style="padding:4px;"><select style="padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700;" onchange="updateModalOil(${realIdx}, 'point', this.value, '${escAttr(dsmName).replace(/'/g, "\\'")}', ${defaultPt})">${ptOpts}</select></td>
+                <td style="padding:4px; width:96px; min-width:96px;"><select style="width:100%; min-width:88px; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700;" onchange="updateModalOil(${realIdx}, 'point', this.value, '${escAttr(dsmName).replace(/'/g, "\\'")}', ${defaultPt})">${ptOpts}</select></td>
                 <td style="padding:4px; min-width:140px;">
                   <div style="position:relative; display:flex; align-items:center;">
                     <input type="text" id="modalOilNameInp_${realIdx}" value="${escAttr(o.name)}" placeholder="Select or Type Oil" autocomplete="off" style="width:100%; padding:4px 22px 4px 6px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700;" onfocus="openOilSuggestPopover('modal', ${realIdx}, this, false)" onblur="handleOilSuggestBlur()" oninput="updateModalOilName(${realIdx}, this.value); openOilSuggestPopover('modal', ${realIdx}, this, true)" />
@@ -5748,7 +5879,7 @@
           <table class="ledger-table" style="font-size:12px;">
             <thead>
               <tr>
-                <th>Point</th>
+                <th style="width:96px; min-width:96px;">Point</th>
                 <th>Product / Oil</th>
                 <th>Open</th>
                 <th>Close</th>
@@ -6325,7 +6456,7 @@
           <input type="text" id="quickAddDsmInp" placeholder="सर्च या नया DSM जोड़ें..." autocomplete="off" style="flex:1; min-width:0; padding:4px 7px; border:1px solid #cbd5e1; border-radius:5px; font-size:12px; font-weight:700;" oninput="filterDsmPopoverList(this.value)" onkeydown="if(event.key==='Enter'){ event.preventDefault(); quickAddNewDsmFromPopover(); }" />
           <button type="button" class="btn btn-sm btn-new" style="padding:4px 8px; font-size:11.5px;" onclick="quickAddNewDsmFromPopover()">+ Add</button>
         </div>
-        <div id="dsmPopoverListWrap" style="display:flex; flex-direction:column; gap:2px; max-height:195px; overflow-y:auto;">
+        <div id="dsmPopoverListWrap" style="display:flex; flex-direction:column; gap:2px; max-height:195px; overflow-y:auto; overscroll-behavior:contain;">
           ${renderDsmPopoverListItems('', curDsm)}
         </div>
       `;
@@ -6392,6 +6523,30 @@
       if (pop) pop.classList.remove('show');
       nozzlePtPopState = null;
     }
+    function renderNozzlePointListItems(query, fuelKey, idx, curPt) {
+      const q = String(query || '').trim().toLowerCase();
+      const pts = getAllPoints().filter(pt => {
+        if (!q) return true;
+        const txt = `p${pt.num} point ${pt.num} ${pt.desc}`.toLowerCase();
+        return txt.includes(q);
+      });
+      if (!pts.length) {
+        return `<div style="font-size:11.5px; color:#64748b; padding:6px 8px; font-weight:600;">कोई Point नहीं मिला</div>`;
+      }
+      return pts.map(pt => `
+        <button type="button" class="exp-suggest-item" style="${pt.num === curPt ? 'background:#eff6ff; color:#1d4ed8;' : ''}" onclick="updateNozzlePoint('${escAttr(fuelKey).replace(/'/g, "\\'")}', ${idx}, ${pt.num})">
+          <span><b>P${pt.num}</b> — ${escAttr(pt.desc)}</span>
+          ${pt.num === curPt ? '<span class="exp-suggest-tag" style="background:#dbeafe; color:#1d4ed8;">✓</span>' : ''}
+        </button>
+      `).join('');
+    }
+    function filterNozzlePointPopover(query) {
+      const wrap = document.getElementById('pointPopoverListWrap');
+      if (!wrap || !nozzlePtPopState) return;
+      const { fuelKey, idx } = nozzlePtPopState;
+      const curPt = parseInt((state.nozzles[fuelKey] && state.nozzles[fuelKey][idx] && state.nozzles[fuelKey][idx].point), 10) || 1;
+      wrap.innerHTML = renderNozzlePointListItems(query, fuelKey, idx, curPt);
+    }
     function openNozzlePointPopover(fuelKey, idx, btnEl) {
       const pop = ensureNozzlePointPopover();
       if (nozzlePtPopState && nozzlePtPopState.fuelKey === fuelKey && nozzlePtPopState.idx === idx && pop.classList.contains('show')) {
@@ -6400,19 +6555,24 @@
       }
       nozzlePtPopState = { fuelKey, idx };
       const rect = btnEl.getBoundingClientRect();
-      pop.style.left = Math.min(rect.left, window.innerWidth - 245) + 'px';
-      pop.style.top = Math.min(rect.bottom + 4, window.innerHeight - 230) + 'px';
-      pop.style.width = '230px';
+      pop.style.left = Math.min(rect.left, window.innerWidth - 255) + 'px';
+      pop.style.top = Math.min(rect.bottom + 4, window.innerHeight - 265) + 'px';
+      pop.style.width = '245px';
+      pop.style.maxHeight = 'none';
+      pop.style.overflowY = 'visible';
 
       const curPt = parseInt((state.nozzles[fuelKey] && state.nozzles[fuelKey][idx] && state.nozzles[fuelKey][idx].point), 10) || 1;
-      const pts = getAllPoints();
-      pop.innerHTML = pts.map(pt => `
-        <button type="button" class="exp-suggest-item" style="${pt.num === curPt ? 'background:#eff6ff; color:#1d4ed8;' : ''}" onclick="updateNozzlePoint('${escAttr(fuelKey).replace(/'/g, "\\'")}', ${idx}, ${pt.num})">
-          <span><b>P${pt.num}</b> — ${escAttr(pt.desc)}</span>
-          ${pt.num === curPt ? '<span class="exp-suggest-tag" style="background:#dbeafe; color:#1d4ed8;">✓</span>' : ''}
-        </button>
-      `).join('');
+      pop.innerHTML = `
+        <div style="margin-bottom:5px; padding-bottom:5px; border-bottom:1px dashed #cbd5e1;">
+          <input type="text" id="pointPopoverSearchInp" placeholder="Point सर्च करें..." autocomplete="off" style="width:100%; padding:4px 7px; border:1px solid #cbd5e1; border-radius:5px; font-size:12px; font-weight:700;" oninput="filterNozzlePointPopover(this.value)" />
+        </div>
+        <div id="pointPopoverListWrap" style="display:flex; flex-direction:column; gap:2px; max-height:195px; overflow-y:auto; overscroll-behavior:contain;">
+          ${renderNozzlePointListItems('', fuelKey, idx, curPt)}
+        </div>
+      `;
       pop.classList.add('show');
+      applyLanguageToDom();
+      setTimeout(() => { document.getElementById('pointPopoverSearchInp')?.focus(); }, 20);
     }
     function updateNozzlePoint(fuelKey, idx, ptNum) {
       const row = state.nozzles[fuelKey] && state.nozzles[fuelKey][idx];
@@ -6432,7 +6592,7 @@
       }
     });
 
-    /* === Full-List Oil Suggest Popover (Daily Sales Sheet & Oil Entry Modal) === */
+    /* === Full-List Oil Suggest Popover (Search + Add + Edit) === */
     let oilSuggestState = null;
     function ensureOilSuggestPopover() {
       let pop = document.getElementById('oilSuggestPopover');
@@ -6440,7 +6600,9 @@
         pop = document.createElement('div');
         pop.id = 'oilSuggestPopover';
         pop.className = 'oil-suggest-popover';
-        pop.addEventListener('mousedown', (e) => { e.preventDefault(); });
+        pop.style.maxHeight = 'none';
+        pop.style.overflowY = 'visible';
+        pop.addEventListener('mousedown', (e) => { e.stopPropagation(); });
         document.body.appendChild(pop);
       }
       return pop;
@@ -6450,28 +6612,125 @@
       if (pop) pop.classList.remove('show');
       oilSuggestState = null;
     }
+    function renderOilPopoverListItems(query) {
+      const q = String(query || '').trim().toLowerCase();
+      const all = state.oilMaster || [];
+      const list = all.map((om, omIdx) => ({ om, omIdx })).filter(({ om }) =>
+        !q || String(om.name || '').toLowerCase().includes(q) || String(om.packSize || '').toLowerCase().includes(q)
+      );
+      if (!list.length) {
+        return `<div style="font-size:11.5px; color:#64748b; padding:6px 8px; font-weight:600;">कोई मैच नहीं — ऊपर "+ Add" से नया जोड़ें</div>`;
+      }
+      return list.map(({ om, omIdx }) => `
+        <div style="display:flex; align-items:center; gap:3px;">
+          <button type="button" class="exp-suggest-item" style="flex:1; min-width:0;" onclick="pickOilSuggestion('${escAttr(om.name).replace(/'/g, "\\'")}')">
+            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escAttr(om.name)}${om.packSize ? ' (' + escAttr(om.packSize) + ')' : ''}</span>
+            <span class="exp-suggest-tag">₹${om.rate}</span>
+          </button>
+          <button type="button" title="Edit Oil" onclick="event.stopPropagation(); openOilPopoverEditRow(${omIdx})" style="border:1px solid #cbd5e1; background:#f8fafc; border-radius:4px; padding:3px 5px; font-size:11px; cursor:pointer; flex-shrink:0;">✏️</button>
+        </div>
+      `).join('');
+    }
+    function filterOilSuggestPopover(query) {
+      const wrap = document.getElementById('oilPopoverListWrap');
+      if (wrap) wrap.innerHTML = renderOilPopoverListItems(query);
+    }
+    function toggleOilPopoverAddForm() {
+      const form = document.getElementById('oilPopoverFormBox');
+      if (!form) return;
+      const show = form.style.display === 'none';
+      const searchVal = (document.getElementById('oilPopoverSearchInp')?.value || '').trim();
+      if (show) {
+        form.style.display = 'flex';
+        form.innerHTML = `
+          <div style="font-size:11px; font-weight:800; color:#1e3a8a;">नया Oil जोड़ें:</div>
+          <div style="display:flex; gap:4px;">
+            <input type="text" id="oilPopFormName" value="${escAttr(searchVal)}" placeholder="Oil Name" style="flex:1; min-width:0; padding:4px 6px; border:1px solid #cbd5e1; border-radius:4px; font-size:12px; font-weight:700;" />
+            <input type="number" step="0.01" id="oilPopFormRate" placeholder="Rate ₹" style="width:70px; padding:4px 6px; border:1px solid #cbd5e1; border-radius:4px; font-size:12px; font-weight:700; text-align:center;" />
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:4px;">
+            <button type="button" class="btn btn-sm btn-light" style="padding:2px 7px; font-size:11px;" onclick="document.getElementById('oilPopoverFormBox').style.display='none'">Cancel</button>
+            <button type="button" class="btn btn-sm btn-save" style="padding:2px 8px; font-size:11px;" onclick="saveOilPopoverNew()">Save</button>
+          </div>
+        `;
+        setTimeout(() => { document.getElementById('oilPopFormName')?.focus(); }, 20);
+      } else {
+        form.style.display = 'none';
+      }
+    }
+    function saveOilPopoverNew() {
+      const nm = (document.getElementById('oilPopFormName')?.value || '').trim();
+      const rt = parseFloat(document.getElementById('oilPopFormRate')?.value || '0') || 0;
+      if (!nm) return;
+      pushUndoSnapshot();
+      if (!Array.isArray(state.oilMaster)) state.oilMaster = [];
+      const existing = state.oilMaster.find(om => String(om.name || '').toLowerCase() === nm.toLowerCase());
+      if (!existing) {
+        state.oilMaster.push({ id: 'om' + Date.now(), name: nm, packSize: '', stock: 0, rate: rt });
+      }
+      const chosenName = existing ? existing.name : nm;
+      pickOilSuggestion(chosenName);
+      showToast(existing ? `✅ "${chosenName}" सिलेक्ट हो गया` : `✅ नया Oil "${chosenName}" जुड़ गया`);
+    }
+    function openOilPopoverEditRow(omIdx) {
+      const om = (state.oilMaster || [])[omIdx];
+      const form = document.getElementById('oilPopoverFormBox');
+      if (!om || !form) return;
+      form.style.display = 'flex';
+      form.innerHTML = `
+        <div style="font-size:11px; font-weight:800; color:#92400e;">Oil एडिट करें:</div>
+        <div style="display:flex; gap:4px;">
+          <input type="text" id="oilPopEditName" value="${escAttr(om.name)}" placeholder="Oil Name" style="flex:1; min-width:0; padding:4px 6px; border:1px solid #cbd5e1; border-radius:4px; font-size:12px; font-weight:700;" />
+          <input type="number" step="0.01" id="oilPopEditRate" value="${parseFloat(om.rate) || 0}" placeholder="Rate ₹" style="width:70px; padding:4px 6px; border:1px solid #cbd5e1; border-radius:4px; font-size:12px; font-weight:700; text-align:center;" />
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:4px;">
+          <button type="button" class="btn btn-sm btn-light" style="padding:2px 7px; font-size:11px;" onclick="document.getElementById('oilPopoverFormBox').style.display='none'">Cancel</button>
+          <button type="button" class="btn btn-sm btn-save" style="padding:2px 8px; font-size:11px;" onclick="saveOilPopoverEdit(${omIdx})">Update</button>
+        </div>
+      `;
+      setTimeout(() => { document.getElementById('oilPopEditName')?.focus(); }, 20);
+    }
+    function saveOilPopoverEdit(omIdx) {
+      const om = (state.oilMaster || [])[omIdx];
+      if (!om) return;
+      const newNm = (document.getElementById('oilPopEditName')?.value || '').trim();
+      const newRt = parseFloat(document.getElementById('oilPopEditRate')?.value || '0') || 0;
+      if (!newNm) return;
+      pushUndoSnapshot();
+      const oldNm = om.name;
+      om.name = newNm;
+      om.rate = newRt;
+      (state.oils || []).forEach(o => {
+        if (o.name === oldNm) { o.name = newNm; o.rate = newRt; o.customAmount = null; }
+      });
+      persistOnly();
+      const form = document.getElementById('oilPopoverFormBox');
+      if (form) form.style.display = 'none';
+      filterOilSuggestPopover(document.getElementById('oilPopoverSearchInp')?.value || '');
+      refreshSalesNumbersOnly();
+      showToast(`✅ "${newNm}" अपडेट हो गया`);
+    }
     function openOilSuggestPopover(mode, idx, inputEl, filterByQuery = false) {
       if (!inputEl) return;
       oilSuggestState = { mode, idx, inputEl };
       const pop = ensureOilSuggestPopover();
       const rect = inputEl.getBoundingClientRect();
-      pop.style.left = Math.min(rect.left, window.innerWidth - 260) + 'px';
-      pop.style.top = Math.min(rect.bottom + 4, window.innerHeight - 245) + 'px';
-      pop.style.width = Math.max(240, rect.width) + 'px';
+      pop.style.left = Math.min(rect.left, window.innerWidth - 295) + 'px';
+      pop.style.top = Math.min(rect.bottom + 4, window.innerHeight - 285) + 'px';
+      pop.style.width = Math.max(275, rect.width) + 'px';
+      const q = filterByQuery ? String(inputEl.value || '').trim() : '';
+      pop.innerHTML = `
+        <div style="display:flex; gap:5px; align-items:center; margin-bottom:5px; padding-bottom:6px; border-bottom:1px dashed #cbd5e1;">
+          <input type="text" id="oilPopoverSearchInp" value="${escAttr(q)}" placeholder="Oil सर्च करें..." autocomplete="off" style="flex:1; min-width:0; padding:4px 7px; border:1px solid #cbd5e1; border-radius:5px; font-size:12px; font-weight:700;" oninput="filterOilSuggestPopover(this.value)" />
+          <button type="button" class="btn btn-sm btn-new" style="padding:4px 8px; font-size:11.5px;" onclick="toggleOilPopoverAddForm()">+ Add</button>
+        </div>
+        <div id="oilPopoverFormBox" style="display:none; flex-direction:column; gap:5px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:6px; margin-bottom:5px;"></div>
+        <div id="oilPopoverListWrap" style="display:flex; flex-direction:column; gap:2px; max-height:190px; overflow-y:auto; overscroll-behavior:contain;">
+          ${renderOilPopoverListItems(q)}
+        </div>
+      `;
       pop.classList.add('show');
-
-      const q = filterByQuery ? String(inputEl.value || '').trim().toLowerCase() : '';
-      let list = (state.oilMaster || []);
-      if (q) list = list.filter(om => String(om.name || '').toLowerCase().includes(q));
-
-      pop.innerHTML = list.length
-        ? list.map(om => `
-            <button type="button" class="exp-suggest-item" onclick="pickOilSuggestion('${escAttr(om.name).replace(/'/g, "\\'")}')">
-              <span>${escAttr(om.name)}${om.packSize ? ' (' + escAttr(om.packSize) + ')' : ''}</span>
-              <span class="exp-suggest-tag">₹${om.rate}</span>
-            </button>
-          `).join('')
-        : `<div style="font-size:11.5px; color:#64748b; padding:6px 8px; font-weight:600;">कोई मैच नहीं — नया नाम सीधे टाइप करें</div>`;
+      applyLanguageToDom();
     }
     function toggleOilSuggestPopover(mode, idx) {
       const inpId = mode === 'modal' ? `modalOilNameInp_${idx}` : `oilNameInp_${idx}`;
@@ -6495,11 +6754,19 @@
     }
     function handleOilSuggestBlur() {
       setTimeout(() => {
-        if (oilSuggestState && document.activeElement !== oilSuggestState.inputEl) {
+        const pop = document.getElementById('oilSuggestPopover');
+        const ae = document.activeElement;
+        if (pop && ae && pop.contains(ae)) return;
+        if (oilSuggestState && ae !== oilSuggestState.inputEl) {
           hideOilSuggestPopover();
         }
-      }, 150);
+      }, 180);
     }
+    document.addEventListener('click', (e) => {
+      if (oilSuggestState && !e.target.closest('#oilSuggestPopover') && e.target !== oilSuggestState.inputEl && !e.target.closest('button[title="Show All Oils"]')) {
+        hideOilSuggestPopover();
+      }
+    });
 
     /* === Persistent Language Switcher (Hinglish default / English) === */
     const LANG_KEY = 'pump_ledger_lang_v1';
@@ -6578,6 +6845,8 @@
       ['नया Party नाम जोड़ें...', 'Add new Party name...'],
       ['नया DSM नाम जोड़ें...', 'Add new DSM name...'],
       ['सर्च या नया DSM जोड़ें...', 'Search or Add DSM...'],
+      ['Point सर्च करें...', 'Search Point...'],
+      ['Oil सर्च करें...', 'Search Oil...'],
       ['नया DSM जोड़ें...', 'Add new DSM...'],
       ['जैसे Cash, UPI, Paytm, HDFC, SBI...', 'e.g. Cash, UPI, Paytm, HDFC, SBI...'],
       ['Credit / Exp हिसाब', 'Credit / Exp Details'],
@@ -6635,6 +6904,26 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') { hideExpSuggestPopover(); hideOilSuggestPopover(); hideNozzlePointPopover(); hideNozzleDsmPopover(); }
     });
+
+    function closeAllPopoversOnOutsideScroll(e) {
+      const t = e.target;
+      if (t && t.closest && t.closest('#nozzleDsmPopover, #nozzlePointPopover, #oilSuggestPopover, #expSuggestPopover')) {
+        return;
+      }
+      const anyOpen =
+        document.getElementById('nozzleDsmPopover')?.classList.contains('show') ||
+        document.getElementById('nozzlePointPopover')?.classList.contains('show') ||
+        document.getElementById('oilSuggestPopover')?.classList.contains('show') ||
+        document.getElementById('expSuggestPopover')?.classList.contains('show');
+      if (anyOpen) {
+        hideExpSuggestPopover();
+        hideOilSuggestPopover();
+        hideNozzlePointPopover();
+        hideNozzleDsmPopover();
+      }
+    }
+    window.addEventListener('scroll', closeAllPopoversOnOutsideScroll, { passive: true, capture: true });
+    document.addEventListener('wheel', closeAllPopoversOnOutsideScroll, { passive: true, capture: true });
 
     // Stop mouse wheel scroll from changing focused number inputs
     document.addEventListener('wheel', () => {
