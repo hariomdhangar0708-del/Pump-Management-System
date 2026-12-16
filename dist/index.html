@@ -6711,8 +6711,44 @@ window.addEventListener('DOMContentLoaded', async () => {
           { title: 'Pump Ledger Update', kind: 'info' }
         );
         if (yes) {
-          await update.downloadAndInstall();
-          await window.__TAURI__.process.relaunch();
+          const toast = document.createElement('div');
+          toast.id = 'tauriUpdateToast';
+          toast.style.cssText = 'position:fixed;right:18px;bottom:18px;z-index:999999;background:#0f172a;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,0.28);border:1px solid #334155;';
+          toast.textContent = `Downloading update v${update.version}...`;
+          document.body.appendChild(toast);
+
+          let downloaded = 0;
+          let contentLength = 0;
+          try {
+            await update.downloadAndInstall((event) => {
+              if (!event || !event.event) return;
+              if (event.event === 'Started') {
+                contentLength = (event.data && event.data.contentLength) || 0;
+                toast.textContent = `Downloading update v${update.version}... 0%`;
+              } else if (event.event === 'Progress') {
+                downloaded += (event.data && event.data.chunkLength) || 0;
+                if (contentLength > 0) {
+                  const pct = Math.min(100, Math.round((downloaded / contentLength) * 100));
+                  toast.textContent = `Downloading update v${update.version}... ${pct}%`;
+                } else {
+                  const mb = (downloaded / (1024 * 1024)).toFixed(1);
+                  toast.textContent = `Downloading update v${update.version}... ${mb} MB`;
+                }
+              } else if (event.event === 'Finished') {
+                toast.textContent = `Installing v${update.version}... Restarting app`;
+              }
+            });
+            await window.__TAURI__.process.relaunch();
+          } catch (installErr) {
+            toast.remove();
+            console.error('Update download/install failed:', installErr);
+            const msg = `Update v${update.version} failed to download or install.\n\nDetails: ${installErr && installErr.message ? installErr.message : String(installErr)}`;
+            if (window.__TAURI__.dialog && typeof window.__TAURI__.dialog.message === 'function') {
+              await window.__TAURI__.dialog.message(msg, { title: 'Pump Ledger Update Error', kind: 'error' });
+            } else {
+              alert(msg);
+            }
+          }
         }
       }
     }
