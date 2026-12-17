@@ -228,12 +228,12 @@
       display: none;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 5px 14px;
+      gap: 12px;
+      padding: 5px 22px;
       background: #ffffff;
       border-bottom: 1.5px solid #cbd5e1;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.10);
-      min-height: 36px;
+      min-height: 38px;
     }
     .slim-sticky-bar.show {
       display: flex;
@@ -241,18 +241,18 @@
     .slim-tabs {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       flex-wrap: nowrap;
       flex-shrink: 0;
     }
     .slim-tab {
-      padding: 4px 10px;
+      padding: 5px 11px;
       border-radius: 5px;
       border: 1px solid var(--border);
       background: #fff;
       color: #111827;
       font-weight: 700;
-      font-size: 11.5px;
+      font-size: 12px;
       cursor: pointer;
       white-space: nowrap;
       line-height: 1.25;
@@ -265,11 +265,27 @@
     #slim-tab-party.active { background: #d97706; color: #fff; border-color: #d97706; }
     #slim-tab-masterlist { background: #f5f3ff; color: #5b21b6; border-color: #c4b5fd; }
     #slim-tab-masterlist.active { background: #7c3aed; color: #fff; border-color: #7c3aed; }
+    .slim-shift-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 1 auto;
+      min-width: 0;
+    }
+    .slim-shift-select {
+      font-size: 12px;
+      font-weight: 800;
+      border-radius: 6px;
+      padding: 3px 8px;
+      cursor: pointer;
+      max-width: 240px;
+      outline: none;
+    }
     .slim-totals {
       display: flex;
       align-items: center;
-      gap: 6px;
-      font-size: 11.5px;
+      gap: 7px;
+      font-size: 12.5px;
       font-weight: 700;
       color: #334155;
       white-space: nowrap;
@@ -283,19 +299,84 @@
       background: #eff6ff;
       border: 1.5px solid #2563eb;
       border-radius: 5px;
-      padding: 2px 7px;
+      padding: 3px 9px;
+      font-size: 13px;
       font-weight: 800;
     }
-    @media (max-width: 780px) {
+    @media (max-width: 980px) {
       .slim-sticky-bar {
         flex-wrap: wrap;
-        padding: 4px 8px;
-        gap: 4px;
+        padding: 4px 10px;
+        gap: 5px;
       }
+      .slim-shift-wrap { order: 2; }
       .slim-totals {
-        font-size: 10.5px;
+        order: 3;
+        font-size: 11px;
         width: 100%;
       }
+      .slim-tot-final { font-size: 11.5px; padding: 2px 7px; }
+    }
+
+    /* Colorful Add buttons & Oil Products pill */
+    .btn-add-colorful {
+      background: #ecfdf5 !important;
+      color: #065f46 !important;
+      border: 1px solid #6ee7b7 !important;
+      font-weight: 800 !important;
+    }
+    .btn-add-colorful:hover {
+      background: #d1fae5 !important;
+      border-color: #34d399 !important;
+    }
+    .btn-oil-products {
+      background: #f5f3ff !important;
+      color: #5b21b6 !important;
+      border: 1px solid #c4b5fd !important;
+      font-weight: 700 !important;
+    }
+    .btn-oil-products:hover {
+      background: #ede9fe !important;
+      border-color: #a78bfa !important;
+    }
+
+    /* Body scroll lock when Oil entry modal is open */
+    body.modal-open-lock {
+      overflow: hidden !important;
+    }
+
+    /* Direction-aware floating Scroll Up/Down button (visible only while scrolling) */
+    .scroll-dir-fab {
+      position: fixed;
+      right: 18px;
+      bottom: 20px;
+      z-index: 43;
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: 1.5px solid #2563eb;
+      background: #1d4ed8;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(6px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .scroll-dir-fab.show {
+      opacity: 0.94;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+    .scroll-dir-fab:hover {
+      opacity: 1;
+      background: #1e40af;
     }
 
     /* Oil Group Expand / Collapse Row */
@@ -973,7 +1054,7 @@
       body.printing-parcha .parcha-denom-print { display: block !important; }
       body.printing-dsm-credit > *:not(#dsmCreditPrintHost) { display: none !important; }
       body.printing-dsm-credit #dsmCreditPrintHost { display: block !important; }
-      .topbar, .slim-sticky-bar, .nav-tabs, .btn, .btn-del, .drawer, .overlay, .modal-wrap, .toast-banner, .master-page-wrap { display: none !important; }
+      .topbar, .slim-sticky-bar, .scroll-dir-fab, .nav-tabs, .btn, .btn-del, .drawer, .overlay, .modal-wrap, .toast-banner, .master-page-wrap { display: none !important; }
       body { background: #fff; }
       .card-box { border: 1px solid #000; overflow: visible !important; }
       .table-wrap { overflow: visible !important; max-height: none !important; }
@@ -1020,8 +1101,12 @@
       <button type="button" class="slim-tab" id="slim-tab-party" onclick="switchTab('party')">📋 Credit</button>
       <button type="button" class="slim-tab" id="slim-tab-masterlist" onclick="switchTab('masterlist')">📋 Master</button>
     </div>
+    <div class="slim-shift-wrap">
+      <select id="slimShiftName" class="slim-shift-select" title="Shift बदलें" onchange="switchShiftFromDropdown(this.value)"></select>
+    </div>
     <div class="slim-totals" id="slimStickyTotals"></div>
   </div>
+  <button type="button" id="scrollDirFab" class="scroll-dir-fab" title="स्क्रॉल करें" onclick="onScrollDirFabClick()">↓</button>
 
   <!-- Main Content -->
   <div class="main-wrap" id="mainWrap">
@@ -1784,11 +1869,24 @@
       return { grossL, netL, amount };
     }
 
+    function isOilReadMode(o) {
+      if (!o) return false;
+      const openNum = parseFloat(o.open) || 0;
+      const hasClose = o.close !== '' && o.close !== null && o.close !== undefined && (parseFloat(o.close) || 0) !== 0;
+      return openNum !== 0 || hasClose;
+    }
+
     function calcOilItem(o) {
-      const open = parseFloat(o.open) || 0;
-      const hasClose = o.close !== '' && o.close !== null && o.close !== undefined;
-      const close = hasClose ? (parseFloat(o.close) || 0) : 0;
-      const q = hasClose ? Math.max(0, open - close) : 0;
+      const readMode = isOilReadMode(o);
+      let q = 0;
+      if (readMode) {
+        const open = parseFloat(o.open) || 0;
+        const hasClose = o.close !== '' && o.close !== null && o.close !== undefined;
+        const close = hasClose ? (parseFloat(o.close) || 0) : 0;
+        q = hasClose ? Math.max(0, open - close) : 0;
+      } else {
+        q = Math.max(0, parseFloat(o.qty) || 0);
+      }
       const autoAmt = q * (parseFloat(o.rate) || 0);
       const amt = (o.customAmount !== null && o.customAmount !== undefined && o.customAmount !== '') ? (parseFloat(o.customAmount) || 0) : autoAmt;
       return { q, amt };
@@ -2175,7 +2273,7 @@
                 <button type="button" class="btn btn-sm btn-light" style="padding:1px 6px; font-size:11px;" title="ऊपर ले जाएं" onclick="moveFuelSection('${escAttr(key).replace(/'/g, "\\'")}', -1)" ${secIdx === 0 ? 'disabled' : ''}>⬆️</button>
                 <button type="button" class="btn btn-sm btn-light" style="padding:1px 6px; font-size:11px;" title="नीचे ले जाएं" onclick="moveFuelSection('${escAttr(key).replace(/'/g, "\\'")}', 1)" ${secIdx === fuelListAll.length - 1 ? 'disabled' : ''}>⬇️</button>
               </div>
-              <button type="button" class="btn btn-sm btn-light" onclick="addNozzle('${escAttr(key)}')">+ Add Nozzle</button>
+              <button type="button" class="btn btn-sm btn-add-colorful" onclick="addNozzle('${escAttr(key)}')">+ Add Nozzle</button>
             </div>
             <div class="table-wrap">
               <table class="ledger-table sales-sticky-table">
@@ -2266,9 +2364,9 @@
                   : `<button type="button" onclick="openOilDsmPopover(${idx}, this)" title="DSM चुनें या नया जोड़ें" style="width:100%; padding:5px 6px; border:1px solid #cbd5e1; border-radius:4px; font-size:13px; font-weight:600; color:${o.dsm ? '#111827' : '#4b5563'}; background:#fff; display:flex; align-items:center; justify-content:space-between; gap:4px; text-align:left; cursor:pointer;"><span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${o.dsm ? escAttr(o.dsm) : '-- Select DSM --'}</span><span style="font-size:10px; color:#475569; flex-shrink:0;">▾</span></button>`
                 }
               </td>
-              <td class="col-read"><input type="number" step="0.01" style="text-align:center;" value="${parseFloat(o.open) || 0}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOil(${idx}, 'open', this.value)" /></td>
-              <td class="col-read"><input type="number" step="0.01" data-allow-empty="1" placeholder="0" style="text-align:center;" value="${escAttr(closeValAttr)}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOil(${idx}, 'close', this.value)" /></td>
-              <td class="col-net" id="oilQty-${idx}">${fmtQty(q)}</td>
+              <td class="col-read"><input type="number" step="0.01" data-allow-empty="1" id="oilOpenInp-${idx}" placeholder="—" style="text-align:center;" value="${isOilReadMode(o) ? (parseFloat(o.open) || 0) : ''}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOil(${idx}, 'open', this.value)" /></td>
+              <td class="col-read"><input type="number" step="0.01" data-allow-empty="1" id="oilCloseInp-${idx}" placeholder="—" style="text-align:center;" value="${isOilReadMode(o) ? escAttr(closeValAttr) : ''}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOil(${idx}, 'close', this.value)" /></td>
+              <td class="col-net"><input type="number" step="0.01" data-allow-empty="1" id="oilQty-${idx}" placeholder="0" ${isOilReadMode(o) ? 'readonly title="Opening - Closing से अपने-आप कैलकुलेट (लॉक)" style="text-align:center; background:#f1f5f9; color:#475569; cursor:not-allowed; font-weight:700;" value="' + fmtQty(q) + '"' : 'title="सीधे Qty लिखें (Opening/Closing खाली है)" style="text-align:center; font-weight:700;" value="' + (q > 0 ? q : '') + '"'} onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOil(${idx}, 'qty', this.value)" /></td>
               <td class="col-rate"><input type="number" step="0.01" style="text-align:center;" id="oilRateInp-${idx}" value="${parseFloat(o.rate) || 0}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOil(${idx}, 'rate', this.value)" /></td>
               <td class="col-amt"><input type="number" step="0.01" style="text-align:right;" id="oilAmtInp-${idx}" value="${amt.toFixed(2)}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOilCustomAmount(${idx}, this.value)" /></td>
               <td class="col-del"><button type="button" class="btn-del" onclick="deleteOil(${idx})">🗑️</button></td>
@@ -2339,9 +2437,9 @@
                   ${o.fromNozzle ? '<span style="font-size:10px; flex-shrink:0;">🔒</span>' : ''}
                 </div>
               </td>
-              <td class="col-read"><input type="number" step="0.01" style="text-align:center;" value="${parseFloat(o.open) || 0}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOil(${realIdx}, 'open', this.value)" /></td>
-              <td class="col-read"><input type="number" step="0.01" data-allow-empty="1" placeholder="0" style="text-align:center;" value="${escAttr(closeValAttr)}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOil(${realIdx}, 'close', this.value)" /></td>
-              <td class="col-net" id="oilQty-${realIdx}">${fmtQty(q)}</td>
+              <td class="col-read"><input type="number" step="0.01" data-allow-empty="1" id="oilOpenInp-${realIdx}" placeholder="—" style="text-align:center;" value="${isOilReadMode(o) ? (parseFloat(o.open) || 0) : ''}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOil(${realIdx}, 'open', this.value)" /></td>
+              <td class="col-read"><input type="number" step="0.01" data-allow-empty="1" id="oilCloseInp-${realIdx}" placeholder="—" style="text-align:center;" value="${isOilReadMode(o) ? escAttr(closeValAttr) : ''}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOil(${realIdx}, 'close', this.value)" /></td>
+              <td class="col-net"><input type="number" step="0.01" data-allow-empty="1" id="oilQty-${realIdx}" placeholder="0" ${isOilReadMode(o) ? 'readonly title="Opening - Closing से अपने-आप कैलकुलेट (लॉक)" style="text-align:center; background:#f1f5f9; color:#475569; cursor:not-allowed; font-weight:700;" value="' + fmtQty(q) + '"' : 'title="सीधे Qty लिखें (Opening/Closing खाली है)" style="text-align:center; font-weight:700;" value="' + (q > 0 ? q : '') + '"'} onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOil(${realIdx}, 'qty', this.value)" /></td>
               <td class="col-rate"><input type="number" step="0.01" style="text-align:center;" id="oilRateInp-${realIdx}" value="${parseFloat(o.rate) || 0}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOil(${realIdx}, 'rate', this.value)" /></td>
               <td class="col-amt"><input type="number" step="0.01" style="text-align:right;" id="oilAmtInp-${realIdx}" value="${amt.toFixed(2)}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOilCustomAmount(${realIdx}, this.value)" /></td>
               <td class="col-del"><button type="button" class="btn-del" onclick="deleteOil(${realIdx})">🗑️</button></td>
@@ -2354,7 +2452,7 @@
             <td></td>
             <td></td>
             <td colspan="8" style="text-align:left;">
-              <button type="button" class="btn btn-sm btn-light" style="padding:3px 9px; font-size:11.5px;" onclick="addOilToGroup('${grp.ptVal}', '${safeDsmAttr}', ${locked ? 'true' : 'false'})">+ Add Product</button>
+              <button type="button" class="btn btn-sm btn-add-colorful" style="padding:3px 9px; font-size:11.5px;" onclick="addOilToGroup('${grp.ptVal}', '${safeDsmAttr}', ${locked ? 'true' : 'false'})">+ Add Product</button>
             </td>
           </tr>
         `;
@@ -2365,11 +2463,11 @@
         <datalist id="oilMasterDatalist">${oilMasterDatalist}</datalist>
         <div class="card-box">
           <div class="card-head">
-            <div class="card-head-title">🛢️ Oil &amp; Lubricants Sales</div>
-            <div style="display:flex; align-items:center; gap:6px;">
-              <button type="button" class="btn btn-sm btn-light" onclick="openOilMasterFullPage()" title="Master Setup → Oil &amp; Lubricants खोलें">🛢️ Oil Products</button>
-              <button type="button" class="btn btn-sm btn-light" onclick="addOil()">+ Add Item</button>
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <div class="card-head-title">🛢️ Oil &amp; Lubricants Sales</div>
+              <button type="button" class="btn btn-sm btn-oil-products" onclick="openOilMasterFullPage()" title="Master Setup → Oil &amp; Lubricants खोलें">🛢️ Oil Products</button>
             </div>
+            <button type="button" class="btn btn-sm btn-add-colorful" onclick="addOil()">+ Add Item</button>
           </div>
           <div class="table-wrap">
             <table class="ledger-table sales-sticky-table">
@@ -2438,7 +2536,18 @@
         oilTotal += amt;
         const qEl = document.getElementById(`oilQty-${idx}`);
         const amtInp = document.getElementById(`oilAmtInp-${idx}`);
-        if (qEl) qEl.textContent = fmtQty(q);
+        if (qEl) {
+          const readMode = isOilReadMode(o);
+          if (qEl.tagName === 'INPUT') {
+            qEl.readOnly = readMode;
+            qEl.style.background = readMode ? '#f1f5f9' : '#fff';
+            qEl.style.color = readMode ? '#475569' : '#111827';
+            qEl.style.cursor = readMode ? 'not-allowed' : 'text';
+            if (document.activeElement !== qEl) qEl.value = readMode ? fmtQty(q) : (q > 0 ? q : '');
+          } else {
+            qEl.textContent = fmtQty(q);
+          }
+        }
         if (amtInp && document.activeElement !== amtInp) amtInp.value = amt.toFixed(2);
       });
       buildSortedOilGroups().forEach(grp => {
@@ -2766,25 +2875,22 @@
       const modes = state.paymentModes || ['Cash', 'Credit', 'UPI', 'UFill', 'POS', 'Wallet / Fleet Card', 'Bank Transfer', 'Cheque'];
 
       const rowsHtml = (state.partyRows || []).map((row, idx) => {
-        const partyOpts = `<option value="">-- Select Party --</option>` + (state.partyList || []).map(p =>
-          `<option value="${escAttr(p)}" ${row.party === p ? 'selected' : ''}>${escAttr(p)}</option>`
-        ).join('');
-
-        const modeOpts = modes.map(m =>
-          `<option value="${escAttr(m)}" ${row.mode === m ? 'selected' : ''}>${escAttr(m)}</option>`
-        ).join('') + `<option value="Other" ${row.mode === 'Other' ? 'selected' : ''}>Other (Write Custom)</option>`;
-
-        const customBox = row.mode === 'Other'
-          ? `<input type="text" style="margin-top:4px;" placeholder="Enter Custom Mode..." value="${escAttr(row.customMode)}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updatePartyRow(${idx}, 'customMode', this.value)" />`
-          : '';
+        const curModeDisplay = (row.mode === 'Other' && row.customMode) ? row.customMode : (row.mode || '');
 
         return `
           <tr>
             <td class="col-sn">${idx + 1}</td>
-            <td style="min-width:155px;"><select onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="updatePartyRow(${idx}, 'party', this.value)">${partyOpts}</select></td>
-            <td style="min-width:155px;">
-              <select onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="updatePartyMode(${idx}, this.value)">${modeOpts}</select>
-              ${customBox}
+            <td style="min-width:165px;">
+              <button type="button" onclick="openPartyMetaPopover('party', ${idx}, this)" title="Party चुनें या नई जोड़ें" style="width:100%; padding:5px 7px; border:1px solid #cbd5e1; border-radius:4px; font-size:13px; font-weight:600; color:${row.party ? '#111827' : '#4b5563'}; background:#fff; display:flex; align-items:center; justify-content:space-between; gap:4px; text-align:left; cursor:pointer;">
+                <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${row.party ? escAttr(row.party) : '-- Select Party --'}</span>
+                <span style="font-size:10px; color:#475569; flex-shrink:0;">▾</span>
+              </button>
+            </td>
+            <td style="min-width:165px;">
+              <button type="button" onclick="openPartyMetaPopover('mode', ${idx}, this)" title="Payment Mode चुनें या नया जोड़ें" style="width:100%; padding:5px 7px; border:1px solid #cbd5e1; border-radius:4px; font-size:13px; font-weight:600; color:${curModeDisplay ? '#111827' : '#4b5563'}; background:#fff; display:flex; align-items:center; justify-content:space-between; gap:4px; text-align:left; cursor:pointer;">
+                <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${curModeDisplay ? escAttr(curModeDisplay) : '-- Payment Mode --'}</span>
+                <span style="font-size:10px; color:#475569; flex-shrink:0;">▾</span>
+              </button>
             </td>
             <td style="width:115px;"><input type="number" step="0.01" style="text-align:center;" value="${row.amount}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updatePartyRow(${idx}, 'amount', this.value)" /></td>
             <td><input type="text" value="${escAttr(row.remark)}" placeholder="Slip / Vehicle No." onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updatePartyRow(${idx}, 'remark', this.value)" /></td>
@@ -2799,7 +2905,7 @@
         <div class="card-box">
           <div class="card-head">
             <div class="card-head-title">📒 Party Deposit &amp; Credit Ledger</div>
-            <button type="button" class="btn btn-sm btn-light" onclick="addPartyRow()">+ Add Party Entry</button>
+            <button type="button" class="btn btn-sm btn-add-colorful" onclick="addPartyRow()">+ Add Party Entry</button>
           </div>
           <div class="table-wrap">
             <table class="ledger-table sales-sticky-table">
@@ -3136,12 +3242,18 @@
         item.close = val === '' ? '' : (parseFloat(val) || 0);
         item.customAmount = null;
         item.qty = calcOilItem(item).q;
+      } else if (field === 'open') {
+        item.open = val === '' ? '' : (parseFloat(val) || 0);
+        item.customAmount = null;
+        item.qty = calcOilItem(item).q;
+      } else if (field === 'qty') {
+        item.open = '';
+        item.close = '';
+        item.qty = val === '' ? 0 : Math.max(0, parseFloat(val) || 0);
+        item.customAmount = null;
       } else {
         item[field] = parseFloat(val) || 0;
         item.customAmount = null;
-        if (field === 'open') {
-          item.qty = calcOilItem(item).q;
-        }
       }
       persistOnly();
       refreshSalesNumbersOnly();
@@ -3757,6 +3869,7 @@
       const extra = document.getElementById('modalHeaderExtra');
       if (extra) extra.innerHTML = '';
       hideExpSuggestPopover();
+      document.body.classList.remove('modal-open-lock');
       document.getElementById('modalWrap').classList.remove('show');
       renderAll();
     }
@@ -4845,6 +4958,14 @@
         `<option value="__FULL_DAY__">📊 Full Day Report (24 Hr)</option>`;
       sel.value = viewingFullDay ? '__FULL_DAY__' : (state.meta.shift || shifts[0]);
       applyShiftSelectHighlight(sel);
+      const slimSel = document.getElementById('slimShiftName');
+      if (slimSel) {
+        slimSel.innerHTML = sel.innerHTML;
+        slimSel.value = sel.value;
+        applyShiftSelectHighlight(slimSel);
+        slimSel.style.padding = '3px 8px';
+        slimSel.style.fontSize = '12px';
+      }
     }
 
     function applyShiftSelectHighlight(sel) {
@@ -6305,9 +6426,9 @@
                     <button type="button" tabindex="-1" title="Show All Oils" style="position:absolute; right:3px; border:none; background:transparent; cursor:pointer; font-size:12px; color:#64748b; padding:2px 4px; width:auto;" onmousedown="event.preventDefault(); toggleOilSuggestPopover('modal', ${realIdx})">▾</button>
                   </div>
                 </td>
-                <td style="padding:4px; width:72px;"><input type="number" step="0.01" style="width:100%; text-align:center; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700;" value="${parseFloat(o.open) || 0}" oninput="updateModalOil(${realIdx}, 'open', this.value)" /></td>
-                <td style="padding:4px; width:72px;"><input type="number" step="0.01" data-allow-empty="1" placeholder="0" style="width:100%; text-align:center; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700;" value="${escAttr(closeVal)}" oninput="updateModalOil(${realIdx}, 'close', this.value)" /></td>
-                <td style="padding:4px; text-align:center; font-weight:800; color:#0369a1;" id="mOilQty_${realIdx}">${fmtQty(q)}</td>
+                <td style="padding:4px; width:72px;"><input type="number" step="0.01" data-allow-empty="1" placeholder="—" style="width:100%; text-align:center; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700;" value="${isOilReadMode(o) ? (parseFloat(o.open) || 0) : ''}" oninput="updateModalOil(${realIdx}, 'open', this.value)" /></td>
+                <td style="padding:4px; width:72px;"><input type="number" step="0.01" data-allow-empty="1" placeholder="—" style="width:100%; text-align:center; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700;" value="${isOilReadMode(o) ? escAttr(closeVal) : ''}" oninput="updateModalOil(${realIdx}, 'close', this.value)" /></td>
+                <td style="padding:4px; width:70px;"><input type="number" step="0.01" data-allow-empty="1" id="mOilQty_${realIdx}" placeholder="0" ${isOilReadMode(o) ? 'readonly style="width:100%; text-align:center; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:800; color:#475569; background:#f1f5f9; cursor:not-allowed;" value="' + fmtQty(q) + '"' : 'style="width:100%; text-align:center; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:800; color:#0369a1;" value="' + (q > 0 ? q : '') + '"'} oninput="updateModalOil(${realIdx}, 'qty', this.value)" /></td>
                 <td style="padding:4px; width:72px;"><input type="number" step="0.01" id="mOilRate_${realIdx}" style="width:100%; text-align:center; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700;" value="${parseFloat(o.rate) || 0}" oninput="updateModalOil(${realIdx}, 'rate', this.value)" /></td>
                 <td style="padding:4px; width:86px;"><input type="number" step="0.01" id="mOilAmt_${realIdx}" style="width:100%; text-align:right; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700;" value="${amt.toFixed(2)}" oninput="updateModalOilCustomAmt(${realIdx}, this.value)" /></td>
                 <td style="padding:4px; text-align:center;"><button type="button" class="btn-del" onclick="deleteModalOil(${realIdx}, '${escAttr(dsmName).replace(/'/g, "\\'")}', ${defaultPt})">🗑️</button></td>
@@ -6339,10 +6460,11 @@
           </table>
         </div>
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding-top:4px; border-top:1px solid #e5e7eb;">
-          <button type="button" class="btn btn-sm btn-light" onclick="addModalOilItem('${escAttr(dsmName).replace(/'/g, "\\'")}', ${parseInt(defaultPt, 10) || 1})">+ Add Oil</button>
+          <button type="button" class="btn btn-sm btn-add-colorful" onclick="addModalOilItem('${escAttr(dsmName).replace(/'/g, "\\'")}', ${parseInt(defaultPt, 10) || 1})">+ Add Oil</button>
           <button type="button" class="btn btn-save" onclick="closeModal()">✅ Save &amp; Done</button>
         </div>
       `;
+      document.body.classList.add('modal-open-lock');
       document.getElementById('modalWrap').classList.add('show'); applyLanguageToDom();
     }
 
@@ -6353,7 +6475,18 @@
       o.qty = q;
       const qEl = document.getElementById(`mOilQty_${realIdx}`);
       const amtInp = document.getElementById(`mOilAmt_${realIdx}`);
-      if (qEl) qEl.textContent = fmtQty(q);
+      if (qEl) {
+        const readMode = isOilReadMode(o);
+        if (qEl.tagName === 'INPUT') {
+          qEl.readOnly = readMode;
+          qEl.style.background = readMode ? '#f1f5f9' : '#fff';
+          qEl.style.color = readMode ? '#475569' : '#0369a1';
+          qEl.style.cursor = readMode ? 'not-allowed' : 'text';
+          if (document.activeElement !== qEl) qEl.value = readMode ? fmtQty(q) : (q > 0 ? q : '');
+        } else {
+          qEl.textContent = fmtQty(q);
+        }
+      }
       if (amtInp && document.activeElement !== amtInp) amtInp.value = amt.toFixed(2);
       refreshAllNozzleOilButtons();
     }
@@ -6382,11 +6515,21 @@
       } else if (field === 'close') {
         item.close = val === '' ? '' : (parseFloat(val) || 0);
         item.customAmount = null;
+        item.qty = calcOilItem(item).q;
+      } else if (field === 'open') {
+        item.open = val === '' ? '' : (parseFloat(val) || 0);
+        item.customAmount = null;
+        item.qty = calcOilItem(item).q;
+      } else if (field === 'qty') {
+        item.open = '';
+        item.close = '';
+        item.qty = val === '' ? 0 : Math.max(0, parseFloat(val) || 0);
+        item.customAmount = null;
       } else {
         item[field] = parseFloat(val) || 0;
         item.customAmount = null;
+        item.qty = calcOilItem(item).q;
       }
-      item.qty = calcOilItem(item).q;
       persistOnly();
       refreshModalOilRow(realIdx);
       refreshSalesNumbersOnly();
@@ -7357,24 +7500,180 @@
     }
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') { hideExpSuggestPopover(); hideOilSuggestPopover(); hideNozzlePointPopover(); hideNozzleDsmPopover(); }
+      if (e.key === 'Escape') { hideExpSuggestPopover(); hideOilSuggestPopover(); hideNozzlePointPopover(); hideNozzleDsmPopover(); hidePartyMetaPopover(); }
     });
+
+    /* Party Deposit Search + + Add Popover (Party Name & Payment Mode) */
+    let partyMetaPopState = null;
+    function ensurePartyMetaPopover() {
+      let pop = document.getElementById('partyMetaPopover');
+      if (!pop) {
+        pop = document.createElement('div');
+        pop.id = 'partyMetaPopover';
+        pop.className = 'oil-suggest-popover';
+        pop.style.zIndex = '328';
+        pop.style.maxHeight = 'none';
+        pop.style.overflowY = 'visible';
+        pop.addEventListener('mousedown', (e) => { e.stopPropagation(); });
+        document.body.appendChild(pop);
+      }
+      return pop;
+    }
+    function hidePartyMetaPopover() {
+      const pop = document.getElementById('partyMetaPopover');
+      if (pop) pop.classList.remove('show');
+      partyMetaPopState = null;
+    }
+    function getPartyMetaList(type) {
+      if (type === 'party') return Array.isArray(state.partyList) ? state.partyList : (state.partyList = []);
+      if (!Array.isArray(state.paymentModes) || !state.paymentModes.length) {
+        state.paymentModes = ['Cash', 'Credit', 'UPI', 'UFill', 'POS', 'Wallet / Fleet Card', 'Bank Transfer', 'Cheque'];
+      }
+      return state.paymentModes;
+    }
+    function renderPartyMetaPopoverItems(query) {
+      if (!partyMetaPopState) return '';
+      const { type, idx } = partyMetaPopState;
+      const list = getPartyMetaList(type);
+      const q = String(query || '').trim().toLowerCase();
+      const row = (state.partyRows || [])[idx] || {};
+      const curVal = type === 'party' ? (row.party || '') : ((row.mode === 'Other' && row.customMode) ? row.customMode : (row.mode || ''));
+      const filtered = list.filter(x => !q || String(x).toLowerCase().includes(q));
+      const clearBtn = (type === 'party' && !q)
+        ? `<button type="button" class="exp-suggest-item" style="color:#6b7280;" onclick="pickPartyMetaItem('')"><span>-- Select Party --</span></button>`
+        : '';
+      const itemsHtml = filtered.map(x => `
+        <button type="button" class="exp-suggest-item" style="${x === curVal ? 'background:#eff6ff; color:#1d4ed8;' : ''}" onclick="pickPartyMetaItem('${escAttr(x).replace(/'/g, "\'")}')">
+          <span>${escAttr(x)}</span>
+        </button>
+      `).join('');
+      const emptyMsg = (!filtered.length && q)
+        ? `<div style="font-size:11.5px; color:#64748b; padding:6px 8px; font-weight:600;">कोई मैच नहीं — "+ Add" दबाकर नया जोड़ें</div>`
+        : '';
+      return clearBtn + itemsHtml + emptyMsg;
+    }
+    function filterPartyMetaPopover(q) {
+      const wrap = document.getElementById('partyMetaListWrap');
+      if (wrap) wrap.innerHTML = renderPartyMetaPopoverItems(q);
+    }
+    function pickPartyMetaItem(val) {
+      if (!partyMetaPopState) return;
+      const { type, idx } = partyMetaPopState;
+      if (type === 'party') {
+        updatePartyRow(idx, 'party', val);
+      } else {
+        pushUndoSnapshot();
+        const row = (state.partyRows || [])[idx];
+        if (row) {
+          row.mode = val;
+          row.customMode = '';
+        }
+        persistOnly();
+      }
+      hidePartyMetaPopover();
+      renderTab();
+      renderCards();
+    }
+    function addPartyMetaItem() {
+      if (!partyMetaPopState) return;
+      const inp = document.getElementById('partyMetaSearchInp');
+      const val = String((inp && inp.value) || '').trim();
+      if (!val) return;
+      const { type } = partyMetaPopState;
+      const list = getPartyMetaList(type);
+      const existing = list.find(x => String(x).trim().toLowerCase() === val.toLowerCase());
+      if (existing) {
+        pickPartyMetaItem(existing);
+        return;
+      }
+      pushUndoSnapshot();
+      list.push(val);
+      persistOnly();
+      showToast(`✅ "${val}" Master List में जुड़ गया`);
+      pickPartyMetaItem(val);
+    }
+    function openPartyMetaPopover(type, idx, btnEl) {
+      if (!btnEl) return;
+      if (partyMetaPopState && partyMetaPopState.type === type && partyMetaPopState.idx === idx && document.getElementById('partyMetaPopover')?.classList.contains('show')) {
+        hidePartyMetaPopover();
+        return;
+      }
+      hideExpSuggestPopover(); hideOilSuggestPopover(); hideNozzlePointPopover(); hideNozzleDsmPopover();
+      partyMetaPopState = { type, idx, btnEl };
+      const pop = ensurePartyMetaPopover();
+      const rect = btnEl.getBoundingClientRect();
+      pop.style.left = Math.min(rect.left, window.innerWidth - 285) + 'px';
+      pop.style.top = Math.min(rect.bottom + 4, window.innerHeight - 280) + 'px';
+      pop.style.width = Math.max(250, rect.width) + 'px';
+      const ph = type === 'party' ? 'सर्च या नई Party जोड़ें...' : 'सर्च या नया Mode जोड़ें...';
+      pop.innerHTML = `
+        <div style="display:flex; gap:5px; align-items:center; margin-bottom:5px; padding-bottom:6px; border-bottom:1px dashed #cbd5e1;">
+          <input type="text" id="partyMetaSearchInp" placeholder="${ph}" autocomplete="off" style="flex:1; min-width:0; padding:4px 7px; border:1px solid #cbd5e1; border-radius:5px; font-size:12px; font-weight:700;" oninput="filterPartyMetaPopover(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault(); addPartyMetaItem();}" />
+          <button type="button" class="btn btn-sm btn-new" style="padding:4px 8px; font-size:11.5px;" onclick="addPartyMetaItem()">+ Add</button>
+        </div>
+        <div id="partyMetaListWrap" style="display:flex; flex-direction:column; gap:2px; max-height:195px; overflow-y:auto; overscroll-behavior:contain;">
+          ${renderPartyMetaPopoverItems('')}
+        </div>
+      `;
+      pop.classList.add('show');
+      setTimeout(() => { document.getElementById('partyMetaSearchInp')?.focus(); }, 20);
+    }
+    document.addEventListener('click', (e) => {
+      if (partyMetaPopState && !e.target.closest('#partyMetaPopover') && !e.target.closest('button[onclick^="openPartyMetaPopover"]')) {
+        hidePartyMetaPopover();
+      }
+    });
+
+    /* Direction-aware Floating Scroll Up/Down Button (visible ONLY while scrolling) */
+    let lastScrollYPos = window.scrollY || 0;
+    let scrollDirMode = 'down';
+    let scrollFabHideTimer = null;
+    function onScrollDirFabClick() {
+      if (scrollDirMode === 'up') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
+      }
+    }
+    window.addEventListener('scroll', () => {
+      const fab = document.getElementById('scrollDirFab');
+      if (!fab) return;
+      if (typeof masterViewOpen !== 'undefined' && masterViewOpen) {
+        fab.classList.remove('show');
+        return;
+      }
+      const curY = window.scrollY || 0;
+      const diff = curY - lastScrollYPos;
+      if (Math.abs(diff) > 3) {
+        scrollDirMode = diff < 0 ? 'up' : 'down';
+        fab.textContent = scrollDirMode === 'up' ? '↑' : '↓';
+        fab.title = scrollDirMode === 'up' ? 'ऊपर जाएं' : 'नीचे जाएं';
+        fab.classList.add('show');
+        clearTimeout(scrollFabHideTimer);
+        scrollFabHideTimer = setTimeout(() => {
+          fab.classList.remove('show');
+        }, 1800);
+      }
+      lastScrollYPos = curY;
+    }, { passive: true });
 
     function closeAllPopoversOnOutsideScroll(e) {
       const t = e.target;
-      if (t && t.closest && t.closest('#nozzleDsmPopover, #nozzlePointPopover, #oilSuggestPopover, #expSuggestPopover')) {
+      if (t && t.closest && t.closest('#nozzleDsmPopover, #nozzlePointPopover, #oilSuggestPopover, #expSuggestPopover, #partyMetaPopover')) {
         return;
       }
       const anyOpen =
         document.getElementById('nozzleDsmPopover')?.classList.contains('show') ||
         document.getElementById('nozzlePointPopover')?.classList.contains('show') ||
         document.getElementById('oilSuggestPopover')?.classList.contains('show') ||
-        document.getElementById('expSuggestPopover')?.classList.contains('show');
+        document.getElementById('expSuggestPopover')?.classList.contains('show') ||
+        document.getElementById('partyMetaPopover')?.classList.contains('show');
       if (anyOpen) {
         hideExpSuggestPopover();
         hideOilSuggestPopover();
         hideNozzlePointPopover();
         hideNozzleDsmPopover();
+        hidePartyMetaPopover();
       }
     }
     window.addEventListener('scroll', closeAllPopoversOnOutsideScroll, { passive: true, capture: true });
