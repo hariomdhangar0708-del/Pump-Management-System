@@ -351,7 +351,11 @@
       background: #ffffff;
       border: 1.5px solid #cbd5e1;
       border-radius: 10px;
-      overflow: hidden;
+      flex-shrink: 0;
+      overflow: visible;
+    }
+    .denom-clean-top {
+      border-radius: 8px 8px 0 0;
     }
     .denom-clean-top {
       background: #0f172a;
@@ -5572,7 +5576,7 @@
       const ds = calcDenomSummary();
       ds.rows.forEach(r => {
         const amtEl = document.getElementById('denomAmt_' + r.denom);
-        if (amtEl) amtEl.textContent = fmtQtySlip(r.amount);
+        if (amtEl) amtEl.textContent = '₹ ' + fmtQtySlip(r.amount);
       });
       const ntEl = document.getElementById('denomNotesTotal');
       const ftEl = document.getElementById('denomFinalTotal');
@@ -5584,19 +5588,20 @@
         const totalNotes = ds.rows.reduce((sum, r) => sum + (parseInt(r.count, 10) || 0), 0);
         ncEl.textContent = totalNotes;
       }
-      if (matchEl && currentParchaData) {
+      const matchTopEl = document.getElementById('denomMatchBadgeTop');
+      if ((matchEl || matchTopEl) && currentParchaData) {
         const expectedRounded = Math.round(currentParchaData.expectedNetCash || 0);
         const diff = Math.round(ds.finalTotal) - expectedRounded;
-        if (diff === 0) {
-          matchEl.className = 'pill-green';
-          matchEl.textContent = '✅ DSM कुल नेट से बिल्कुल बराबर';
-        } else if (diff < 0) {
-          matchEl.className = 'pill-red';
-          matchEl.textContent = '⚠️ कम (Short): ₹ ' + fmtQtySlip(Math.abs(diff));
-        } else {
-          matchEl.className = 'pill-green';
-          matchEl.textContent = '➕ ज़्यादा (Excess): ₹ ' + fmtQtySlip(diff);
+        let cls = 'pill-green', txt = '✅ DSM कुल नेट से बिल्कुल बराबर';
+        if (diff < 0) {
+          cls = 'pill-red';
+          txt = '⚠️ कम (Short): ₹ ' + fmtQtySlip(Math.abs(diff));
+        } else if (diff > 0) {
+          cls = 'pill-green';
+          txt = '➕ ज़्यादा (Excess): ₹ ' + fmtQtySlip(diff);
         }
+        if (matchEl) { matchEl.className = cls; matchEl.textContent = txt; }
+        if (matchTopEl) { matchTopEl.className = cls; matchTopEl.textContent = txt; }
       }
       const printBox = document.getElementById('parchaDenomPrintArea');
       if (printBox) printBox.innerHTML = buildDenomPrintHtml(ds);
@@ -5706,7 +5711,10 @@
         <div class="parcha-denom-inputs denom-clean-box">
           <div class="denom-clean-top">
             <span style="font-weight:800; font-size:13px;">💵 नोट गिनती (Cash Denomination)</span>
-            <span style="font-size:12px; font-weight:700; color:#fde047;">DSM Net Target: ₹ ${fmtQtySlip(Math.round(data.expectedNetCash))}</span>
+            <span style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span style="font-size:12px; font-weight:700; color:#fde047;">DSM Net Target: ₹ ${fmtQtySlip(Math.round(data.expectedNetCash))}</span>
+              <span id="denomMatchBadgeTop" style="font-size:11.5px;"></span>
+            </span>
           </div>
           <div style="max-width:460px; margin:0 auto; padding:8px 10px 4px;">
             <table class="denom-table ledger-table">
@@ -5732,7 +5740,7 @@
           </div>
         </div>
 
-        <div class="parcha-actions" style="display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end;">
+        <div class="parcha-actions" style="display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; flex-shrink:0; margin-top:6px;">
           <button type="button" class="btn btn-sm btn-light" onclick="downloadParchaJpeg()">💾 Save JPEG</button>
           <button type="button" class="btn btn-sm btn-save" onclick="shareParchaWhatsAppJpeg()">📲 WhatsApp / Share JPEG</button>
           <button type="button" class="btn btn-sm btn-new" onclick="printParchaSlip()">🖨️ Print</button>
