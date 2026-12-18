@@ -9167,5 +9167,158 @@ window.addEventListener('DOMContentLoaded', async () => {
   }
 });
 </script>
+
+<script>
+// Optional Tauri Desktop File-System Storage (Documents/PumpLedgerData/*.json)
+// Runs ONLY inside Tauri Desktop App when tauri-plugin-fs is enabled; browser falls back to localStorage unchanged.
+(function () {
+  const DATA_DIR = 'PumpLedgerData';
+  const FILE_CURRENT = DATA_DIR + '/current_shift.json';
+  const FILE_HISTORY = DATA_DIR + '/shifts_history.json';
+  const FILE_META = DATA_DIR + '/meta_settings.json';
+  const K_CUR = 'pump_ledger_offline_v1';
+  const K_HIST = 'pump_ledger_history_v1';
+  const K_FILES = 'pump_ledger_saved_files_v1';
+  const K_DATE = 'pump_ledger_business_date_v1';
+  const K_LANG = 'pump_ledger_lang_v1';
+  const SYNC_FLAG = '__pump_ledger_disk_synced__';
+
+  function getTauriFS() {
+    const t = window.__TAURI__;
+    if (!t || !t.fs) return null;
+    const fs = t.fs;
+    if (typeof fs.writeTextFile !== 'function' || typeof fs.readTextFile !== 'function') return null;
+    const baseDir = (fs.BaseDirectory && fs.BaseDirectory.Document !== undefined)
+      ? fs.BaseDirectory.Document
+      : 10; // Tauri v2 BaseDirectory.Document
+    return { fs, baseDir };
+  }
+
+  async function ensureDir(api) {
+    try {
+      if (typeof api.fs.exists === 'function') {
+        const ok = await api.fs.exists(DATA_DIR, { baseDir: api.baseDir });
+        if (ok) return;
+      }
+      if (typeof api.fs.mkdir === 'function') {
+        await api.fs.mkdir(DATA_DIR, { baseDir: api.baseDir, recursive: true });
+      }
+    } catch (e) {
+      // Directory may already exist
+    }
+  }
+
+  async function writeDisk(api, relPath, content) {
+    await ensureDir(api);
+    await api.fs.writeTextFile(relPath, content, { baseDir: api.baseDir });
+  }
+
+  async function readDisk(api, relPath) {
+    try {
+      if (typeof api.fs.exists === 'function') {
+        const ok = await api.fs.exists(relPath, { baseDir: api.baseDir });
+        if (!ok) return null;
+      }
+      return await api.fs.readTextFile(relPath, { baseDir: api.baseDir });
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function buildMetaJson() {
+    return JSON.stringify({
+      businessDate: localStorage.getItem(K_DATE) || '',
+      savedFiles: localStorage.getItem(K_FILES) || '[]',
+      lang: localStorage.getItem(K_LANG) || ''
+    }, null, 2);
+  }
+
+  window.addEventListener('DOMContentLoaded', async () => {
+    const api = getTauriFS();
+    if (!api) return; // Not in Tauri or fs plugin not yet enabled
+
+    const timers = {};
+    const scheduleWrite = (key, fn) => {
+      clearTimeout(timers[key]);
+      timers[key] = setTimeout(() => { fn().catch(err => console.warn('Disk sync failed:', err)); }, 350);
+    };
+
+    const origSetItem = Storage.prototype.setItem;
+    const origGetItem = Storage.prototype.getItem;
+
+    // 1. Hydrate from disk if present, otherwise migrate existing localStorage data to disk
+    try {
+      await ensureDir(api);
+      const diskCur = await readDisk(api, FILE_CURRENT);
+      const diskHist = await readDisk(api, FILE_HISTORY);
+      const diskMeta = await readDisk(api, FILE_META);
+
+      const alreadyReloaded = sessionStorage.getItem(SYNC_FLAG) === '1';
+      let needReload = false;
+
+      if (diskCur !== null && diskCur.trim()) {
+        const localCur = origGetItem.call(localStorage, K_CUR) || '';
+        if (!alreadyReloaded && diskCur !== localCur) {
+          try { origSetItem.call(localStorage, K_CUR, diskCur); needReload = true; } catch (e) {}
+        }
+      } else {
+        const localCur = origGetItem.call(localStorage, K_CUR);
+        if (localCur) await writeDisk(api, FILE_CURRENT, localCur);
+      }
+
+      if (diskHist !== null && diskHist.trim()) {
+        const localHist = origGetItem.call(localStorage, K_HIST) || '';
+        if (!alreadyReloaded && diskHist !== localHist) {
+          try { origSetItem.call(localStorage, K_HIST, diskHist); needReload = true; } catch (e) {}
+        }
+      } else {
+        const localHist = origGetItem.call(localStorage, K_HIST);
+        if (localHist) await writeDisk(api, FILE_HISTORY, localHist);
+      }
+
+      if (diskMeta !== null && diskMeta.trim()) {
+        try {
+          const m = JSON.parse(diskMeta);
+          if (!alreadyReloaded) {
+            if (m.businessDate && m.businessDate !== origGetItem.call(localStorage, K_DATE)) { origSetItem.call(localStorage, K_DATE, m.businessDate); needReload = true; }
+            if (m.savedFiles && m.savedFiles !== origGetItem.call(localStorage, K_FILES)) { origSetItem.call(localStorage, K_FILES, m.savedFiles); needReload = true; }
+            if (m.lang && m.lang !== origGetItem.call(localStorage, K_LANG)) { origSetItem.call(localStorage, K_LANG, m.lang); needReload = true; }
+          }
+        } catch (e) {}
+      } else {
+        await writeDisk(api, FILE_META, buildMetaJson());
+      }
+
+      if (needReload) {
+        sessionStorage.setItem(SYNC_FLAG, '1');
+        location.reload();
+        return;
+      }
+      sessionStorage.removeItem(SYNC_FLAG);
+    } catch (initErr) {
+      console.warn('Tauri PumpLedgerData init skipped:', initErr);
+    }
+
+    // 2. Mirror all future saves to Documents/PumpLedgerData/*.json automatically
+    Storage.prototype.setItem = function (k, v) {
+      const strVal = String(v);
+      try {
+        origSetItem.call(this, k, strVal);
+      } catch (quotaErr) {
+        // Even if localStorage hits 5MB quota, keep saving to disk folder safely
+        console.warn('localStorage quota warning for', k, quotaErr);
+      }
+      if (this !== localStorage) return;
+      if (k === K_CUR) {
+        scheduleWrite(K_CUR, () => writeDisk(api, FILE_CURRENT, strVal));
+      } else if (k === K_HIST) {
+        scheduleWrite(K_HIST, () => writeDisk(api, FILE_HISTORY, strVal));
+      } else if (k === K_DATE || k === K_FILES || k === K_LANG) {
+        scheduleWrite('meta', () => writeDisk(api, FILE_META, buildMetaJson()));
+      }
+    };
+  });
+})();
+</script>
 </body>
 </html>
