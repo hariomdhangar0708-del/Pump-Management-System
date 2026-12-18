@@ -1194,12 +1194,13 @@
           <span id="pastDateControls" style="display:none; align-items:center; gap:5px;">
             <span id="pastModeBadge" class="pill-red">🔒 View Only</span>
             <button type="button" class="btn btn-sm btn-light" id="btnEditPastDate" onclick="enablePastDateEdit()">✏️ Edit</button>
+            <button type="button" class="btn btn-sm btn-light" id="btnPropagateReadings" style="display:none; font-weight:700;" onclick="propagateCurrentReadingsForward()" title="Update Opening readings of all later shifts &amp; days">🔄 Carry Forward</button>
             <button type="button" class="btn btn-sm btn-light" onclick="openHistoryModal()">← Back to History</button>
             <button type="button" class="btn btn-sm btn-new" onclick="goToTodayDate()">📅 Go to Today</button>
           </span>
         </div>
         <div class="meta-item">
-          <label>Shift:</label>
+          <label title="Click to open Pump, Shifts &amp; Rates settings" style="cursor:pointer; text-decoration:underline dotted; text-underline-offset:2px;" onclick="masterSetupSubTab='general'; openMasterFullPage();">Shift:</label>
           <select id="shiftName" onchange="switchShiftFromDropdown(this.value)"></select>
         </div>
         <div class="meta-item">
@@ -1243,15 +1244,23 @@
       <button type="button" class="btn btn-sm btn-menu" onclick="toggleDrawer(false)">✕</button>
     </div>
     <div class="drawer-list">
-      <button type="button" class="drawer-btn" onclick="toggleDrawer(false); saveShiftToHistory()">📌 Save Current Shift to History</button>
+      <div style="font-size:10px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.6px; padding:8px 12px 3px;">Data &amp; History</div>
+      <button type="button" class="drawer-btn" onclick="toggleDrawer(false); saveShiftToHistory()">📌 Save Copy to History</button>
       <button type="button" class="drawer-btn" onclick="toggleDrawer(false); openHistoryModal()">📂 Shifts History</button>
+      <div style="font-size:10px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.6px; padding:10px 12px 3px; border-top:1px solid #e5e7eb; margin-top:4px;">Files &amp; Setup</div>
       <button type="button" class="drawer-btn" onclick="toggleDrawer(false); openFilePickerFromComputer()">📂 Open File</button>
       <input type="file" id="importFile" accept=".json" style="display:none" onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="importJsonBackup(event)" />
       <button type="button" class="drawer-btn" onclick="toggleDrawer(false); saveAsNewFile()">💾 Save As</button>
       <button type="button" class="drawer-btn" onclick="toggleDrawer(false); window.print()">🖨️ Print Shift Sheet</button>
       <button type="button" class="drawer-btn" onclick="toggleDrawer(false); openMasterFullPage()">⚙️ Master Setup Settings</button>
     </div>
-    <div style="padding:10px 14px; font-size:11.5px; color:#6b7280; font-weight:600; border-top:1px solid #e5e7eb; margin-top:auto;" id="saveStatus">Offline Auto-Save Active</div>
+    <div style="padding:10px 14px; border-top:1px solid #e5e7eb; margin-top:auto; background:#f8fafc;">
+      <div id="drawerPumpName" style="font-size:11.5px; font-weight:800; color:#1e293b; margin-bottom:3px;"></div>
+      <div style="display:flex; align-items:center; gap:6px; font-size:11.5px; color:#475569; font-weight:600;">
+        <span style="width:7px; height:7px; border-radius:99px; background:#16a34a; display:inline-block; flex-shrink:0;"></span>
+        <span id="saveStatus">Offline Auto-Save Active</span>
+      </div>
+    </div>
   </div>
 
   <!-- Modal -->
@@ -2056,6 +2065,45 @@
         return;
       }
 
+      // Point #3: Warn if trying to switch from a shift whose Closing readings are all 0 / blank
+      if (!viewingFullDay && !isPastReadOnly && state.meta.shift && state.meta.shift !== selectedVal && !window._bypassShiftCloseWarn) {
+        let hasAnyReading = false, hasAnyClosing = false;
+        (state.fuelTypes || []).forEach(ft => {
+          (state.nozzles && state.nozzles[ft.key] || []).forEach(r => {
+            if ((parseFloat(r.open) || 0) > 0) hasAnyReading = true;
+            if ((parseFloat(r.close) || 0) > 0) hasAnyClosing = true;
+          });
+        });
+        if (hasAnyReading && !hasAnyClosing) {
+          const isEn = (typeof getAppLang === 'function' && getAppLang() === 'en');
+          const curSh = state.meta.shift;
+          const sel = document.getElementById('shiftName');
+          if (sel) sel.value = curSh;
+          const slimSel = document.getElementById('slimShiftName');
+          if (slimSel) slimSel.value = curSh;
+          const safeTarget = escAttr(selectedVal).replace(/'/g, "\\'");
+          const mb = document.querySelector('#modalWrap .modal-bottom');
+          if (mb) mb.style.display = 'none';
+          const hdrEx = document.getElementById('modalHeaderExtra');
+          if (hdrEx) hdrEx.innerHTML = '';
+          document.getElementById('modalHeading').textContent = isEn ? '⚠️ Closing Reading Missing' : '⚠️ क्लोजिंग रीडिंग बाकी है';
+          document.getElementById('modalContent').innerHTML = `
+            <div style="font-size:13.5px; color:#1e293b; font-weight:600; line-height:1.5;">
+              ${isEn
+                ? `Closing readings for <b>${escAttr(curSh)}</b> are not entered yet. Please enter Closing first so <b>${escAttr(selectedVal)}</b> gets the correct Opening reading.`
+                : `<b>${escAttr(curSh)}</b> की Closing रीडिंग अभी भरी नहीं गई है। पहले Closing भरें ताकि <b>${escAttr(selectedVal)}</b> में सही Opening रीडिंग आए।`}
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+              <button type="button" class="btn btn-new" onclick="closeModal()">${isEn ? 'Stay on ' + escAttr(shortShiftLabel(curSh)) : escAttr(shortShiftLabel(curSh)) + ' पर रहें'}</button>
+              <button type="button" class="btn btn-light" onclick="closeModal(); window._bypassShiftCloseWarn=true; switchShiftFromDropdown('${safeTarget}'); window._bypassShiftCloseWarn=false;">${isEn ? 'Switch Anyway' : 'फिर भी देखें'}</button>
+            </div>
+          `;
+          document.body.classList.add('modal-open-lock');
+          document.getElementById('modalWrap').classList.add('show');
+          return;
+        }
+      }
+
       // Auto-save current shift before switching if we were on a real editable shift
       if (!viewingFullDay && !isPastReadOnly && state.meta.shift && state.meta.shift !== selectedVal) {
         saveShiftToHistory(true, activeFileName, targetDate);
@@ -2069,8 +2117,21 @@
       const match = hist.find(h => h.date === targetDate && h.shift === selectedVal);
 
       if (match && match.snapshot) {
+        const _prevShiftLabel = state.meta && state.meta.shift ? shortShiftLabel(state.meta.shift) : '';
+        const _prevNozzles = JSON.parse(JSON.stringify(state.nozzles || {}));
+        const _prevHasReading = (state.fuelTypes || []).some(ft =>
+          (_prevNozzles[ft.key] || []).some(r => (parseFloat(r.close) || 0) > 0 || (parseFloat(r.open) || 0) > 0)
+        );
         pushUndoSnapshot();
+        const _keepShiftList = ensureShiftList().slice();
+        const _keepShiftTimings = JSON.parse(JSON.stringify(state.shiftTimings || {}));
         state = migrateState(match.snapshot, targetDate);
+        if (_keepShiftList.length >= (state.shiftList || []).length) {
+          state.shiftList = _keepShiftList;
+        }
+        if (Object.keys(_keepShiftTimings).length) {
+          state.shiftTimings = Object.assign({}, state.shiftTimings || {}, _keepShiftTimings);
+        }
         state.meta.shift = selectedVal;
         activeFileName = match.fileName || '';
         activeFileHandle = null;
@@ -2079,6 +2140,49 @@
         }
         renderAll();
         showToast('🔄 Switched to ' + selectedVal + ' (' + formatDateDMY(targetDate) + ')');
+        if (!isPastReadOnly && _prevHasReading && _prevShiftLabel) {
+          let _hasAnyNozzle = false;
+          let _allOpenZero = true;
+          (state.fuelTypes || []).forEach(ft => {
+            (state.nozzles && state.nozzles[ft.key] || []).forEach(r => {
+              _hasAnyNozzle = true;
+              if ((parseFloat(r.open) || 0) > 0 || (parseFloat(r.close) || 0) > 0) {
+                _allOpenZero = false;
+              }
+            });
+          });
+          if (_hasAnyNozzle && _allOpenZero) {
+            const _isEn = (typeof getAppLang === 'function' && getAppLang() === 'en');
+            const _msg = _isEn
+              ? `${shortShiftLabel(selectedVal)} has all 0 readings. Pull Opening readings from ${_prevShiftLabel}?`
+              : `${shortShiftLabel(selectedVal)} की सभी रीडिंग 0 हैं। क्या आप ${_prevShiftLabel} से Opening रीडिंग भरना चाह रहे हैं?`;
+            showConfirmModal(_msg, () => {
+              let _updated = 0;
+              (state.fuelTypes || []).forEach(ft => {
+                const _curList = (state.nozzles && state.nozzles[ft.key]) || [];
+                const _pList = _prevNozzles[ft.key] || [];
+                _curList.forEach((r, idx) => {
+                  const _m = _pList.find(p => (p.id && r.id && p.id === r.id) || (p.name && r.name && p.name === r.name)) || _pList[idx];
+                  if (_m) {
+                    const _c = parseFloat(_m.close) || 0;
+                    const _o = parseFloat(_m.open) || 0;
+                    const _eff = _c > 0 ? _c : _o;
+                    if (_eff > 0) {
+                      r.open = _eff;
+                      _updated++;
+                    }
+                  }
+                });
+              });
+              if (targetDate === today) {
+                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+              }
+              persistOnly();
+              renderAll();
+              showToast(_isEn ? `📥 Loaded ${_updated} Opening reading(s) from ${_prevShiftLabel}` : `📥 ${_prevShiftLabel} से ${_updated} Opening रीडिंग भर दी गईं!`);
+            });
+          }
+        }
       } else {
         if (targetDate !== today) {
           showToast('No saved record for "' + selectedVal + '" on ' + formatDateDMY(targetDate), true);
@@ -2090,7 +2194,9 @@
         (state.fuelTypes || []).forEach(ft => {
           (state.nozzles[ft.key] || []).forEach(r => {
             const closeVal = parseFloat(r.close) || 0;
-            if (closeVal > 0) r.open = closeVal;
+            const openVal = parseFloat(r.open) || 0;
+            const effClose = closeVal > 0 ? closeVal : openVal;
+            if (effClose > 0) r.open = effClose;
             r.close = 0;
             r.test = 0;
           });
@@ -2200,6 +2306,87 @@
       isPastReadOnly = false;
       renderAll();
       showToast('✏️ Edit mode enabled for ' + formatDateDMY(viewingDate));
+    }
+
+    function propagateCurrentReadingsForward() {
+      const startDate = viewingDate || (state.meta && state.meta.date) || getActiveBusinessDate();
+      const startShift = (state.meta && state.meta.shift) || '';
+      const isEn = (typeof getAppLang === 'function' && getAppLang() === 'en');
+      const shiftRank = (shName) => {
+        const s = String(shName || '').toLowerCase();
+        if (/shift\s*a|morning/.test(s)) return 1;
+        if (/shift\s*b|evening/.test(s)) return 2;
+        if (/shift\s*c|night/.test(s)) return 3;
+        return 4;
+      };
+      const effCloseMap = {};
+      (state.fuelTypes || []).forEach(ft => {
+        effCloseMap[ft.key] = (state.nozzles && state.nozzles[ft.key] || []).map(r => {
+          const c = parseFloat(r.close) || 0;
+          const o = parseFloat(r.open) || 0;
+          return c > 0 ? c : o;
+        });
+      });
+
+      const hist = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+      // Collect all later real shift entries sorted chronologically (date asc, shift rank asc)
+      const startRank = shiftRank(startShift);
+      const laterIdxs = [];
+      hist.forEach((h, i) => {
+        if (!h || !h.snapshot || /^full\s*day/i.test(String(h.shift || '').trim())) return;
+        const d = h.date || '';
+        const r = shiftRank(h.shift);
+        if (d > startDate || (d === startDate && r > startRank)) {
+          laterIdxs.push({ i, d, r });
+        }
+      });
+      laterIdxs.sort((a, b) => a.d !== b.d ? a.d.localeCompare(b.d) : a.r - b.r);
+
+      let updatedCount = 0;
+      laterIdxs.forEach(({ i }) => {
+        const snap = hist[i].snapshot;
+        (state.fuelTypes || []).forEach(ft => {
+          const list = snap.nozzles && snap.nozzles[ft.key];
+          const carry = effCloseMap[ft.key] || [];
+          if (!list) return;
+          list.forEach((nr, idx) => {
+            if (carry[idx] > 0) nr.open = carry[idx];
+            const c = parseFloat(nr.close) || 0;
+            const o = parseFloat(nr.open) || 0;
+            carry[idx] = c > 0 ? c : o;
+          });
+        });
+        updatedCount++;
+      });
+
+      // Also update live today's STORAGE_KEY if it is strictly after startDate/startShift
+      try {
+        const liveRaw = localStorage.getItem(STORAGE_KEY);
+        if (liveRaw) {
+          const live = JSON.parse(liveRaw);
+          const lDate = (live.meta && live.meta.date) || '';
+          const lRank = shiftRank(live.meta && live.meta.shift);
+          if (lDate > startDate || (lDate === startDate && lRank > startRank)) {
+            (state.fuelTypes || []).forEach(ft => {
+              const list = live.nozzles && live.nozzles[ft.key];
+              const carry = effCloseMap[ft.key] || [];
+              if (!list) return;
+              list.forEach((nr, idx) => {
+                if (carry[idx] > 0) nr.open = carry[idx];
+              });
+            });
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(live));
+            updatedCount++;
+          }
+        }
+      } catch (e) {}
+
+      // Save propagated history first, then persist current shift snapshot on top
+      try { localStorage.setItem(HISTORY_KEY, JSON.stringify(hist)); } catch (e) {}
+      saveShiftToHistory(true, activeFileName, startDate);
+      showToast(isEn
+        ? `🔄 Readings carried forward to ${updatedCount} later shift(s)!`
+        : `🔄 आगे की ${updatedCount} शिफ़्ट्स की Opening रीडिंग अपडेट हो गई!`);
     }
 
     function goToTodayDate() {
@@ -2949,7 +3136,17 @@
       if (state && state.meta && state.meta.shift) {
         shiftsMap.set(state.meta.shift, state);
       }
-      const dayShifts = Array.from(shiftsMap.values());
+      // Point #11: Exclude duplicate "Full Day (24 Hr)" snapshots when real shifts exist!
+      const allMapVals = Array.from(shiftsMap.values());
+      const realOnlyShifts = allMapVals.filter(sh => sh && sh.meta && !/^full\s*day/i.test(String(sh.meta.shift || '').trim()));
+      const shiftOrderScore = (sh) => {
+        const s = String((sh && sh.meta && sh.meta.shift) || '').toLowerCase();
+        if (/shift\s*a|morning/.test(s)) return 1;
+        if (/shift\s*b|evening/.test(s)) return 2;
+        if (/shift\s*c|night/.test(s)) return 3;
+        return 4;
+      };
+      const dayShifts = (realOnlyShifts.length ? realOnlyShifts : allMapVals).sort((a, b) => shiftOrderScore(a) - shiftOrderScore(b));
 
       let grandFuelAmt = 0, grandOilAmt = 0, grandPartyCash = 0, grandPartyCredit = 0, grandPartyDigital = 0;
       const fuelSummary = {};
@@ -2962,39 +3159,59 @@
         const key = ft.key;
         const firstShift = dayShifts[0];
         const lastShift = dayShifts[dayShifts.length - 1];
-        const list = (lastShift.nozzles && lastShift.nozzles[key]) || [];
+        const list = (lastShift && lastShift.nozzles && lastShift.nozzles[key]) || [];
         list.forEach((nRow, idx) => {
-          const firstRow = (firstShift.nozzles && firstShift.nozzles[key] && firstShift.nozzles[key][idx]) || nRow;
-          let sumTest = 0, sumNet = 0, sumAmt = 0;
+          const firstRow = (firstShift && firstShift.nozzles && firstShift.nozzles[key] && firstShift.nozzles[key][idx]) || nRow;
+          const dayOpen = parseFloat(firstRow.open) || 0;
+          let dayClose = 0;
+          for (let sI = dayShifts.length - 1; sI >= 0; sI--) {
+            const sr = dayShifts[sI].nozzles && dayShifts[sI].nozzles[key] && dayShifts[sI].nozzles[key][idx];
+            const cVal = sr ? (parseFloat(sr.close) || 0) : 0;
+            if (cVal > 0) { dayClose = cVal; break; }
+          }
+          if (!dayClose && dayOpen > 0) dayClose = dayOpen;
+          let sumTest = 0, sumAmt = 0, sumNetFromShifts = 0;
           dayShifts.forEach(sh => {
             const shRow = sh.nozzles && sh.nozzles[key] && sh.nozzles[key][idx];
             const shRate = parseFloat((sh.rates && sh.rates[key]) !== undefined ? sh.rates[key] : ft.rate) || 0;
             if (shRow) {
               const c = calcNozzle(shRow, shRate);
               sumTest += (parseFloat(shRow.test) || 0);
-              sumNet += c.netL;
+              sumNetFromShifts += c.netL;
               sumAmt += c.amount;
             }
           });
+          // True 24-Hr rule: Day Gross = Day Closing - Day Opening; Day Net = Day Gross - Sum(Testing)
+          const dayGross = dayClose > dayOpen ? (dayClose - dayOpen) : 0;
+          const dayNet = dayGross > 0 ? Math.max(0, dayGross - sumTest) : sumNetFromShifts;
+          const latestRate = parseFloat((lastShift && lastShift.rates && lastShift.rates[key]) !== undefined ? lastShift.rates[key] : ft.rate) || 0;
+          const dayAmt = (dayShifts.length === 1) ? sumAmt : (dayNet > 0 ? (Math.abs(dayNet - sumNetFromShifts) < 0.05 ? sumAmt : dayNet * latestRate) : 0);
+
           if (!fuelSummary[key]) fuelSummary[key] = { name: ft.name, liters: 0, amount: 0 };
-          fuelSummary[key].liters += sumNet;
-          fuelSummary[key].amount += sumAmt;
-          grandFuelAmt += sumAmt;
+          fuelSummary[key].liters += dayNet;
+          fuelSummary[key].amount += dayAmt;
+          grandFuelAmt += dayAmt;
           nozzleAgg.push({
             fuel: key,
             name: nRow.name,
-            open: parseFloat(firstRow.open) || 0,
-            close: parseFloat(nRow.close) || 0,
+            open: dayOpen,
+            close: dayClose,
             test: sumTest,
-            netL: sumNet,
-            amount: sumAmt
+            netL: dayNet,
+            amount: dayAmt
           });
         });
       });
 
       let totalDsmCredit = 0;
+      const shiftBreakdownParts = [];
       dayShifts.forEach(sh => {
-        (sh.oils || []).forEach(o => { grandOilAmt += calcOilItem(o).amt; });
+        let sFuel = 0, sOil = 0;
+        (state.fuelTypes || []).forEach(ft => {
+          const r = parseFloat((sh.rates && sh.rates[ft.key]) !== undefined ? sh.rates[ft.key] : ft.rate) || 0;
+          (sh.nozzles && sh.nozzles[ft.key] || []).forEach(nr => { sFuel += calcNozzle(nr, r).amount; });
+        });
+        (sh.oils || []).forEach(o => { const a = calcOilItem(o).amt; grandOilAmt += a; sOil += a; });
         (sh.dsmRows || []).forEach(d => { totalDsmCredit += (parseFloat(d.credit) || 0); });
         (sh.partyRows || []).forEach(p => {
           const a = parseFloat(p.amount) || 0;
@@ -3002,10 +3219,11 @@
           else if (p.mode === 'Credit') grandPartyCredit += a;
           else grandPartyDigital += a;
         });
+        shiftBreakdownParts.push(`${shortShiftLabel(sh.meta.shift)}: ₹ ${fmtINR(sFuel + sOil)}`);
       });
 
       const grandTotalSales = grandFuelAmt + grandOilAmt;
-      const shiftNames = dayShifts.map(s => s.meta.shift).join(' + ');
+      const shiftNames = shiftBreakdownParts.join(' &nbsp;|&nbsp; ');
 
       const fuelSectionsHtml = (state.fuelTypes || []).map((ft, sIdx) => {
         const key = ft.key;
@@ -3049,7 +3267,7 @@
                     <th style="text-align:right;">Day Opening</th>
                     <th style="text-align:right;">Day Closing</th>
                     <th style="text-align:right;">Sales (L)</th>
-                    <th style="text-align:right;">P.Test</th>
+                    <th style="text-align:right;">Testing</th>
                     <th>Net Sale (L)</th>
                     <th style="text-align:right;">Rate (₹)</th>
                     <th class="col-amt">Amount (₹)</th>
@@ -3469,18 +3687,30 @@
       persistOnly();
       renderAll();
     }
-    function autoEnsureOilInMaster(name, rate) {
+    function autoEnsureOilInMaster(name, rate, packSize = '') {
       const clean = String(name || '').trim();
       if (!clean) return;
+      const cleanRate = parseFloat(rate) || 0;
+      const cleanPack = String(packSize || '').trim();
       if (!Array.isArray(state.oilMaster)) state.oilMaster = [];
-      const exists = state.oilMaster.some(om => String(om.name || '').trim().toLowerCase() === clean.toLowerCase());
+      const exists = state.oilMaster.some(om => {
+        const sameName = String(om.name || '').trim().toLowerCase() === clean.toLowerCase();
+        if (!sameName) return false;
+        const omRate = parseFloat(om.rate) || 0;
+        const omPack = String(om.packSize || '').trim().toLowerCase();
+        if (cleanPack && omPack && omPack !== cleanPack.toLowerCase()) return false;
+        return Math.abs(omRate - cleanRate) < 0.01 || (cleanRate === 0);
+      });
       if (exists) return;
+      const ps = splitPackSize({ packSize: cleanPack });
       state.oilMaster.push({
         id: 'om' + Date.now() + Math.floor(Math.random() * 1000),
         name: clean,
-        packSize: '',
+        packSize: cleanPack,
+        packValue: ps.val,
+        packUnit: ps.unit,
         stock: 0,
-        rate: parseFloat(rate) || 0
+        rate: cleanRate
       });
       persistOnly();
       const dl = document.getElementById('oilMasterDatalist');
@@ -3489,7 +3719,7 @@
           `<option value="${escAttr(om.name)}">${escAttr(om.name)} (${escAttr(om.packSize)}) — ₹${om.rate}</option>`
         ).join('');
       }
-      showToast(`✅ "${clean}" Oil Products मास्टर लिस्ट में जुड़ गया`);
+      showToast(`✅ "${clean}${cleanRate > 0 ? ' (₹' + cleanRate + ')' : ''}" Oil Products मास्टर लिस्ट में जुड़ गया`);
     }
     function openOilMasterFullPage() {
       masterSetupSubTab = 'oil';
@@ -3740,7 +3970,9 @@
       (state.fuelTypes || []).forEach(ft => {
         (state.nozzles[ft.key] || []).forEach(r => {
           const closeVal = parseFloat(r.close) || 0;
-          if (closeVal > 0) r.open = closeVal;
+          const openVal = parseFloat(r.open) || 0;
+          const effClose = closeVal > 0 ? closeVal : openVal;
+          if (effClose > 0) r.open = effClose;
           r.close = 0;
           r.test = 0;
         });
@@ -3861,7 +4093,9 @@
           (state.fuelTypes || []).forEach(ft => {
             (state.nozzles[ft.key] || []).forEach(r => {
               const closeVal = parseFloat(r.close) || 0;
-              if (closeVal > 0) r.open = closeVal;
+              const openVal = parseFloat(r.open) || 0;
+              const effClose = closeVal > 0 ? closeVal : openVal;
+              if (effClose > 0) r.open = effClose;
               r.close = 0;
               r.test = 0;
             });
@@ -3946,8 +4180,10 @@
               const match = prevList.find(p => (p.id && r.id && p.id === r.id) || (p.name && r.name && p.name === r.name)) || prevList[idx];
               if (match) {
                 const closeVal = parseFloat(match.close) || 0;
-                if (closeVal > 0) {
-                  r.open = closeVal;
+                const openVal = parseFloat(match.open) || 0;
+                const effClose = closeVal > 0 ? closeVal : openVal;
+                if (effClose > 0) {
+                  r.open = effClose;
                   updatedCount++;
                 }
               }
@@ -4180,17 +4416,13 @@
         `;
       }).join('');
 
+      if (!Array.isArray(state.oilUnits)) state.oilUnits = ['ml', 'Litre', 'gm', 'kg', 'Pcs'];
+      const oilUnitDatalistHtml = state.oilUnits.map(u => `<option value="${escAttr(u)}"></option>`).join('');
       const oilMasterTotal = (state.oilMaster || []).length;
       const oilMasterRowsHtml = (state.oilMaster || []).map((om, idx) => {
         const ps = splitPackSize(om);
-        const unitOpts = [
-          { v: '', l: '--' },
-          { v: 'ml', l: 'ml' },
-          { v: 'Litre', l: 'Litre' },
-          { v: 'gm', l: 'gm' },
-          { v: 'kg', l: 'kg' },
-          { v: 'Pcs', l: 'Pcs' }
-        ].map(u => `<option value="${u.v}" ${ps.unit === u.v ? 'selected' : ''}>${u.l}</option>`).join('');
+        const curStock = parseFloat(om.stock) || 0;
+        const isLow = curStock <= 5;
         return `
         <tr draggable="true" ondragstart="onOilMasterDragStart(event, ${idx})" ondragover="onOilMasterDragOver(event)" ondrop="onOilMasterDrop(event, ${idx})" ondragend="onOilMasterDragEnd(event)" data-om-idx="${idx}" style="transition:background 0.12s;">
           <td class="col-sn" style="white-space:nowrap; width:82px; min-width:82px;">
@@ -4204,13 +4436,19 @@
             </div>
           </td>
           <td><input type="text" value="${escAttr(om.name)}" placeholder="Oil / Lubricant Name" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOilMaster(${idx}, 'name', this.value)" /></td>
-          <td style="width:150px; min-width:140px;">
+          <td style="width:154px; min-width:146px;">
             <div style="display:flex; align-items:center; gap:4px;">
-              <input type="text" inputmode="decimal" value="${escAttr(ps.val)}" placeholder="Size" style="width:66px; text-align:center; padding:4px 5px;" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOilMasterPackPart(${idx}, 'val', this.value)" />
-              <select style="flex:1; min-width:68px; padding:4px 3px; font-weight:700;" onchange="updateOilMasterPackPart(${idx}, 'unit', this.value)">${unitOpts}</select>
+              <input type="text" inputmode="decimal" value="${escAttr(ps.val)}" placeholder="Size" style="width:62px; text-align:center; padding:4px 5px;" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOilMasterPackPart(${idx}, 'val', this.value)" />
+              <button type="button" id="oilUnitBtn_${idx}" onclick="openOilUnitPopover(${idx}, this)" title="Select or type unit" style="flex:1; min-width:74px; padding:4px 6px; font-weight:700; font-size:12.5px; border:1px solid #cbd5e1; border-radius:4px; background:#fff; color:${ps.unit ? '#111827' : '#64748b'}; display:flex; align-items:center; justify-content:space-between; gap:3px; cursor:pointer; width:auto;"><span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${ps.unit ? escAttr(ps.unit) : 'Unit'}</span><span style="font-size:10px; color:#475569; flex-shrink:0;">▾</span></button>
             </div>
           </td>
-          <td style="width:100px;"><input type="number" step="1" style="text-align:center;" value="${parseFloat(om.stock) || 0}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOilMaster(${idx}, 'stock', this.value)" /></td>
+          <td style="width:138px; min-width:130px;">
+            <div style="display:flex; align-items:center; gap:4px;">
+              <input type="number" step="1" style="flex:1; min-width:56px; text-align:center; ${isLow ? 'color:#b91c1c; font-weight:800;' : ''}" value="${curStock}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOilMaster(${idx}, 'stock', this.value)" />
+              <button type="button" onclick="openAddOilStockModal(${idx})" title="नया स्टॉक जोड़ें (जैसे +50)" style="background:#ecfdf5; color:#047857; border:1px solid #6ee7b7; border-radius:4px; padding:2px 6px; font-size:12px; font-weight:900; cursor:pointer; width:auto; flex-shrink:0;">+</button>
+              ${isLow ? '<span style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; border-radius:99px; padding:1px 5px; font-size:9.5px; font-weight:800; flex-shrink:0;">Low</span>' : ''}
+            </div>
+          </td>
           <td style="width:100px;"><input type="number" step="0.01" style="text-align:center;" value="${parseFloat(om.rate) || 0}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOilMaster(${idx}, 'rate', this.value)" /></td>
           <td class="col-del"><button type="button" class="btn-del" onclick="deleteOilMaster(${idx})">🗑️</button></td>
         </tr>
@@ -4284,11 +4522,22 @@
             </div>
       `;
 
+      const _totSoldToday = (state.oils || []).reduce((s, o) => s + (isOilItemActive(o) ? (calcOilItem(o).q || 0) : 0), 0);
+      const _totAddedToday = (state.oilMaster || []).reduce((s, om) => s + (parseFloat(om.addedToday) || 0), 0);
+      const _totClosingStock = (state.oilMaster || []).reduce((s, om) => s + (parseFloat(om.stock) || 0), 0);
+      const _totOpeningStock = Math.max(0, _totClosingStock + _totSoldToday - _totAddedToday);
+      const _lowCount = (state.oilMaster || []).filter(om => (parseFloat(om.stock) || 0) <= 5).length;
+
       const msOilHtml = `
+            <datalist id="oilUnitDatalist">${oilUnitDatalistHtml}</datalist>
             <div class="card-box" style="margin:0;">
               <div class="card-head">
                 <div class="card-head-title">🛢️ Oil &amp; Lubricants Master Stock Sheet (Excel-Style)</div>
                 <button type="button" class="btn btn-sm btn-new" onclick="addOilMaster()">+ Add Oil Product</button>
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; background:#f8fafc; padding:7px 12px; border-bottom:1px solid #e2e8f0; font-size:12px; font-weight:700; color:#334155;">
+                <span>📦 Opening Stock: <b>${Math.round(_totOpeningStock * 100) / 100}</b> &nbsp;+&nbsp; ${(typeof getAppLang === 'function' && getAppLang() === 'en') ? 'Added' : 'नया आया'}: <b style="color:#047857;">${Math.round(_totAddedToday * 100) / 100}</b> &nbsp;−&nbsp; ${(typeof getAppLang === 'function' && getAppLang() === 'en') ? 'Sold Today' : 'आज की सेल'}: <b style="color:#1d4ed8;">${Math.round(_totSoldToday * 100) / 100}</b> &nbsp;=&nbsp; Closing Stock: <b style="color:#0f172a;">${Math.round(_totClosingStock * 100) / 100}</b></span>
+                ${_lowCount > 0 ? `<span style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; border-radius:99px; padding:2px 8px; font-size:11px; font-weight:800;">⚠️ ${_lowCount} Low Stock</span>` : '<span style="color:#15803d; font-size:11px; font-weight:800;">✅ Stock OK</span>'}
               </div>
               <div class="table-wrap">
                 <table class="ledger-table sales-sticky-table">
@@ -4772,11 +5021,165 @@
       state.oilMaster[idx][field] = (field === 'stock' || field === 'rate') ? (parseFloat(val) || 0) : val;
       persistOnly();
     }
+    function closeOilUnitPopover() {
+      const pop = document.getElementById('oilUnitPopover');
+      if (pop) pop.remove();
+    }
+    function openOilUnitPopover(idx, anchorEl) {
+      closeOilUnitPopover();
+      if (!Array.isArray(state.oilUnits)) state.oilUnits = ['ml', 'Litre', 'gm', 'kg', 'Pcs'];
+      const om = state.oilMaster && state.oilMaster[idx];
+      if (!om) return;
+      const curUnit = splitPackSize(om).unit;
+      const rect = anchorEl.getBoundingClientRect();
+      const pop = document.createElement('div');
+      pop.id = 'oilUnitPopover';
+      pop.style.cssText = `position:fixed; top:${Math.min(window.innerHeight - 230, rect.bottom + 4)}px; left:${Math.min(window.innerWidth - 175, Math.max(8, rect.left))}px; width:168px; background:#fff; border:1px solid #93c5fd; border-radius:8px; box-shadow:0 12px 30px rgba(15,23,42,0.22); z-index:450; padding:6px; display:flex; flex-direction:column; gap:5px;`;
+      const isEn = (typeof getAppLang === 'function' && getAppLang() === 'en');
+      const itemsHtml = state.oilUnits.map(u => `
+        <button type="button" onclick="pickOilUnit(${idx}, '${escAttr(u).replace(/'/g, "\\'")}')" style="text-align:left; padding:5px 8px; border:none; border-radius:5px; font-size:12.5px; font-weight:${curUnit.toLowerCase() === u.toLowerCase() ? '800' : '600'}; background:${curUnit.toLowerCase() === u.toLowerCase() ? '#dbeafe' : 'transparent'}; color:#0f172a; cursor:pointer; width:100%;">${escAttr(u)}</button>
+      `).join('');
+      pop.innerHTML = `
+        <div style="display:flex; gap:4px;">
+          <input type="text" id="oilUnitCustomInp" value="${escAttr(curUnit)}" placeholder="${isEn ? 'Type unit...' : 'नया यूनिट...'}" onkeydown="if(event.key==='Enter'){event.preventDefault(); pickOilUnit(${idx}, this.value);}" style="flex:1; min-width:0; padding:4px 6px; border:1px solid #93c5fd; border-radius:4px; font-size:12px; font-weight:700;" />
+          <button type="button" class="btn btn-sm btn-save" style="padding:3px 7px; font-size:11px; width:auto;" onclick="pickOilUnit(${idx}, document.getElementById('oilUnitCustomInp')?.value)">OK</button>
+        </div>
+        <div style="display:flex; flex-direction:column; max-height:150px; overflow-y:auto; border-top:1px solid #e2e8f0; padding-top:4px;">
+          ${itemsHtml}
+        </div>
+      `;
+      document.body.appendChild(pop);
+      setTimeout(() => {
+        const inp = document.getElementById('oilUnitCustomInp');
+        if (inp) { inp.focus(); inp.select(); }
+        const onOut = (ev) => {
+          if (!pop.contains(ev.target) && ev.target !== anchorEl && !anchorEl.contains(ev.target)) {
+            closeOilUnitPopover();
+            document.removeEventListener('mousedown', onOut);
+          }
+        };
+        document.addEventListener('mousedown', onOut);
+      }, 20);
+    }
+    function pickOilUnit(idx, rawVal) {
+      const clean = String(rawVal || '').trim();
+      closeOilUnitPopover();
+      if (clean) ensureOilUnitSaved(clean);
+      updateOilMasterPackPart(idx, 'unit', clean);
+      renderMasterFullPage();
+    }
+
+    function ensureOilUnitSaved(val) {
+      const clean = String(val || '').trim();
+      if (!clean) return;
+      if (!Array.isArray(state.oilUnits)) state.oilUnits = ['ml', 'Litre', 'gm', 'kg', 'Pcs'];
+      if (!state.oilUnits.some(u => u.toLowerCase() === clean.toLowerCase())) {
+        state.oilUnits.push(clean);
+        persistOnly();
+        const dl = document.getElementById('oilUnitDatalist');
+        if (dl) dl.innerHTML = state.oilUnits.map(u => `<option value="${escAttr(u)}"></option>`).join('');
+        showToast(`✅ "${clean}" यूनिट लिस्ट में सेव हो गया`);
+      }
+    }
+
+    function openAddOilStockModal(idx) {
+      const om = state.oilMaster && state.oilMaster[idx];
+      if (!om) return;
+      const cur = parseFloat(om.stock) || 0;
+      const mb = document.querySelector('#modalWrap .modal-bottom');
+      if (mb) mb.style.display = 'none';
+      const hdrEx = document.getElementById('modalHeaderExtra');
+      if (hdrEx) hdrEx.innerHTML = '';
+      document.getElementById('modalHeading').textContent = `➕ Add Stock — ${om.name || 'Oil Product'}`;
+      document.getElementById('modalContent').innerHTML = `
+        <div style="display:flex; flex-direction:column; gap:10px; font-size:13px;">
+          <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:10px; font-weight:700; color:#1e293b;">
+            मौजूदा स्टॉक: <b style="color:#0369a1;">${cur}</b>${om.packSize ? ` (${escAttr(om.packSize)})` : ''}
+          </div>
+          <label style="font-weight:700; color:#334155;">कितना नया स्टॉक आया?</label>
+          <input type="number" id="addStockQtyInp" step="1" min="1" placeholder="जैसे 50" style="padding:8px 10px; border:1px solid #93c5fd; border-radius:6px; font-size:15px; font-weight:800; text-align:center;" oninput="const v=parseFloat(this.value)||0; const p=document.getElementById('addStockPreview'); if(p) p.textContent='${cur} + ' + v + ' = ' + (${cur}+v);" />
+          <div style="text-align:center; font-size:13px; font-weight:800; color:#15803d;" id="addStockPreview">${cur} + 0 = ${cur}</div>
+          <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:6px; border-top:1px solid #e5e7eb;">
+            <button type="button" class="btn btn-light" onclick="closeModal()">Cancel</button>
+            <button type="button" class="btn btn-save" onclick="confirmAddOilStock(${idx})">✅ Add Stock</button>
+          </div>
+        </div>
+      `;
+      document.body.classList.add('modal-open-lock');
+      document.getElementById('modalWrap').classList.add('show');
+      setTimeout(() => document.getElementById('addStockQtyInp')?.focus(), 40);
+    }
+
+    function confirmAddOilStock(idx) {
+      const om = state.oilMaster && state.oilMaster[idx];
+      const inp = document.getElementById('addStockQtyInp');
+      const addQty = parseFloat(inp && inp.value) || 0;
+      if (!om || addQty <= 0) { showToast('कृपया 0 से ज़्यादा संख्या लिखें', true); return; }
+      pushUndoSnapshot();
+      om.stock = (parseFloat(om.stock) || 0) + addQty;
+      om.addedToday = (parseFloat(om.addedToday) || 0) + addQty;
+      persistOnly();
+      closeModal();
+      renderMasterFullPage();
+      showToast(`✅ ${om.name || 'Oil'}: +${addQty} स्टॉक जुड़ गया (Total: ${om.stock})`);
+    }
+
     function deleteOilMaster(idx) {
-      showConfirmModal('Delete this Oil product from Master?', () => {
-        state.oilMaster.splice(idx, 1);
-        renderMasterFullPage();
-      }, 'Delete');
+      const om = state.oilMaster && state.oilMaster[idx];
+      if (!om) return;
+      const mName = String(om.name || '').trim().toLowerCase();
+      const mRate = parseFloat(om.rate) || 0;
+      const matchIdxs = [];
+      (state.oils || []).forEach((o, rIdx) => {
+        if (String(o.name || '').trim().toLowerCase() === mName && mName &&
+            Math.abs((parseFloat(o.rate) || 0) - mRate) < 0.01) {
+          matchIdxs.push(rIdx);
+        }
+      });
+      if (!matchIdxs.length) {
+        showConfirmModal(`Delete "${om.name || 'Oil'}" from Master?`, () => {
+          pushUndoSnapshot();
+          state.oilMaster.splice(idx, 1);
+          persistOnly();
+          renderMasterFullPage();
+        }, 'Delete');
+        return;
+      }
+      const mb = document.querySelector('#modalWrap .modal-bottom');
+      if (mb) mb.style.display = 'none';
+      const hdrEx = document.getElementById('modalHeaderExtra');
+      if (hdrEx) hdrEx.innerHTML = '';
+      document.getElementById('modalHeading').textContent = '🗑️ Delete Oil Product';
+      document.getElementById('modalContent').innerHTML = `
+        <div style="font-size:13.5px; font-weight:700; color:#111827; padding:6px 2px;">
+          <b>"${escAttr(om.name)}"</b> (₹${mRate}) आज की <b>${matchIdxs.length}</b> Oil एंट्री में भी जुड़ा हुआ है। आप क्या करना चाहते हैं?
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+          <button type="button" class="btn btn-reset" onclick="confirmDeleteOilMaster(${idx}, true)">🗑️ Master + आज की सभी एंट्रीज़ से हटाएँ</button>
+          <button type="button" class="btn btn-light" onclick="confirmDeleteOilMaster(${idx}, false)">सिर्फ़ Master से हटाएँ (आज की एंट्री रखें)</button>
+          <button type="button" class="btn btn-light" onclick="closeModal()">Cancel</button>
+        </div>
+      `;
+      document.body.classList.add('modal-open-lock');
+      document.getElementById('modalWrap').classList.add('show');
+    }
+
+    function confirmDeleteOilMaster(idx, removeFromSales) {
+      const om = state.oilMaster && state.oilMaster[idx];
+      if (!om) { closeModal(); return; }
+      pushUndoSnapshot();
+      const mName = String(om.name || '').trim().toLowerCase();
+      const mRate = parseFloat(om.rate) || 0;
+      if (removeFromSales && mName) {
+        state.oils = (state.oils || []).filter(o =>
+          !(String(o.name || '').trim().toLowerCase() === mName && Math.abs((parseFloat(o.rate) || 0) - mRate) < 0.01)
+        );
+      }
+      state.oilMaster.splice(idx, 1);
+      persistOnly();
+      closeModal();
+      renderMasterFullPage();
+      showToast(removeFromSales ? '✅ Master और आज की एंट्रीज़ दोनों से हट गया' : '✅ सिर्फ़ Master से हट गया');
     }
 
     function updateShiftTiming(shiftName, field, val) {
@@ -5027,34 +5430,75 @@
       if (!silent) showToast('📌 ' + entry.shift + ' (' + formatDateDMY(today) + ') saved to Shifts History!');
     }
 
+    function filterHistoryCardsByDate(dateVal) {
+      const target = String(dateVal || '').trim();
+      document.querySelectorAll('#histCardsWrap .hist-date-group').forEach(grp => {
+        const gd = grp.getAttribute('data-hist-date') || '';
+        grp.style.display = (!target || gd === target) ? '' : 'none';
+      });
+    }
+
     function openHistoryModal() {
       const today = getTodayISO();
       document.getElementById('modalHeading').textContent = '📂 Shifts History';
       const _hdrEx = document.getElementById('modalHeaderExtra'); if (_hdrEx) _hdrEx.innerHTML = '';
+      const mb = document.querySelector('#modalWrap .modal-bottom');
+      if (mb) mb.style.display = '';
       const hist = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
       if (!hist.length) {
         document.getElementById('modalContent').innerHTML = '<p style="color:#6b7280;">No saved shifts in history yet.</p>';
       } else {
-        document.getElementById('modalContent').innerHTML = hist.map((h, i) => {
-          const openInfo = h.openingSummary || getOpeningSummaryFromSnapshot(h.snapshot);
-          const isToday = (h.date === today);
-          return `
-          <div style="border:1px solid #d1d5db; border-radius:6px; padding:9px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-            <div>
-              <div style="font-weight:800; color:#1e3a8a;">${escAttr(h.shift)} <span style="color:#374151; font-weight:700;">(${formatDateDMY(h.date)})</span></div>
-              <div style="font-size:12px; color:#0369a1; font-weight:700; margin-top:2px;">Opening Shift: ${escAttr(openInfo)}</div>
-              ${h.fileName ? `<div style="font-size:11.5px; color:#15803d; font-weight:700; margin-top:2px;">💻 File: ${escAttr(h.fileName)}</div>` : ''}
-              <div style="font-size:12px; color:#6b7280; margin-top:2px;">Total Sales: ₹ ${fmtINR(h.totalSales)} | Saved: ${escAttr(h.savedAt)}</div>
+        const byDate = {};
+        const dateOrder = [];
+        hist.forEach((h, i) => {
+          const d = h.date || 'unknown';
+          if (!byDate[d]) { byDate[d] = []; dateOrder.push(d); }
+          byDate[d].push({ h, i });
+        });
+        dateOrder.sort((a, b) => b.localeCompare(a));
+
+        const filterBar = `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:6px 10px; margin-bottom:4px;">
+            <div style="display:flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:#334155;">
+              <span>📅 Filter Date:</span>
+              <input type="date" id="histDateFilterInp" onchange="filterHistoryCardsByDate(this.value)" style="padding:3px 6px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700;" />
+              <button type="button" class="btn btn-sm btn-light" style="padding:2px 8px; font-size:11px;" onclick="const inp=document.getElementById('histDateFilterInp'); if(inp) inp.value=''; filterHistoryCardsByDate('');">All</button>
             </div>
-            <div style="display:flex; gap:6px;">
-              <button type="button" class="btn btn-sm ${isToday ? 'btn-new' : 'btn-light'}" onclick="loadHistoryShift(${i})">Load Shift</button>
-              ${!isToday ? `<button type="button" class="btn btn-sm btn-light" title="इस डेट के सभी रिकॉर्ड देखें" onclick="openCalendarModal('${h.date}')">View Date</button>` : ''}
-              <button type="button" class="btn-del" onclick="deleteHistoryShift(${i})">🗑️</button>
-            </div>
+            <span style="font-size:11.5px; color:#64748b; font-weight:700;">Total: ${hist.length} shifts</span>
           </div>
         `;
+
+        const groupsHtml = dateOrder.map(d => {
+          const isToday = (d === today);
+          const hdrTxt = isToday ? `📅 Today — ${formatDateDMY(d)}` : `📅 ${formatDateDMY(d)}`;
+          const cards = byDate[d].map(({ h, i }) => {
+            const openInfo = h.openingSummary || getOpeningSummaryFromSnapshot(h.snapshot);
+            return `
+              <div style="border:1px solid #d1d5db; border-radius:6px; padding:9px 10px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:nowrap; background:#fff;">
+                <div style="min-width:0; flex:1;">
+                  <div style="font-weight:800; color:#1e3a8a; font-size:13px;">${escAttr(h.shift)}</div>
+                  <div style="font-size:11.5px; color:#0369a1; font-weight:700; margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escAttr(openInfo)}</div>
+                  ${h.fileName ? `<div style="font-size:11px; color:#15803d; font-weight:700; margin-top:1px;">💻 ${escAttr(h.fileName)}</div>` : ''}
+                  <div style="font-size:11.5px; color:#6b7280; margin-top:2px;">Total Sales: <b>₹ ${fmtINR(h.totalSales)}</b> | Saved: ${escAttr(h.savedAt)}</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                  <button type="button" class="btn btn-sm ${isToday ? 'btn-new' : 'btn-light'}" style="white-space:nowrap;" onclick="loadHistoryShift(${i})">Load Shift</button>
+                  <button type="button" class="btn-del" onclick="deleteHistoryShift(${i})">🗑️</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+          return `
+            <div class="hist-date-group" data-hist-date="${escAttr(d)}" style="display:flex; flex-direction:column; gap:6px; margin-bottom:6px;">
+              <div style="font-size:12px; font-weight:800; color:${isToday ? '#15803d' : '#334155'}; padding:3px 6px; border-bottom:1px solid #e2e8f0;">${hdrTxt}</div>
+              ${cards}
+            </div>
+          `;
         }).join('');
+
+        document.getElementById('modalContent').innerHTML = `${filterBar}<div id="histCardsWrap" style="display:flex; flex-direction:column; gap:4px; max-height:56vh; overflow-y:auto;">${groupsHtml}</div>`;
       }
+      document.body.classList.add('modal-open-lock');
       document.getElementById('modalWrap').classList.add('show'); applyLanguageToDom();
     }
 
@@ -5068,16 +5512,19 @@
         state = migrateState(h.snapshot);
         activeFileName = h.fileName || '';
         activeFileHandle = await fetchFileHandle(`${state.meta.date}__${state.meta.shift}`);
-        if (h.date !== today) {
-          pastDateViewMode = true;
-          pastDateEditUnlocked = false;
+        const bizToday = getActiveBusinessDate();
+        if (h.date !== bizToday && h.date < getTodayISO()) {
+          viewingDate = h.date;
+          isPastReadOnly = true;
         } else {
-          pastDateViewMode = false;
-          pastDateEditUnlocked = false;
+          viewingDate = bizToday;
+          isPastReadOnly = false;
         }
-        persistOnly();
+        viewingFullDay = false;
+        if (h.date === bizToday) persistOnly();
         closeModal();
-        showToast(h.date === today ? '📂 Today\'s shift loaded!' : `📂 ${h.shift} (${formatDateDMY(h.date)}) loaded!`);
+        renderAll();
+        showToast(h.date === bizToday ? '📂 Today\'s shift loaded!' : `📂 Viewing ${h.shift} (${formatDateDMY(h.date)})`);
         return;
       }
       const handle = await fetchFileHandle(`${h.date}__${h.shift}`);
@@ -5227,20 +5674,42 @@
     function renderShiftDropdown() {
       const sel = document.getElementById('shiftName');
       if (!sel) return;
-      const shifts = ensureShiftList();
-      if (state.meta.shift && !shifts.includes(state.meta.shift)) shifts.unshift(state.meta.shift);
+      let shifts = ensureShiftList().slice();
+      const hasMultiRealShifts = shifts.filter(s => !/^full\s*day/i.test(String(s).trim())).length >= 2;
+      if (hasMultiRealShifts) {
+        shifts = shifts.filter(s => !/^full\s*day/i.test(String(s).trim()));
+      }
+      if (state.meta.shift && !shifts.includes(state.meta.shift) && !(hasMultiRealShifts && /^full\s*day/i.test(String(state.meta.shift).trim()))) {
+        shifts.unshift(state.meta.shift);
+      }
+      const isEn = (typeof getAppLang === 'function' && getAppLang() === 'en');
+      const _isPastHdr = (viewingDate && viewingDate !== getActiveBusinessDate());
+      const _dmyFull = formatDateDMY(viewingDate);
+      const _shortDateTag = _isPastHdr ? ` [${_dmyFull.slice(0, 6)}${_dmyFull.slice(-2)}]` : '';
+      const pastTag = _isPastHdr ? ` [${formatDateDMY(viewingDate)}]` : '';
       sel.innerHTML = shifts.map(s => {
         const isFD = /^full\s*day/i.test(String(s).trim());
         const t = getShiftTiming(s);
-        const label = isFD ? s : `${shortShiftLabel(s)} (${fmtTimeCompact(t.start)}–${fmtTimeCompact(t.end)} • ${calcShiftDurShort(t.start, t.end)})`;
+        const label = (isFD ? s : `${shortShiftLabel(s)} (${fmtTimeCompact(t.start)}–${fmtTimeCompact(t.end)} • ${calcShiftDurShort(t.start, t.end)})`) + pastTag;
         return `<option value="${escAttr(s)}">${escAttr(label)}</option>`;
       }).join('') +
-        `<option value="__FULL_DAY__">📊 Full Day Report (24 Hr)</option>`;
-      sel.value = viewingFullDay ? '__FULL_DAY__' : (state.meta.shift || shifts[0]);
+        `<option value="__FULL_DAY__">📊 ${isEn ? 'Full Day Report (24 Hr)' : 'Full Day Report (24 Hr)'}${pastTag}</option>`;
+      if (viewingFullDay) {
+        sel.value = '__FULL_DAY__';
+      } else if (shifts.includes(state.meta.shift)) {
+        sel.value = state.meta.shift;
+      } else {
+        sel.value = shifts[0] || '__FULL_DAY__';
+      }
       applyShiftSelectHighlight(sel);
       const slimSel = document.getElementById('slimShiftName');
       if (slimSel) {
-        slimSel.innerHTML = sel.innerHTML;
+        slimSel.innerHTML = shifts.map(s => {
+          const isFD = /^full\s*day/i.test(String(s).trim());
+          const t = getShiftTiming(s);
+          const lbl = (isFD ? s : `${shortShiftLabel(s)} (${fmtTimeCompact(t.start)}–${fmtTimeCompact(t.end)})`) + _shortDateTag;
+          return `<option value="${escAttr(s)}">${escAttr(lbl)}</option>`;
+        }).join('') + `<option value="__FULL_DAY__">📊 Full Day (24 Hr)${_shortDateTag}</option>`;
         slimSel.value = sel.value;
         applyShiftSelectHighlight(slimSel);
         slimSel.style.padding = '3px 8px';
@@ -5330,6 +5799,8 @@
           pastBadge.className = isPastReadOnly ? 'pill-red' : 'pill-green';
         }
         if (editBtn) editBtn.style.display = isPastReadOnly ? 'inline-flex' : 'none';
+        const propBtn = document.getElementById('btnPropagateReadings');
+        if (propBtn) propBtn.style.display = isPastReadOnly ? 'none' : 'inline-flex';
       } else {
         if (lbl) lbl.textContent = 'Date (Today Only):';
         if (pastCtrls) pastCtrls.style.display = 'none';
@@ -5337,6 +5808,8 @@
 
       renderShiftDropdown();
       document.getElementById('shiftManager').value = state.meta.manager || '';
+      const dPumpEl = document.getElementById('drawerPumpName');
+      if (dPumpEl) dPumpEl.textContent = (state.meta && state.meta.pumpName) ? `⛽ ${state.meta.pumpName}` : '';
       renderCards();
       renderTab();
       updateUndoRedo();
@@ -6661,7 +7134,7 @@
 
     document.addEventListener('focusin', (e) => {
       const el = e.target;
-      if (el && el.tagName === 'INPUT' && el.type === 'number') {
+      if (el && el.tagName === 'INPUT' && (el.type === 'number' || el.dataset.numReading === '1')) {
         if (el.value === '0' || el.value === '0.00') {
           el.dataset.zeroDefault = el.value;
           el.value = '';
@@ -6670,7 +7143,7 @@
     });
     document.addEventListener('focusout', (e) => {
       const el = e.target;
-      if (el && el.tagName === 'INPUT' && el.type === 'number') {
+      if (el && el.tagName === 'INPUT' && (el.type === 'number' || el.dataset.numReading === '1')) {
         if (el.value === '' && el.dataset.zeroDefault && !el.dataset.allowEmpty) {
           el.value = el.dataset.zeroDefault;
         }
@@ -6855,7 +7328,7 @@
       return rows;
     }
 
-    function _syncOilPopupRowToState(rowIdx) {
+    function _syncOilPopupRowToState(rowIdx, skipStockPopup = false) {
       const ctx = _oilPopupCtx;
       const r = ctx.rows[rowIdx];
       if (!r) return;
@@ -6907,17 +7380,35 @@
         r.realIdx = state.oils.length - 1;
       }
 
-      // Point #5: Safely auto-minus Master Stock using delta (prevQty -> qtyVal)
+      // Point #4 & #5: Strictly check Available Stock before selling — show popup with Add Stock option instead of clamping!
       const prevQ = parseFloat(r.prevQty) || 0;
       const deltaQ = qtyVal - prevQ;
       if (Math.abs(deltaQ) > 0.0001) {
         const mIdx = (typeof r.masterIdx === 'number' && r.masterIdx >= 0) ? r.masterIdx : _findMatchingOilMasterIdx(r.name, r.packSize || '', r.rate);
         if (mIdx >= 0 && state.oilMaster && state.oilMaster[mIdx]) {
-          state.oilMaster[mIdx].stock = Math.max(0, (parseFloat(state.oilMaster[mIdx].stock) || 0) - deltaQ);
-          r.stock = state.oilMaster[mIdx].stock;
+          const om = state.oilMaster[mIdx];
+          const availStock = parseFloat(om.stock) || 0;
+          if (deltaQ > 0 && availStock < deltaQ - 0.0001) {
+            if (skipStockPopup) { refreshOilPopupTotalsAndRow(rowIdx); return; }
+            const needMore = Math.ceil((deltaQ - availStock) * 100) / 100;
+            // Revert temporary row qty cleanly back to prevQ until user confirms adding stock
+            r.qty = prevQ;
+            if (r.realIdx >= 0 && state.oils[r.realIdx]) {
+              state.oils[r.realIdx].qty = prevQ;
+            }
+            const qInp = document.getElementById(`poQty_${rowIdx}`);
+            if (qInp) qInp.value = prevQ > 0 ? prevQ : '';
+            openStockLimitAddModal(rowIdx, mIdx, prevQ, qtyVal, availStock, needMore);
+            return;
+          }
+          om.stock = Math.max(0, Math.round((availStock - deltaQ) * 100) / 100);
+          r.stock = om.stock;
           r.masterIdx = mIdx;
           const stEl = document.getElementById(`poStock_${rowIdx}`);
-          if (stEl) stEl.textContent = `Stock: ${Math.round(r.stock * 100) / 100}`;
+          if (stEl) {
+            stEl.style.color = r.stock <= 5 ? '#b91c1c' : '#475569';
+            stEl.innerHTML = `Stock: ${Math.round(r.stock * 100) / 100}${r.stock <= 5 ? ' <span style="background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;border-radius:99px;padding:0 4px;font-size:9px;">Low</span>' : ''}`;
+          }
         }
         r.prevQty = qtyVal;
       }
@@ -6955,7 +7446,11 @@
         const aEl = document.getElementById(`poAmt_${rowIdx}`);
         if (aEl && document.activeElement !== aEl) aEl.value = amt > 0 ? amt.toFixed(2) : '';
         const trEl = document.getElementById(`poRow_${rowIdx}`);
-        if (trEl) trEl.style.background = (hasClose || q > 0 || amt > 0) ? '#f0fdf4' : '';
+        if (trEl) {
+          const actNow = (hasClose || q > 0 || amt > 0);
+          trEl.style.background = actNow ? '#f0fdf4' : '';
+          trEl.setAttribute('data-po-active', actNow ? '1' : '0');
+        }
       }
 
       let tQty = 0, tAmt = 0, tCnt = 0;
@@ -6978,7 +7473,7 @@
       if (sumEl) sumEl.innerHTML = `Selected: <b>${tCnt}</b> &nbsp;|&nbsp; Qty: <b>${fmtQty(tQty)}</b> &nbsp;|&nbsp; Total: <b style="color:#15803d;">₹ ${fmtINR(tAmt)}</b>`;
     }
 
-    function updatePoField(rowIdx, field, val) {
+    function updatePoField(rowIdx, field, val, skipStockPopup = false) {
       const r = _oilPopupCtx.rows[rowIdx];
       if (!r) return;
       if (field === 'name') {
@@ -7010,7 +7505,7 @@
       } else if (field === 'amt') {
         r.customAmount = val === '' ? null : (parseFloat(val) || 0);
       }
-      _syncOilPopupRowToState(rowIdx);
+      _syncOilPopupRowToState(rowIdx, skipStockPopup);
     }
 
     function addPoCustomRow() {
@@ -7059,12 +7554,23 @@
       _renderOilPopupBody();
     }
 
+    function togglePoSoldOnly() {
+      _oilPopupCtx.soldOnly = !_oilPopupCtx.soldOnly;
+      const btn = document.getElementById('poSoldOnlyBtn');
+      if (btn) {
+        btn.className = `btn btn-sm ${_oilPopupCtx.soldOnly ? 'btn-new' : 'btn-light'}`;
+      }
+      onPoSearchInput(_oilPopupCtx.searchQuery || '');
+    }
     function onPoSearchInput(val) {
       _oilPopupCtx.searchQuery = String(val || '');
       const q = _oilPopupCtx.searchQuery.trim().toLowerCase();
+      const onlySold = !!_oilPopupCtx.soldOnly;
       document.querySelectorAll('#poTableBody tr[data-po-name]').forEach(tr => {
         const nm = (tr.getAttribute('data-po-name') || '').toLowerCase();
-        tr.style.display = (!q || nm.includes(q)) ? '' : 'none';
+        const isAct = tr.getAttribute('data-po-active') === '1';
+        const show = (!q || nm.includes(q)) && (!onlySold || isAct);
+        tr.style.display = show ? '' : 'none';
       });
     }
     function onPoSortChange(mode) {
@@ -7091,7 +7597,7 @@
       const mb = document.querySelector('#modalWrap .modal-bottom');
       if (mb) mb.style.display = 'none';
       const _hdrEx = document.getElementById('modalHeaderExtra');
-      if (_hdrEx) _hdrEx.innerHTML = '';
+      if (_hdrEx) _hdrEx.innerHTML = `<button type="button" class="btn btn-sm btn-oil-products" style="padding:3px 9px; font-size:11.5px;" onclick="closeModal(); openOilMasterFullPage();" title="Master Setup → Oil &amp; Lubricants खोलें">🛢️ Oil Products</button>`;
 
       const titleLabel = ctx.showPointPicker
         ? '🛢️ Add Point Oil Entry'
@@ -7148,18 +7654,18 @@
                 if (isRowActive) { tCnt++; tQty += q; tAmt += amt; }
 
                 const stockHtml = (r.stock !== null && r.stock !== undefined)
-                  ? ` <span id="poStock_${i}" style="font-size:10.5px; color:${r.stock <= 5 ? '#b91c1c' : '#475569'}; font-weight:700; margin-left:4px;">Stock: ${Math.round(r.stock * 100) / 100}</span>`
+                  ? ` <span id="poStock_${i}" style="font-size:10.5px; color:${r.stock <= 5 ? '#b91c1c' : '#475569'}; font-weight:700; margin-left:4px;">Stock: ${Math.round(r.stock * 100) / 100}${r.stock <= 5 ? ' <span style="background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;border-radius:99px;padding:0 4px;font-size:9px;">Low</span>' : ''}</span>`
                   : '';
                 const nameCell = r.isCustom
                   ? `<input type="text" id="poName_${i}" value="${escAttr(r.name)}" placeholder="Oil Name" style="width:100%; padding:4px 6px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700;" oninput="updatePoField(${i}, 'name', this.value)" onblur="autoEnsureOilInMaster(this.value, _oilPopupCtx.rows[${i}]?.rate)" />`
                   : `<div style="font-weight:700; color:#0f172a; font-size:12.5px;">${escAttr(r.name)}${r.packSize ? ` <span style="color:#64748b; font-weight:600; font-size:11px;">(${escAttr(r.packSize)})</span>` : ''}${stockHtml}</div>`;
 
                 return `
-                  <tr id="poRow_${i}" data-po-name="${escAttr((r.name || '') + ' ' + (r.packSize || ''))}" style="${isRowActive ? 'background:#f0fdf4;' : ''}">
+                  <tr id="poRow_${i}" data-po-name="${escAttr((r.name || '') + ' ' + (r.packSize || ''))}" data-po-active="${isRowActive ? '1' : '0'}" style="${isRowActive ? 'background:#f0fdf4;' : ''}">
                     <td style="padding:5px 7px; min-width:170px;">${nameCell}</td>
                     <td style="padding:4px; width:74px;"><input type="number" step="0.01" data-allow-empty="1" id="poOpen_${i}" placeholder="—" style="width:100%; text-align:center; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700;" value="${hasOpen ? r.open : ''}" oninput="updatePoField(${i}, 'open', this.value)" /></td>
                     <td style="padding:4px; width:74px;"><input type="number" step="0.01" data-allow-empty="1" id="poClose_${i}" placeholder="—" style="width:100%; text-align:center; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700;" value="${hasClose ? r.close : ''}" oninput="updatePoField(${i}, 'close', this.value)" /></td>
-                    <td style="padding:4px; width:70px;"><input type="number" step="0.01" data-allow-empty="1" id="poQty_${i}" placeholder="0" ${readMode ? 'readonly style="width:100%; text-align:center; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:800; color:#475569; background:#f1f5f9; cursor:not-allowed;" value="' + fmtQty(q) + '"' : 'style="width:100%; text-align:center; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:800; color:#0369a1; background:#fff;" value="' + (q > 0 ? q : '') + '"'} oninput="updatePoField(${i}, 'qty', this.value)" /></td>
+                    <td style="padding:4px; width:70px;"><input type="number" step="0.01" data-allow-empty="1" id="poQty_${i}" placeholder="0" ${readMode ? 'readonly style="width:100%; text-align:center; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:800; color:#475569; background:#f1f5f9; cursor:not-allowed;" value="' + fmtQty(q) + '"' : 'style="width:100%; text-align:center; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:800; color:#0369a1; background:#fff;" value="' + (q > 0 ? q : '') + '"'} oninput="updatePoField(${i}, 'qty', this.value, true)" onchange="updatePoField(${i}, 'qty', this.value, false)" onblur="updatePoField(${i}, 'qty', this.value, false)" /></td>
                     <td style="padding:4px; width:72px;"><input type="number" step="0.01" id="poRate_${i}" style="width:100%; text-align:center; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700;" value="${parseFloat(r.rate) || 0}" oninput="updatePoField(${i}, 'rate', this.value)" /></td>
                     <td style="padding:4px; width:88px;"><input type="number" step="0.01" id="poAmt_${i}" placeholder="0.00" style="width:100%; text-align:right; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700;" value="${amt > 0 ? amt.toFixed(2) : ''}" oninput="updatePoField(${i}, 'amt', this.value)" /></td>
                   </tr>
@@ -7176,6 +7682,7 @@
                <button type="button" class="btn btn-sm ${sm === 'master' ? 'btn-new' : 'btn-light'}" style="padding:2px 8px; font-size:11px;" onclick="onPoSortChange('master')">Master</button>
                <button type="button" class="btn btn-sm ${sm === 'sold' ? 'btn-new' : 'btn-light'}" style="padding:2px 8px; font-size:11px;" onclick="onPoSortChange('sold')">🔥 Most Sold</button>
                <button type="button" class="btn btn-sm ${sm === 'az' ? 'btn-new' : 'btn-light'}" style="padding:2px 8px; font-size:11px;" onclick="onPoSortChange('az')">A–Z</button>
+               <button type="button" id="poSoldOnlyBtn" class="btn btn-sm ${ctx.soldOnly ? 'btn-new' : 'btn-light'}" style="padding:2px 8px; font-size:11px;" onclick="togglePoSoldOnly()">Sold Only (${(ctx.rows||[]).filter(rr => (rr.close !== '' && rr.close !== null && rr.close !== undefined) || (parseFloat(rr.qty)||0) > 0 || (parseFloat(rr.customAmount)||0) > 0).length})</button>
              </div>
            </div>`
         : '';
@@ -7203,13 +7710,88 @@
             ${!needsPick ? `<button type="button" class="btn btn-sm btn-add-colorful" onclick="addPoCustomRow()">+ Add Custom Oil</button>` : ''}
             <span id="poLiveSummary" style="font-size:12.5px; color:#1e293b; font-weight:700;">Selected: <b>${tCnt}</b> &nbsp;|&nbsp; Qty: <b>${fmtQty(tQty)}</b> &nbsp;|&nbsp; Total: <b style="color:#15803d;">₹ ${fmtINR(tAmt)}</b></span>
           </div>
-          <button type="button" class="btn btn-save" onclick="closeModal()">✅ Save &amp; Done</button>
+          <button type="button" class="btn btn-save" onclick="saveOilPopupAndClose()">✅ Save &amp; Done</button>
         </div>
       `;
       document.body.classList.add('modal-open-lock');
       document.getElementById('modalWrap').classList.add('show');
       if (ctx.searchQuery) onPoSearchInput(ctx.searchQuery);
       applyLanguageToDom();
+    }
+
+    function openStockLimitAddModal(rowIdx, mIdx, prevQ, reqQ, availStock, needMore) {
+      const om = state.oilMaster && state.oilMaster[mIdx];
+      const oilName = (om && om.name) || (_oilPopupCtx.rows[rowIdx] && _oilPopupCtx.rows[rowIdx].name) || 'Oil';
+      const oldOv = document.getElementById('stockLimitOverlay');
+      if (oldOv) oldOv.remove();
+      const ov = document.createElement('div');
+      ov.id = 'stockLimitOverlay';
+      ov.style.cssText = 'position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:400; display:flex; align-items:center; justify-content:center; padding:14px;';
+      const isEn = (typeof getAppLang === 'function' && getAppLang() === 'en');
+      ov.innerHTML = `
+        <div style="background:#fff; border-radius:10px; max-width:390px; width:100%; box-shadow:0 20px 50px rgba(0,0,0,0.3); overflow:hidden;">
+          <div style="background:#991b1b; color:#fff; padding:10px 14px; font-weight:800; font-size:14px; display:flex; justify-content:space-between; align-items:center;">
+            <span>${isEn ? '⚠️ Low Stock!' : '⚠️ स्टॉक कम है!'}</span>
+            <button type="button" onclick="document.getElementById('stockLimitOverlay')?.remove()" style="background:transparent; border:none; color:#fff; font-size:16px; cursor:pointer; width:auto;">✕</button>
+          </div>
+          <div style="padding:14px; display:flex; flex-direction:column; gap:10px; font-size:13px; color:#1e293b;">
+            <div>${isEn
+              ? `Only <b style="color:#b91c1c;">${availStock}</b> stock available for <b>${escAttr(oilName)}</b>. You cannot sell <b>${reqQ}</b>.`
+              : `<b>${escAttr(oilName)}</b> का केवल <b style="color:#b91c1c;">${availStock}</b> स्टॉक उपलब्ध है। आप <b>${reqQ}</b> नहीं बेच सकते।`}</div>
+            <label style="font-weight:700; color:#334155;">${isEn ? 'How much new stock to add?' : 'बेचने के लिए कितना नया स्टॉक जोड़ें?'}</label>
+            <input type="text" inputmode="decimal" id="slAddQtyInp" value="${needMore}" style="padding:8px; border:1px solid #93c5fd; border-radius:6px; font-size:15px; font-weight:800; text-align:center;" />
+            <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:4px;">
+              <button type="button" class="btn btn-light" onclick="document.getElementById('stockLimitOverlay')?.remove()">Cancel</button>
+              <button type="button" class="btn btn-save" onclick="confirmStockLimitAddAndSell(${rowIdx}, ${mIdx}, ${reqQ})">${isEn ? '➕ Add Stock & Sell' : '➕ स्टॉक बढ़ाकर बेचें'}</button>
+            </div>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(ov);
+      setTimeout(() => {
+        const el = document.getElementById('slAddQtyInp');
+        if (el) {
+          el.focus();
+          const len = (el.value || '').length;
+          try { el.setSelectionRange(len, len); } catch (e) {}
+        }
+      }, 30);
+    }
+
+    function confirmStockLimitAddAndSell(rowIdx, mIdx, reqQ) {
+      const om = state.oilMaster && state.oilMaster[mIdx];
+      const inp = document.getElementById('slAddQtyInp');
+      const addQty = parseFloat(inp && inp.value) || 0;
+      const r = _oilPopupCtx.rows[rowIdx];
+      if (!om || !r) { document.getElementById('stockLimitOverlay')?.remove(); return; }
+      const needed = Math.max(0, (reqQ - (parseFloat(r.prevQty) || 0)) - (parseFloat(om.stock) || 0));
+      if (addQty < needed - 0.0001) {
+        showToast(`कृपया कम से कम ${Math.ceil(needed)} स्टॉक जोड़ें`, true);
+        return;
+      }
+      pushUndoSnapshot();
+      om.stock = Math.round(((parseFloat(om.stock) || 0) + addQty) * 100) / 100;
+      om.addedToday = (parseFloat(om.addedToday) || 0) + addQty;
+      document.getElementById('stockLimitOverlay')?.remove();
+      r.qty = reqQ;
+      _syncOilPopupRowToState(rowIdx);
+      _renderOilPopupBody();
+      showToast(`✅ +${addQty} स्टॉक जोड़ा और ${reqQ} बिक्री सेव हो गई`);
+    }
+
+    function saveOilPopupAndClose() {
+      (_oilPopupCtx.rows || []).forEach(r => {
+        if (!r || !r.isCustom) return;
+        const nm = String(r.name || '').trim();
+        if (!nm) return;
+        const hasClose = r.close !== '' && r.close !== null && r.close !== undefined;
+        const hasQty = (parseFloat(r.qty) || 0) > 0;
+        const hasCustom = r.customAmount !== null && r.customAmount !== undefined && r.customAmount !== '' && (parseFloat(r.customAmount) || 0) > 0;
+        if (hasClose || hasQty || hasCustom) {
+          autoEnsureOilInMaster(nm, r.rate, r.packSize || '');
+        }
+      });
+      closeModal();
     }
 
     function openDsmOilModal(dsmName, defaultPt = 1, fromNozzleFlag = true, isCounterMode = false) {
