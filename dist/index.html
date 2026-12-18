@@ -1194,6 +1194,7 @@
           <span id="pastDateControls" style="display:none; align-items:center; gap:5px;">
             <span id="pastModeBadge" class="pill-red">🔒 View Only</span>
             <button type="button" class="btn btn-sm btn-light" id="btnEditPastDate" onclick="enablePastDateEdit()">✏️ Edit</button>
+            <button type="button" class="btn btn-sm btn-light" onclick="openHistoryModal()">← Back to History</button>
             <button type="button" class="btn btn-sm btn-new" onclick="goToTodayDate()">📅 Go to Today</button>
           </span>
         </div>
@@ -2325,10 +2326,10 @@
                 </button>
               </td>
               <td style="text-align:center; width:62px; min-width:62px; max-width:68px; padding:4px 3px;">${getNozzleOilBtnHtml(r.dsm, r.point)}</td>
-              <td class="col-read"><input type="number" step="0.01" class="read-open-inp" style="text-align:center;" value="${r.open}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateNozzle('${escAttr(key)}', ${idx}, 'open', this.value)" /></td>
-              <td class="col-read"><input type="number" step="0.01" class="read-close-inp" style="text-align:center;" value="${r.close}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateNozzle('${escAttr(key)}', ${idx}, 'close', this.value)" /></td>
+              <td class="col-read"><input type="text" inputmode="decimal" class="read-open-inp" data-num-reading="1" style="text-align:center;" value="${r.open}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateNozzle('${escAttr(key)}', ${idx}, 'open', this.value)" /></td>
+              <td class="col-read"><input type="text" inputmode="decimal" class="read-close-inp" data-num-reading="1" style="text-align:center;" value="${r.close}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateNozzle('${escAttr(key)}', ${idx}, 'close', this.value)" /></td>
               <td class="col-net" id="gross-${key}-${idx}">${fmtQty(grossL)}</td>
-              <td class="col-test"><input type="number" step="0.01" style="text-align:center;" value="${r.test}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateNozzle('${escAttr(key)}', ${idx}, 'test', this.value)" /></td>
+              <td class="col-test"><input type="text" inputmode="decimal" data-num-reading="1" style="text-align:center;" value="${r.test}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateNozzle('${escAttr(key)}', ${idx}, 'test', this.value)" /></td>
               <td class="col-net" id="net-${key}-${idx}">${fmtQty(netL)}</td>
               <td class="col-rate"><input type="number" step="0.01" style="text-align:center;" class="rate-inp-${key}" value="${rate}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateRate('${escAttr(key)}', this.value, this)" /></td>
               <td class="col-amt" id="amt-${key}-${idx}">₹ ${fmtINR(amount)}</td>
@@ -4179,16 +4180,42 @@
         `;
       }).join('');
 
-      const oilMasterRowsHtml = (state.oilMaster || []).map((om, idx) => `
-        <tr>
-          <td class="col-sn">${idx + 1}</td>
-          <td><input type="text" value="${escAttr(om.name)}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOilMaster(${idx}, 'name', this.value)" /></td>
-          <td style="width:120px;"><input type="text" value="${escAttr(om.packSize)}" placeholder="e.g. 900 ml / 1 L" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOilMaster(${idx}, 'packSize', this.value)" /></td>
+      const oilMasterTotal = (state.oilMaster || []).length;
+      const oilMasterRowsHtml = (state.oilMaster || []).map((om, idx) => {
+        const ps = splitPackSize(om);
+        const unitOpts = [
+          { v: '', l: '--' },
+          { v: 'ml', l: 'ml' },
+          { v: 'Litre', l: 'Litre' },
+          { v: 'gm', l: 'gm' },
+          { v: 'kg', l: 'kg' },
+          { v: 'Pcs', l: 'Pcs' }
+        ].map(u => `<option value="${u.v}" ${ps.unit === u.v ? 'selected' : ''}>${u.l}</option>`).join('');
+        return `
+        <tr draggable="true" ondragstart="onOilMasterDragStart(event, ${idx})" ondragover="onOilMasterDragOver(event)" ondrop="onOilMasterDrop(event, ${idx})" ondragend="onOilMasterDragEnd(event)" data-om-idx="${idx}" style="transition:background 0.12s;">
+          <td class="col-sn" style="white-space:nowrap; width:82px; min-width:82px;">
+            <div style="display:flex; align-items:center; justify-content:center; gap:3px;">
+              <span title="पकड़कर ऊपर-नीचे खींचें (Drag)" style="cursor:grab; color:#64748b; font-size:13px; user-select:none;">⋮⋮</span>
+              <span style="min-width:16px; text-align:center; font-weight:700;">${idx + 1}</span>
+              <div style="display:flex; flex-direction:column; line-height:1; gap:1px;">
+                <button type="button" tabindex="-1" title="ऊपर ले जाएँ" ${idx === 0 ? 'disabled' : ''} onclick="moveOilMaster(${idx}, ${idx - 1})" style="border:none; background:transparent; cursor:${idx === 0 ? 'default' : 'pointer'}; color:${idx === 0 ? '#cbd5e1' : '#334155'}; font-size:9px; padding:0; width:auto; line-height:1;">▲</button>
+                <button type="button" tabindex="-1" title="नीचे ले जाएँ" ${idx >= oilMasterTotal - 1 ? 'disabled' : ''} onclick="moveOilMaster(${idx}, ${idx + 1})" style="border:none; background:transparent; cursor:${idx >= oilMasterTotal - 1 ? 'default' : 'pointer'}; color:${idx >= oilMasterTotal - 1 ? '#cbd5e1' : '#334155'}; font-size:9px; padding:0; width:auto; line-height:1;">▼</button>
+              </div>
+            </div>
+          </td>
+          <td><input type="text" value="${escAttr(om.name)}" placeholder="Oil / Lubricant Name" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOilMaster(${idx}, 'name', this.value)" /></td>
+          <td style="width:150px; min-width:140px;">
+            <div style="display:flex; align-items:center; gap:4px;">
+              <input type="text" inputmode="decimal" value="${escAttr(ps.val)}" placeholder="Size" style="width:66px; text-align:center; padding:4px 5px;" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOilMasterPackPart(${idx}, 'val', this.value)" />
+              <select style="flex:1; min-width:68px; padding:4px 3px; font-weight:700;" onchange="updateOilMasterPackPart(${idx}, 'unit', this.value)">${unitOpts}</select>
+            </div>
+          </td>
           <td style="width:100px;"><input type="number" step="1" style="text-align:center;" value="${parseFloat(om.stock) || 0}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOilMaster(${idx}, 'stock', this.value)" /></td>
           <td style="width:100px;"><input type="number" step="0.01" style="text-align:center;" value="${parseFloat(om.rate) || 0}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOilMaster(${idx}, 'rate', this.value)" /></td>
           <td class="col-del"><button type="button" class="btn-del" onclick="deleteOilMaster(${idx})">🗑️</button></td>
         </tr>
-      `).join('');
+      `;
+      }).join('');
 
       const msGeneralHtml = `
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:12px;">
@@ -4666,9 +4693,78 @@
       renderMasterFullPage();
     }
 
+    function splitPackSize(om) {
+      if (om && (om.packValue !== undefined || om.packUnit !== undefined)) {
+        return { val: String(om.packValue || '').trim(), unit: String(om.packUnit || '').trim() };
+      }
+      const raw = String((om && om.packSize) || '').trim();
+      if (!raw) return { val: '', unit: '' };
+      const m = raw.match(/^([0-9]+(?:\.[0-9]+)?)\s*(.*)$/);
+      if (!m) return { val: raw, unit: '' };
+      const num = m[1];
+      const uRaw = (m[2] || '').trim().toLowerCase();
+      let unit = '';
+      if (uRaw === 'ml' || uRaw === 'm.l.' || uRaw === 'm.l') unit = 'ml';
+      else if (uRaw === 'l' || uRaw === 'ltr' || uRaw === 'litre' || uRaw === 'liter' || uRaw === 'ltrs' || uRaw === 'litres') unit = 'Litre';
+      else if (uRaw === 'g' || uRaw === 'gm' || uRaw === 'gram' || uRaw === 'grams') unit = 'gm';
+      else if (uRaw === 'kg' || uRaw === 'kgs') unit = 'kg';
+      else if (uRaw === 'pc' || uRaw === 'pcs' || uRaw === 'piece' || uRaw === 'nos') unit = 'Pcs';
+      return { val: num, unit };
+    }
+    function combinePackSize(val, unit) {
+      const v = String(val || '').trim();
+      const u = String(unit || '').trim();
+      if (!v && !u) return '';
+      if (!u) return v;
+      if (u === 'ml' || u === 'gm' || u === 'kg') return `${v}${u}`;
+      return `${v} ${u}`.trim();
+    }
+    function updateOilMasterPackPart(idx, part, rawVal) {
+      const om = state.oilMaster && state.oilMaster[idx];
+      if (!om) return;
+      const cur = splitPackSize(om);
+      if (part === 'val') cur.val = String(rawVal || '').replace(/[^0-9.]/g, '');
+      if (part === 'unit') cur.unit = String(rawVal || '').trim();
+      om.packValue = cur.val;
+      om.packUnit = cur.unit;
+      om.packSize = combinePackSize(cur.val, cur.unit);
+      persistOnly();
+    }
+    let _dragOilMasterIdx = -1;
+    function onOilMasterDragStart(e, idx) {
+      _dragOilMasterIdx = idx;
+      if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', String(idx));
+      }
+      if (e.currentTarget) e.currentTarget.style.opacity = '0.55';
+    }
+    function onOilMasterDragOver(e) {
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+    }
+    function onOilMasterDrop(e, targetIdx) {
+      e.preventDefault();
+      const fromIdx = _dragOilMasterIdx;
+      _dragOilMasterIdx = -1;
+      if (fromIdx >= 0 && fromIdx !== targetIdx) moveOilMaster(fromIdx, targetIdx);
+    }
+    function onOilMasterDragEnd(e) {
+      _dragOilMasterIdx = -1;
+      if (e.currentTarget) e.currentTarget.style.opacity = '';
+    }
+    function moveOilMaster(fromIdx, toIdx) {
+      if (!Array.isArray(state.oilMaster)) return;
+      if (fromIdx < 0 || toIdx < 0 || fromIdx >= state.oilMaster.length || toIdx >= state.oilMaster.length || fromIdx === toIdx) return;
+      pushUndoSnapshot();
+      const [moved] = state.oilMaster.splice(fromIdx, 1);
+      state.oilMaster.splice(toIdx, 0, moved);
+      persistOnly();
+      renderMasterFullPage();
+    }
     function addOilMaster() {
       pushUndoSnapshot();
-      state.oilMaster.push({ id: 'om' + Date.now(), name: 'New Oil', packSize: '1 Litre', stock: 0, rate: 0 });
+      state.oilMaster.push({ id: 'om' + Date.now(), name: '', packSize: '', packValue: '', packUnit: '', stock: 0, rate: 0 });
       persistOnly();
       renderMasterFullPage();
     }
@@ -4923,8 +5019,11 @@
       const existingIdx = hist.findIndex(item => item.date === entry.date && item.shift === entry.shift);
       if (existingIdx !== -1) hist.splice(existingIdx, 1);
       hist.unshift(entry);
-      // Unlimited history (no 50-item cap)
-      localStorage.setItem(HISTORY_KEY, JSON.stringify(hist));
+      try {
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(hist));
+      } catch (e) {
+        if (!silent) showToast('⚠️ Browser storage full! कृपया Save As से कंप्यूटर फ़ाइल बैकअप लें।', true);
+      }
       if (!silent) showToast('📌 ' + entry.shift + ' (' + formatDateDMY(today) + ') saved to Shifts History!');
     }
 
@@ -4948,10 +5047,8 @@
               <div style="font-size:12px; color:#6b7280; margin-top:2px;">Total Sales: ₹ ${fmtINR(h.totalSales)} | Saved: ${escAttr(h.savedAt)}</div>
             </div>
             <div style="display:flex; gap:6px;">
-              ${isToday
-                ? `<button type="button" class="btn btn-sm btn-new" onclick="loadHistoryShift(${i})">Load Shift</button>`
-                : `<button type="button" class="btn btn-sm btn-light" onclick="openCalendarModal('${h.date}')">View Date</button>`
-              }
+              <button type="button" class="btn btn-sm ${isToday ? 'btn-new' : 'btn-light'}" onclick="loadHistoryShift(${i})">Load Shift</button>
+              ${!isToday ? `<button type="button" class="btn btn-sm btn-light" title="इस डेट के सभी रिकॉर्ड देखें" onclick="openCalendarModal('${h.date}')">View Date</button>` : ''}
               <button type="button" class="btn-del" onclick="deleteHistoryShift(${i})">🗑️</button>
             </div>
           </div>
@@ -4964,18 +5061,45 @@
     async function loadHistoryShift(idx) {
       const today = getTodayISO();
       const hist = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
-      if (!hist[idx]) return;
-      if (hist[idx].date !== today) {
-        showToast('Past dates are view-only. Entry allowed only for Today!', true);
+      const h = hist[idx];
+      if (!h) return;
+      if (h.snapshot) {
+        pushUndoSnapshot();
+        state = migrateState(h.snapshot);
+        activeFileName = h.fileName || '';
+        activeFileHandle = await fetchFileHandle(`${state.meta.date}__${state.meta.shift}`);
+        if (h.date !== today) {
+          pastDateViewMode = true;
+          pastDateEditUnlocked = false;
+        } else {
+          pastDateViewMode = false;
+          pastDateEditUnlocked = false;
+        }
+        persistOnly();
+        closeModal();
+        showToast(h.date === today ? '📂 Today\'s shift loaded!' : `📂 ${h.shift} (${formatDateDMY(h.date)}) loaded!`);
         return;
       }
-      pushUndoSnapshot();
-      state = migrateState(hist[idx].snapshot);
-      activeFileName = hist[idx].fileName || '';
-      activeFileHandle = await fetchFileHandle(`${state.meta.date}__${state.meta.shift}`);
-      persistOnly();
-      closeModal();
-      showToast('📂 Today\'s shift loaded!');
+      const handle = await fetchFileHandle(`${h.date}__${h.shift}`);
+      if (handle && handle.getFile) {
+        try {
+          const perm = await handle.queryPermission?.({ mode: 'read' });
+          if (perm === 'granted' || (await handle.requestPermission?.({ mode: 'read' })) === 'granted') {
+            const file = await handle.getFile();
+            const imported = JSON.parse(await file.text());
+            pushUndoSnapshot();
+            state = migrateState(imported);
+            activeFileHandle = handle;
+            activeFileName = handle.name;
+            persistOnly();
+            closeModal();
+            showToast(`📂 Loaded from file: ${handle.name}`);
+            return;
+          }
+        } catch (err) {}
+      }
+      showToast(h.fileName ? `📂 कृपया फ़ाइल खोलें: ${h.fileName}` : '📂 कृपया कंप्यूटर से JSON फ़ाइल चुनें', true);
+      openFilePickerFromComputer();
     }
 
     function deleteHistoryShift(idx) {
@@ -6606,7 +6730,33 @@
       return getDsmForPoint(p) || '';
     }
 
-    let _oilPopupCtx = { dsm: '', point: 0, fromNozzle: false, isCounter: false, rows: [], showPointPicker: false };
+    let _oilPopupCtx = { dsm: '', point: 0, fromNozzle: false, isCounter: false, rows: [], showPointPicker: false, searchQuery: '', sortMode: 'master' };
+    function _oilNormKey(name, packSize, rate) {
+      return `${String(name || '').trim().toLowerCase()}|${String(packSize || '').trim().toLowerCase()}|${(parseFloat(rate) || 0).toFixed(2)}`;
+    }
+    function _findMatchingOilMasterIdx(name, packSize, rate) {
+      const list = Array.isArray(state.oilMaster) ? state.oilMaster : [];
+      const exactKey = _oilNormKey(name, packSize, rate);
+      let idx = list.findIndex(om => _oilNormKey(om.name, om.packSize, om.rate) === exactKey);
+      if (idx !== -1) return idx;
+      const nLower = String(name || '').trim().toLowerCase();
+      if (!nLower) return -1;
+      idx = list.findIndex(om => String(om.name || '').trim().toLowerCase() === nLower && Math.abs((parseFloat(om.rate) || 0) - (parseFloat(rate) || 0)) < 0.01);
+      if (idx !== -1) return idx;
+      return list.findIndex(om => String(om.name || '').trim().toLowerCase() === nLower);
+    }
+    function _getOilSoldCountMap() {
+      const map = {};
+      (state.oils || []).forEach(o => {
+        if (!isOilItemActive(o)) return;
+        const k = _oilNormKey(o.name, o.packSize || '', o.rate);
+        const kName = String(o.name || '').trim().toLowerCase();
+        const q = calcOilItem(o).q || 0;
+        map[k] = (map[k] || 0) + (q > 0 ? q : 1);
+        map[kName] = (map[kName] || 0) + (q > 0 ? q : 1);
+      });
+      return map;
+    }
 
     function _oilRowKeyMatch(o, ctx) {
       if (!o) return false;
@@ -6628,33 +6778,44 @@
       });
 
       // 1. All oils from Master Setup pre-listed in order
-      masterList.forEach(om => {
+      masterList.forEach((om, mIdx) => {
         const mName = String(om.name || '').trim();
         if (!mName) return;
         const mPack = String(om.packSize || '').trim();
-        const found = existing.find(ex => !usedRealIdxs.has(ex.realIdx) && String(ex.o.name || '').trim().toLowerCase() === mName.toLowerCase());
+        const mRate = parseFloat(om.rate) || 0;
+        const found = existing.find(ex => !usedRealIdxs.has(ex.realIdx) &&
+          String(ex.o.name || '').trim().toLowerCase() === mName.toLowerCase() &&
+          ((ex.o.packSize && String(ex.o.packSize).trim().toLowerCase() === mPack.toLowerCase() && Math.abs((parseFloat(ex.o.rate) || 0) - mRate) < 0.01) ||
+           (!ex.o.packSize && Math.abs((parseFloat(ex.o.rate) || 0) - mRate) < 0.01)));
         if (found) {
           usedRealIdxs.add(found.realIdx);
+          const qCur = isOilReadMode(found.o) ? calcOilItem(found.o).q : (parseFloat(found.o.qty) || 0);
           rows.push({
             realIdx: found.realIdx,
+            masterIdx: mIdx,
             name: found.o.name || mName,
             packSize: mPack,
+            stock: parseFloat(om.stock) || 0,
             open: isOilReadMode(found.o) ? (parseFloat(found.o.open) || 0) : '',
             close: isOilReadMode(found.o) ? found.o.close : '',
-            qty: isOilReadMode(found.o) ? calcOilItem(found.o).q : (parseFloat(found.o.qty) || 0),
-            rate: (found.o.rate !== undefined && found.o.rate !== null && found.o.rate !== '') ? (parseFloat(found.o.rate) || 0) : (parseFloat(om.rate) || 0),
+            qty: qCur,
+            prevQty: qCur,
+            rate: (found.o.rate !== undefined && found.o.rate !== null && found.o.rate !== '') ? (parseFloat(found.o.rate) || 0) : mRate,
             customAmount: found.o.customAmount !== undefined ? found.o.customAmount : null,
             isCustom: false
           });
         } else {
           rows.push({
             realIdx: -1,
+            masterIdx: mIdx,
             name: mName,
             packSize: mPack,
+            stock: parseFloat(om.stock) || 0,
             open: '',
             close: '',
             qty: 0,
-            rate: parseFloat(om.rate) || 0,
+            prevQty: 0,
+            rate: mRate,
             customAmount: null,
             isCustom: false
           });
@@ -6664,18 +6825,32 @@
       // 2. Any extra/custom oil entries already saved for this point/DSM
       existing.forEach(ex => {
         if (usedRealIdxs.has(ex.realIdx)) return;
+        const qCur = isOilReadMode(ex.o) ? calcOilItem(ex.o).q : (parseFloat(ex.o.qty) || 0);
+        const mIdx = _findMatchingOilMasterIdx(ex.o.name, ex.o.packSize || '', ex.o.rate);
         rows.push({
           realIdx: ex.realIdx,
+          masterIdx: mIdx,
           name: ex.o.name || '',
-          packSize: '',
+          packSize: String(ex.o.packSize || '').trim(),
+          stock: (mIdx >= 0 && state.oilMaster[mIdx]) ? (parseFloat(state.oilMaster[mIdx].stock) || 0) : null,
           open: isOilReadMode(ex.o) ? (parseFloat(ex.o.open) || 0) : '',
           close: isOilReadMode(ex.o) ? ex.o.close : '',
-          qty: isOilReadMode(ex.o) ? calcOilItem(ex.o).q : (parseFloat(ex.o.qty) || 0),
+          qty: qCur,
+          prevQty: qCur,
           rate: parseFloat(ex.o.rate) || 0,
           customAmount: ex.o.customAmount !== undefined ? ex.o.customAmount : null,
           isCustom: true
         });
       });
+
+      // Point #6: Sort active/sold items to the TOP when popup opens (never jumps while typing!)
+      const isRowActiveNow = (r) => {
+        const hasClose = r.close !== '' && r.close !== null && r.close !== undefined;
+        const hasQty = (parseFloat(r.qty) || 0) > 0;
+        const hasCustom = r.customAmount !== null && r.customAmount !== undefined && r.customAmount !== '' && (parseFloat(r.customAmount) || 0) > 0;
+        return hasClose || hasQty || hasCustom;
+      };
+      rows.sort((a, b) => (isRowActiveNow(b) ? 1 : 0) - (isRowActiveNow(a) ? 1 : 0));
 
       return rows;
     }
@@ -6730,6 +6905,24 @@
         };
         state.oils.push(newObj);
         r.realIdx = state.oils.length - 1;
+      }
+
+      // Point #5: Safely auto-minus Master Stock using delta (prevQty -> qtyVal)
+      const prevQ = parseFloat(r.prevQty) || 0;
+      const deltaQ = qtyVal - prevQ;
+      if (Math.abs(deltaQ) > 0.0001) {
+        const mIdx = (typeof r.masterIdx === 'number' && r.masterIdx >= 0) ? r.masterIdx : _findMatchingOilMasterIdx(r.name, r.packSize || '', r.rate);
+        if (mIdx >= 0 && state.oilMaster && state.oilMaster[mIdx]) {
+          state.oilMaster[mIdx].stock = Math.max(0, (parseFloat(state.oilMaster[mIdx].stock) || 0) - deltaQ);
+          r.stock = state.oilMaster[mIdx].stock;
+          r.masterIdx = mIdx;
+          const stEl = document.getElementById(`poStock_${rowIdx}`);
+          if (stEl) stEl.textContent = `Stock: ${Math.round(r.stock * 100) / 100}`;
+        }
+        r.prevQty = qtyVal;
+      }
+      if (r.realIdx >= 0 && state.oils[r.realIdx]) {
+        state.oils[r.realIdx].packSize = r.packSize || state.oils[r.realIdx].packSize || '';
       }
 
       persistOnly();
@@ -6866,6 +7059,33 @@
       _renderOilPopupBody();
     }
 
+    function onPoSearchInput(val) {
+      _oilPopupCtx.searchQuery = String(val || '');
+      const q = _oilPopupCtx.searchQuery.trim().toLowerCase();
+      document.querySelectorAll('#poTableBody tr[data-po-name]').forEach(tr => {
+        const nm = (tr.getAttribute('data-po-name') || '').toLowerCase();
+        tr.style.display = (!q || nm.includes(q)) ? '' : 'none';
+      });
+    }
+    function onPoSortChange(mode) {
+      _oilPopupCtx.sortMode = mode || 'master';
+      const rows = _oilPopupCtx.rows;
+      if (mode === 'az') {
+        rows.sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { numeric: true, sensitivity: 'base' }));
+      } else if (mode === 'sold') {
+        const cntMap = _getOilSoldCountMap();
+        rows.sort((a, b) => {
+          const sa = cntMap[_oilNormKey(a.name, a.packSize, a.rate)] || cntMap[String(a.name || '').trim().toLowerCase()] || 0;
+          const sb = cntMap[_oilNormKey(b.name, b.packSize, b.rate)] || cntMap[String(b.name || '').trim().toLowerCase()] || 0;
+          if (sb !== sa) return sb - sa;
+          return (a.masterIdx ?? 9999) - (b.masterIdx ?? 9999);
+        });
+      } else {
+        rows.sort((a, b) => (a.masterIdx >= 0 ? a.masterIdx : 9999) - (b.masterIdx >= 0 ? b.masterIdx : 9999));
+      }
+      _renderOilPopupBody();
+    }
+
     function _renderOilPopupBody() {
       const ctx = _oilPopupCtx;
       const mb = document.querySelector('#modalWrap .modal-bottom');
@@ -6927,12 +7147,15 @@
                 const isRowActive = hasClose || q > 0 || amt > 0;
                 if (isRowActive) { tCnt++; tQty += q; tAmt += amt; }
 
+                const stockHtml = (r.stock !== null && r.stock !== undefined)
+                  ? ` <span id="poStock_${i}" style="font-size:10.5px; color:${r.stock <= 5 ? '#b91c1c' : '#475569'}; font-weight:700; margin-left:4px;">Stock: ${Math.round(r.stock * 100) / 100}</span>`
+                  : '';
                 const nameCell = r.isCustom
                   ? `<input type="text" id="poName_${i}" value="${escAttr(r.name)}" placeholder="Oil Name" style="width:100%; padding:4px 6px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700;" oninput="updatePoField(${i}, 'name', this.value)" onblur="autoEnsureOilInMaster(this.value, _oilPopupCtx.rows[${i}]?.rate)" />`
-                  : `<div style="font-weight:700; color:#0f172a; font-size:12.5px;">${escAttr(r.name)}${r.packSize ? ` <span style="color:#64748b; font-weight:600; font-size:11px;">(${escAttr(r.packSize)})</span>` : ''}</div>`;
+                  : `<div style="font-weight:700; color:#0f172a; font-size:12.5px;">${escAttr(r.name)}${r.packSize ? ` <span style="color:#64748b; font-weight:600; font-size:11px;">(${escAttr(r.packSize)})</span>` : ''}${stockHtml}</div>`;
 
                 return `
-                  <tr id="poRow_${i}" style="${isRowActive ? 'background:#f0fdf4;' : ''}">
+                  <tr id="poRow_${i}" data-po-name="${escAttr((r.name || '') + ' ' + (r.packSize || ''))}" style="${isRowActive ? 'background:#f0fdf4;' : ''}">
                     <td style="padding:5px 7px; min-width:170px;">${nameCell}</td>
                     <td style="padding:4px; width:74px;"><input type="number" step="0.01" data-allow-empty="1" id="poOpen_${i}" placeholder="—" style="width:100%; text-align:center; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700;" value="${hasOpen ? r.open : ''}" oninput="updatePoField(${i}, 'open', this.value)" /></td>
                     <td style="padding:4px; width:74px;"><input type="number" step="0.01" data-allow-empty="1" id="poClose_${i}" placeholder="—" style="width:100%; text-align:center; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700;" value="${hasClose ? r.close : ''}" oninput="updatePoField(${i}, 'close', this.value)" /></td>
@@ -6944,9 +7167,16 @@
               }).join('')
             : `<tr><td colspan="6" style="text-align:center; padding:14px; color:#64748b; font-weight:600;">Master Setup में कोई Oil नहीं है — नीचे <b>+ Add Custom Oil</b> या <b>🛢️ Oil Products</b> से जोड़ें।</td></tr>`);
 
+      const sm = ctx.sortMode || 'master';
       const hintHtml = !needsPick
-        ? `<div style="font-size:11.5px; color:#334155; background:#f8fafc; padding:6px 9px; border-radius:6px; border:1px solid #e2e8f0; font-weight:600;">
-             जो ऑयल बिके हैं, बस उन्हीं के सामने <b>Open / Close</b> भरें (Qty अपने-आप निकलेगी) या सीधे <b>Qty</b> लिखें — खाली ऑयल सेव नहीं होंगे।
+        ? `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; background:#f8fafc; padding:6px 9px; border-radius:6px; border:1px solid #e2e8f0;">
+             <input type="text" id="poSearchInp" value="${escAttr(ctx.searchQuery || '')}" placeholder="🔍 Search oil name..." oninput="onPoSearchInput(this.value)" style="flex:1; min-width:170px; max-width:260px; padding:4px 8px; border:1px solid #cbd5e1; border-radius:5px; font-size:12px; font-weight:600;" />
+             <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
+               <span style="font-size:11px; color:#64748b; font-weight:700;">Sort:</span>
+               <button type="button" class="btn btn-sm ${sm === 'master' ? 'btn-new' : 'btn-light'}" style="padding:2px 8px; font-size:11px;" onclick="onPoSortChange('master')">Master</button>
+               <button type="button" class="btn btn-sm ${sm === 'sold' ? 'btn-new' : 'btn-light'}" style="padding:2px 8px; font-size:11px;" onclick="onPoSortChange('sold')">🔥 Most Sold</button>
+               <button type="button" class="btn btn-sm ${sm === 'az' ? 'btn-new' : 'btn-light'}" style="padding:2px 8px; font-size:11px;" onclick="onPoSortChange('az')">A–Z</button>
+             </div>
            </div>`
         : '';
 
@@ -6965,7 +7195,7 @@
                 <th style="width:88px;">Amt (₹)</th>
               </tr>
             </thead>
-            <tbody>${rowsHtml}</tbody>
+            <tbody id="poTableBody">${rowsHtml}</tbody>
           </table>
         </div>
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding-top:6px; border-top:1px solid #e5e7eb;">
@@ -6978,6 +7208,7 @@
       `;
       document.body.classList.add('modal-open-lock');
       document.getElementById('modalWrap').classList.add('show');
+      if (ctx.searchQuery) onPoSearchInput(ctx.searchQuery);
       applyLanguageToDom();
     }
 
@@ -6989,7 +7220,7 @@
         fromNozzle: isCounterMode ? false : !!fromNozzleFlag,
         isCounter: !!isCounterMode,
         rows: [],
-        showPointPicker: false
+        showPointPicker: false, searchQuery: '', sortMode: 'master'
       };
       _oilPopupCtx.rows = _buildOilPopupRows(_oilPopupCtx);
       _renderOilPopupBody();
@@ -7081,7 +7312,7 @@
         fromNozzle: false,
         isCounter: false,
         rows: [],
-        showPointPicker: true
+        showPointPicker: true, searchQuery: '', sortMode: 'master'
       };
       _renderOilPopupBody();
     }
