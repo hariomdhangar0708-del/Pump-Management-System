@@ -1213,7 +1213,6 @@
           <option value="hi">🌐 Hinglish</option>
           <option value="en">🌐 English</option>
         </select>
-        <div style="font-size:11.5px; color:#6b7280; font-weight:600;" id="saveStatus">Offline Auto-Save Active</div>
       </div>
     </div>
 
@@ -1251,6 +1250,7 @@
       <button type="button" class="drawer-btn" onclick="toggleDrawer(false); window.print()">🖨️ Print Shift Sheet</button>
       <button type="button" class="drawer-btn" onclick="toggleDrawer(false); openMasterFullPage()">⚙️ Master Setup Settings</button>
     </div>
+    <div style="padding:10px 14px; font-size:11.5px; color:#6b7280; font-weight:600; border-top:1px solid #e5e7eb; margin-top:auto;" id="saveStatus">Offline Auto-Save Active</div>
   </div>
 
   <!-- Modal -->
@@ -2383,153 +2383,73 @@
         `;
       });
 
-      // Oil & Lubricants (Grouped by Point + DSM, Serial Auto-Sort, Lock Top-Added, Inline Expand)
+      // Oil & Lubricants Sales — Clean 1-Line Summary Table (Edit via Unified Pre-listed Popup)
       let oilTotal = 0;
       const oilMasterDatalist = (state.oilMaster || []).map(om =>
         `<option value="${escAttr(om.name)}">${escAttr(om.name)} (${escAttr(om.packSize)}) — ₹${om.rate}</option>`
       ).join('');
 
-      const lockedOilPoints = getLockedOilPoints();
-      const oilGroups = buildSortedOilGroups();
-      const oilHtml = oilGroups.map((grp, gIdx) => {
+      const activeOilGroups = buildSortedOilGroups().map(grp => {
+        const soldItems = grp.items.filter(({ o }) => isOilItemActive(o));
+        return soldItems.length ? { ...grp, items: soldItems } : null;
+      }).filter(Boolean);
+
+      const oilHtml = activeOilGroups.length ? activeOilGroups.map((grp, gIdx) => {
         const sn = gIdx + 1;
         const firstItem = grp.items[0].o;
-        const firstRealIdx = grp.items[0].realIdx;
+        const ptNum = parseInt(firstItem.point, 10) || 0;
+        const dsmLabel = String(grp.dsm || '').trim() || (ptNum ? getEffectiveDsmForPoint(ptNum) : '');
+        const isCounter = !ptNum && !dsmLabel;
         let grpQty = 0, grpAmt = 0;
+        const oilParts = [];
         grp.items.forEach(({ o }) => {
           const calc = calcOilItem(o);
           grpQty += calc.q;
           grpAmt += calc.amt;
+          const nm = String(o.name || '').trim() || 'Oil';
+          oilParts.push(calc.q > 0 ? `${nm} (${fmtQty(calc.q)})` : nm);
         });
         oilTotal += grpAmt;
 
-        const curPtNum = parseInt(firstItem.point, 10) || 0;
-        const ptOpts = `<option value="">-- Point --</option>` + pts
-          .filter(pt => !lockedOilPoints.has(pt.num) || pt.num === curPtNum)
-          .map(pt =>
-            `<option value="${pt.num}" ${curPtNum === pt.num ? 'selected' : ''}>${pt.label}</option>`
-          ).join('');
-
-        // Standalone row (both Point and DSM empty) -> direct inline editable row
-        if (grp.standalone) {
-          const o = firstItem;
-          const idx = firstRealIdx;
-          const { q, amt } = calcOilItem(o);
-          const closeValAttr = (o.close !== '' && o.close !== null && o.close !== undefined) ? o.close : '';
-          const locked = !!o.fromNozzle;
-          return `
-            <tr>
-              <td class="col-sn">${sn}</td>
-              <td class="col-pt">${locked
-                ? `<div title="ऊपर Nozzle Oil बटन से जोड़ा गया — Point लॉक है" style="width:100%; padding:5px 6px; border:1px solid #cbd5e1; border-radius:4px; font-size:13px; font-weight:600; color:#475569; background:#f1f5f9; display:flex; align-items:center; justify-content:space-between; gap:4px; box-sizing:border-box;"><span>${parseInt(o.point, 10) ? 'Point ' + parseInt(o.point, 10) : '-- Point --'}</span><span style="font-size:10px; flex-shrink:0;">🔒</span></div>`
-                : `<select onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="updateOilPoint(${idx}, this.value)">${ptOpts}</select>`
-              }</td>
-              <td style="min-width:150px;">
-                <div style="position:relative; display:flex; align-items:center;">
-                  <input type="text" id="oilNameInp_${idx}" value="${escAttr(o.name)}" placeholder="Select or Type Oil" autocomplete="off" style="padding-right:24px;" onfocus="captureEditStart(); openOilSuggestPopover('main', ${idx}, this, false)" onblur="commitEditEnd(); handleOilSuggestBlur(); autoEnsureOilInMaster(this.value, (state.oils[${idx}]||{}).rate)" oninput="updateOilName(${idx}, this.value); openOilSuggestPopover('main', ${idx}, this, true)" />
-                  <button type="button" tabindex="-1" title="Show All Oils" style="position:absolute; right:3px; border:none; background:transparent; cursor:pointer; font-size:12px; color:#64748b; padding:2px 4px; width:auto;" onmousedown="event.preventDefault(); toggleOilSuggestPopover('main', ${idx})">▾</button>
-                </div>
-              </td>
-              <td class="col-dsm">
-                ${locked
-                  ? `<div title="ऊपर Nozzle Oil बटन से जोड़ा गया — DSM लॉक है" style="width:100%; padding:5px 6px; border:1px solid #cbd5e1; border-radius:4px; font-size:13px; font-weight:600; color:${o.dsm ? '#334155' : '#64748b'}; background:#f1f5f9; display:flex; align-items:center; justify-content:space-between; gap:4px; box-sizing:border-box;"><span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${o.dsm ? escAttr(o.dsm) : '-- Select DSM --'}</span><span style="font-size:10px; flex-shrink:0;">🔒</span></div>`
-                  : `<button type="button" onclick="openOilDsmPopover(${idx}, this)" title="DSM चुनें या नया जोड़ें" style="width:100%; padding:5px 6px; border:1px solid #cbd5e1; border-radius:4px; font-size:13px; font-weight:600; color:${o.dsm ? '#111827' : '#4b5563'}; background:#fff; display:flex; align-items:center; justify-content:space-between; gap:4px; text-align:left; cursor:pointer;"><span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${o.dsm ? escAttr(o.dsm) : '-- Select DSM --'}</span><span style="font-size:10px; color:#475569; flex-shrink:0;">▾</span></button>`
-                }
-              </td>
-              <td class="col-read"><input type="number" step="0.01" data-allow-empty="1" id="oilOpenInp-${idx}" placeholder="—" style="text-align:center;" value="${isOilReadMode(o) ? (parseFloat(o.open) || 0) : ''}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOil(${idx}, 'open', this.value)" /></td>
-              <td class="col-read"><input type="number" step="0.01" data-allow-empty="1" id="oilCloseInp-${idx}" placeholder="—" style="text-align:center;" value="${isOilReadMode(o) ? escAttr(closeValAttr) : ''}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOil(${idx}, 'close', this.value)" /></td>
-              <td class="col-net"><input type="number" step="0.01" data-allow-empty="1" id="oilQty-${idx}" placeholder="0" ${isOilReadMode(o) ? 'readonly title="Opening - Closing से अपने-आप कैलकुलेट (लॉक)" style="text-align:center; background:#f1f5f9; color:#475569; cursor:not-allowed; font-weight:700;" value="' + fmtQty(q) + '"' : 'title="सीधे Qty लिखें (Opening/Closing खाली है)" style="text-align:center; font-weight:700;" value="' + (q > 0 ? q : '') + '"'} onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOil(${idx}, 'qty', this.value)" /></td>
-              <td class="col-rate"><input type="number" step="0.01" style="text-align:center;" id="oilRateInp-${idx}" value="${parseFloat(o.rate) || 0}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOil(${idx}, 'rate', this.value)" /></td>
-              <td class="col-amt"><input type="number" step="0.01" style="text-align:right;" id="oilAmtInp-${idx}" value="${amt.toFixed(2)}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOilCustomAmount(${idx}, this.value)" /></td>
-              <td class="col-del"><button type="button" class="btn-del" onclick="deleteOil(${idx})">🗑️</button></td>
-            </tr>
-          `;
-        }
-
-        // Grouped row (Point + DSM) with inline expand/collapse
-        const isExpanded = !!oilGroupExpanded[grp.key];
-        const locked = grp.locked;
-        const safeKeyAttr = escAttr(grp.key).replace(/'/g, "\'");
-        const safeDsmAttr = escAttr(grp.dsm).replace(/'/g, "\'");
-        const oilNamesPreview = grp.items.map(it => (it.o.name || '').trim()).filter(Boolean);
-        const previewTxt = oilNamesPreview.length
-          ? oilNamesPreview.slice(0, 2).join(', ') + (oilNamesPreview.length > 2 ? ` +${oilNamesPreview.length - 2}` : '')
-          : 'Select Oil';
+        const ptLabel = ptNum
+          ? `Point ${ptNum}`
+          : (isCounter ? 'Counter' : '—');
+        const lockedBadge = grp.locked ? `<span title="Nozzle Oil से जुड़ा हुआ" style="font-size:10px; margin-left:4px;">🔒</span>` : '';
         const countLabel = grp.items.length === 1 ? '1 Oil' : `${grp.items.length} Oils`;
+        const previewTxt = oilParts.slice(0, 3).join(', ') + (oilParts.length > 3 ? ` +${oilParts.length - 3}` : '');
+        const safeDsm = escAttr(dsmLabel).replace(/'/g, "\\'");
+        const editClick = isCounter
+          ? `openDsmOilModal('', 0, false, true)`
+          : `openDsmOilModal('${safeDsm}', ${ptNum}, ${grp.locked ? 'true' : 'false'}, false)`;
+        const viewClick = isCounter
+          ? `openPointOilViewModal('', 0, false, true)`
+          : `openPointOilViewModal('${safeDsm}', ${ptNum}, ${grp.locked ? 'true' : 'false'}, false)`;
 
-        const grpRowHtml = `
-          <tr class="oil-group-row" data-oil-group="${escAttr(grp.key)}">
+        return `
+          <tr>
             <td class="col-sn">${sn}</td>
-            <td class="col-pt">
-              ${locked
-                ? `<div title="ऊपर Nozzle Oil बटन से जोड़ा गया — Point लॉक है" style="width:100%; padding:5px 6px; border:1px solid #cbd5e1; border-radius:4px; font-size:13px; font-weight:600; color:#475569; background:#f1f5f9; display:flex; align-items:center; justify-content:space-between; gap:4px; box-sizing:border-box;"><span>${parseInt(firstItem.point, 10) ? 'Point ' + parseInt(firstItem.point, 10) : '-- Point --'}</span><span style="font-size:10px; flex-shrink:0;">🔒</span></div>`
-                : `<select onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="updateOilGroupPoint('${safeKeyAttr}', this.value)">${ptOpts}</select>`
-              }
+            <td class="col-pt" style="font-weight:700; color:#1e293b; text-align:center; white-space:nowrap;">${ptLabel}${lockedBadge}</td>
+            <td class="col-dsm" style="font-weight:700; color:${dsmLabel ? '#111827' : '#64748b'};">${dsmLabel ? escAttr(dsmLabel) : (isCounter ? 'Direct Sale' : '—')}</td>
+            <td style="min-width:220px;">
+              <div style="display:flex; align-items:center; gap:6px; overflow:hidden;">
+                <button type="button" onclick="${viewClick}" title="सिर्फ़ बिके हुए ऑयल देखें" style="background:#dbeafe; color:#1e40af; border:1px solid #93c5fd; padding:2px 8px; border-radius:99px; font-size:11px; font-weight:800; flex-shrink:0; cursor:pointer; width:auto;">👁️ ${countLabel}</button>
+                <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#334155; font-weight:600; font-size:12.5px;" title="${escAttr(oilParts.join(', '))}">${escAttr(previewTxt)}</span>
+              </div>
             </td>
-            <td style="min-width:170px;">
-              <button type="button" class="oil-group-toggle" onclick="toggleOilGroupExpand('${safeKeyAttr}')" title="${isExpanded ? 'Hide items' : 'Expand to edit items'}">
-                <span style="font-size:11px; color:#1d4ed8; flex-shrink:0;">${isExpanded ? '▾' : '▸'}</span>
-                <span style="background:#dbeafe; color:#1e40af; padding:1px 6px; border-radius:99px; font-size:11px; font-weight:800; flex-shrink:0;">${countLabel}</span>
-                <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#334155; font-weight:600; font-size:12px;">${escAttr(previewTxt)}</span>
-              </button>
-            </td>
-            <td class="col-dsm">
-              ${locked
-                ? `<div title="ऊपर Nozzle Oil बटन से जोड़ा गया — DSM लॉक है" style="width:100%; padding:5px 6px; border:1px solid #cbd5e1; border-radius:4px; font-size:13px; font-weight:600; color:${grp.dsm ? '#334155' : '#64748b'}; background:#f1f5f9; display:flex; align-items:center; justify-content:space-between; gap:4px; box-sizing:border-box;"><span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${grp.dsm ? escAttr(grp.dsm) : '-- Select DSM --'}</span><span style="font-size:10px; flex-shrink:0;">🔒</span></div>`
-                : `<button type="button" onclick="openOilDsmPopover(${firstRealIdx}, this)" title="DSM चुनें या नया जोड़ें" style="width:100%; padding:5px 6px; border:1px solid #cbd5e1; border-radius:4px; font-size:13px; font-weight:600; color:${grp.dsm ? '#111827' : '#4b5563'}; background:#fff; display:flex; align-items:center; justify-content:space-between; gap:4px; text-align:left; cursor:pointer;"><span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${grp.dsm ? escAttr(grp.dsm) : '-- Select DSM --'}</span><span style="font-size:10px; color:#475569; flex-shrink:0;">▾</span></button>`
-              }
-            </td>
-            <td class="col-read" style="text-align:center; color:#94a3b8; font-weight:600;">—</td>
-            <td class="col-read" style="text-align:center; color:#94a3b8; font-weight:600;">—</td>
-            <td class="col-net" id="oilGrpQty-${grp.domId}" style="font-weight:800;">${fmtQty(grpQty)}</td>
-            <td class="col-rate" style="text-align:center; color:#94a3b8; font-weight:600;">—</td>
-            <td class="col-amt" id="oilGrpAmt-${grp.domId}" style="font-weight:800; color:#0f172a;">₹ ${fmtINR(grpAmt)}</td>
-            <td class="col-del"><button type="button" class="btn-del" title="${isExpanded ? 'Collapse' : 'Expand'}" onclick="toggleOilGroupExpand('${safeKeyAttr}')" style="color:#1d4ed8; font-size:13px;">${isExpanded ? '▾' : '▸'}</button></td>
-          </tr>
-        `;
-
-        if (!isExpanded) return grpRowHtml;
-
-        const subRowsHtml = grp.items.map(({ o, realIdx }) => {
-          const { q, amt } = calcOilItem(o);
-          const closeValAttr = (o.close !== '' && o.close !== null && o.close !== undefined) ? o.close : '';
-          return `
-            <tr class="oil-sub-row">
-              <td class="col-sn" style="color:#94a3b8; font-size:11px;">└</td>
-              <td class="col-pt" style="color:#cbd5e1; text-align:center; font-size:11px;">·</td>
-              <td style="min-width:170px;">
-                <div style="position:relative; display:flex; align-items:center;">
-                  <input type="text" id="oilNameInp_${realIdx}" value="${escAttr(o.name)}" placeholder="Select or Type Oil" autocomplete="off" style="padding-right:24px;" onfocus="captureEditStart(); openOilSuggestPopover('main', ${realIdx}, this, false)" onblur="commitEditEnd(); handleOilSuggestBlur(); autoEnsureOilInMaster(this.value, (state.oils[${realIdx}]||{}).rate)" oninput="updateOilName(${realIdx}, this.value); openOilSuggestPopover('main', ${realIdx}, this, true)" />
-                  <button type="button" tabindex="-1" title="Show All Oils" style="position:absolute; right:3px; border:none; background:transparent; cursor:pointer; font-size:12px; color:#64748b; padding:2px 4px; width:auto;" onmousedown="event.preventDefault(); toggleOilSuggestPopover('main', ${realIdx})">▾</button>
-                </div>
-              </td>
-              <td class="col-dsm">
-                <div style="width:100%; padding:4px 6px; border:1px solid ${o.fromNozzle ? '#cbd5e1' : 'transparent'}; border-radius:4px; font-size:12px; font-weight:600; color:${o.fromNozzle ? '#334155' : '#64748b'}; background:${o.fromNozzle ? '#f1f5f9' : 'transparent'}; display:flex; align-items:center; justify-content:space-between; gap:4px; box-sizing:border-box;" ${o.fromNozzle ? 'title="ऊपर Nozzle Oil बटन से जोड़ा गया — DSM लॉक है"' : ''}>
-                  <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${o.dsm ? escAttr(o.dsm) : (grp.dsm ? escAttr(grp.dsm) : '—')}</span>
-                  ${o.fromNozzle ? '<span style="font-size:10px; flex-shrink:0;">🔒</span>' : ''}
-                </div>
-              </td>
-              <td class="col-read"><input type="number" step="0.01" data-allow-empty="1" id="oilOpenInp-${realIdx}" placeholder="—" style="text-align:center;" value="${isOilReadMode(o) ? (parseFloat(o.open) || 0) : ''}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOil(${realIdx}, 'open', this.value)" /></td>
-              <td class="col-read"><input type="number" step="0.01" data-allow-empty="1" id="oilCloseInp-${realIdx}" placeholder="—" style="text-align:center;" value="${isOilReadMode(o) ? escAttr(closeValAttr) : ''}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOil(${realIdx}, 'close', this.value)" /></td>
-              <td class="col-net"><input type="number" step="0.01" data-allow-empty="1" id="oilQty-${realIdx}" placeholder="0" ${isOilReadMode(o) ? 'readonly title="Opening - Closing से अपने-आप कैलकुलेट (लॉक)" style="text-align:center; background:#f1f5f9; color:#475569; cursor:not-allowed; font-weight:700;" value="' + fmtQty(q) + '"' : 'title="सीधे Qty लिखें (Opening/Closing खाली है)" style="text-align:center; font-weight:700;" value="' + (q > 0 ? q : '') + '"'} onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOil(${realIdx}, 'qty', this.value)" /></td>
-              <td class="col-rate"><input type="number" step="0.01" style="text-align:center;" id="oilRateInp-${realIdx}" value="${parseFloat(o.rate) || 0}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOil(${realIdx}, 'rate', this.value)" /></td>
-              <td class="col-amt"><input type="number" step="0.01" style="text-align:right;" id="oilAmtInp-${realIdx}" value="${amt.toFixed(2)}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOilCustomAmount(${realIdx}, this.value)" /></td>
-              <td class="col-del"><button type="button" class="btn-del" onclick="deleteOil(${realIdx})">🗑️</button></td>
-            </tr>
-          `;
-        }).join('');
-
-        const addSubFoot = `
-          <tr class="oil-sub-foot">
-            <td></td>
-            <td></td>
-            <td colspan="8" style="text-align:left;">
-              <button type="button" class="btn btn-sm btn-add-colorful" style="padding:3px 9px; font-size:11.5px;" onclick="addOilToGroup('${grp.ptVal}', '${safeDsmAttr}', ${locked ? 'true' : 'false'})">+ Add Product</button>
+            <td class="col-net" style="font-weight:800; text-align:center;">${fmtQty(grpQty)}</td>
+            <td class="col-amt" style="font-weight:800; color:#0f172a; text-align:right;">₹ ${fmtINR(grpAmt)}</td>
+            <td style="text-align:center; width:76px; white-space:nowrap;">
+              <button type="button" class="btn btn-sm btn-light" style="padding:3px 9px; font-size:11.5px; font-weight:700;" onclick="${editClick}" title="इस Point के सभी Oils एडिट करें">✏️ Edit</button>
             </td>
           </tr>
         `;
-        return grpRowHtml + subRowsHtml + addSubFoot;
-      }).join('');
+      }).join('') : `
+        <tr>
+          <td colspan="7" style="text-align:center; padding:14px; color:#64748b; font-weight:600;">
+            अभी कोई Oil बिक्री दर्ज नहीं हुई है — ऊपर नोज़ल के <b>🛢️ Oil</b> या दाईं तरफ <b>+ Add Point Oil</b> पर क्लिक करें।
+          </td>
+        </tr>
+      `;
 
       html += `
         <datalist id="oilMasterDatalist">${oilMasterDatalist}</datalist>
@@ -2539,7 +2459,7 @@
               <div class="card-head-title">🛢️ Oil &amp; Lubricants Sales</div>
               <button type="button" class="btn btn-sm btn-oil-products" onclick="openOilMasterFullPage()" title="Master Setup → Oil &amp; Lubricants खोलें">🛢️ Oil Products</button>
             </div>
-            <button type="button" class="btn btn-sm btn-add-colorful" onclick="addOil()">+ Add Item</button>
+            <button type="button" class="btn btn-sm btn-add-colorful" onclick="openAddPointOilModal()" title="किसी भी खाली Point या Counter पर Oil बिक्री जोड़ें">+ Add Point Oil</button>
           </div>
           <div class="table-wrap">
             <table class="ledger-table sales-sticky-table">
@@ -2547,20 +2467,17 @@
                 <tr>
                   <th class="col-sn">S.N.</th>
                   <th class="col-pt">Point</th>
-                  <th>Product / Oil Name</th>
                   <th class="col-dsm">DSM Name</th>
-                  <th class="col-read">Opening</th>
-                  <th class="col-read">Closing</th>
+                  <th>Products / Oils Sold</th>
                   <th class="col-net">Qty</th>
-                  <th class="col-rate">Rate (₹)</th>
                   <th class="col-amt">Amount (₹)</th>
-                  <th class="col-del">Del</th>
+                  <th style="width:76px; text-align:center;">Action</th>
                 </tr>
               </thead>
               <tbody>${oilHtml}</tbody>
               <tfoot>
                 <tr>
-                  <td colspan="8">Sub-Total (Oil &amp; Lubricants)</td>
+                  <td colspan="5">Sub-Total (Oil &amp; Lubricants)</td>
                   <td class="col-amt" id="oilSubAmt">₹ ${fmtINR(oilTotal)}</td>
                   <td></td>
                 </tr>
@@ -6669,193 +6586,504 @@
       });
     }
 
-    function openDsmOilModal(dsmName, defaultPt = 1) {
-      if (!dsmName) return;
-      const mb = document.querySelector('#modalWrap .modal-bottom');
-      if (mb) mb.style.display = 'none';
-      const _hdrEx = document.getElementById('modalHeaderExtra');
-      if (_hdrEx) _hdrEx.innerHTML = '';
-      document.getElementById('modalHeading').textContent = `🛢️ ${dsmName} — Oil & Lubricants Entry`;
-
-      const pts = getAllPoints();
-      const oilMasterDatalist = (state.oilMaster || []).map(om =>
-        `<option value="${escAttr(om.name)}">${escAttr(om.name)} (${escAttr(om.packSize)}) — ₹${om.rate}</option>`
-      ).join('');
-
-      const matching = [];
-      (state.oils || []).forEach((o, realIdx) => {
-        if (o.dsm === dsmName) matching.push({ o, realIdx });
-      });
-
-      const rowsHtml = matching.length
-        ? matching.map(({ o, realIdx }) => {
-            const { q, amt } = calcOilItem(o);
-            const ptOpts = `<option value="">-- Pt --</option>` + pts.map(pt =>
-              `<option value="${pt.num}" ${parseInt(o.point, 10) === pt.num ? 'selected' : ''}>${pt.label}</option>`
-            ).join('');
-            const closeVal = (o.close !== '' && o.close !== null && o.close !== undefined) ? o.close : '';
-            return `
-              <tr>
-                <td style="padding:4px; width:96px; min-width:96px;"><select style="width:100%; min-width:88px; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700;" onchange="updateModalOil(${realIdx}, 'point', this.value, '${escAttr(dsmName).replace(/'/g, "\\'")}', ${defaultPt})">${ptOpts}</select></td>
-                <td style="padding:4px; min-width:140px;">
-                  <div style="position:relative; display:flex; align-items:center;">
-                    <input type="text" id="modalOilNameInp_${realIdx}" value="${escAttr(o.name)}" placeholder="Select or Type Oil" autocomplete="off" style="width:100%; padding:4px 22px 4px 6px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700;" onfocus="openOilSuggestPopover('modal', ${realIdx}, this, false)" onblur="handleOilSuggestBlur(); autoEnsureOilInMaster(this.value, (state.oils[${realIdx}]||{}).rate)" oninput="updateModalOilName(${realIdx}, this.value); openOilSuggestPopover('modal', ${realIdx}, this, true)" />
-                    <button type="button" tabindex="-1" title="Show All Oils" style="position:absolute; right:3px; border:none; background:transparent; cursor:pointer; font-size:12px; color:#64748b; padding:2px 4px; width:auto;" onmousedown="event.preventDefault(); toggleOilSuggestPopover('modal', ${realIdx})">▾</button>
-                  </div>
-                </td>
-                <td style="padding:4px; width:72px;"><input type="number" step="0.01" data-allow-empty="1" placeholder="—" style="width:100%; text-align:center; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700;" value="${isOilReadMode(o) ? (parseFloat(o.open) || 0) : ''}" oninput="updateModalOil(${realIdx}, 'open', this.value)" /></td>
-                <td style="padding:4px; width:72px;"><input type="number" step="0.01" data-allow-empty="1" placeholder="—" style="width:100%; text-align:center; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700;" value="${isOilReadMode(o) ? escAttr(closeVal) : ''}" oninput="updateModalOil(${realIdx}, 'close', this.value)" /></td>
-                <td style="padding:4px; width:70px;"><input type="number" step="0.01" data-allow-empty="1" id="mOilQty_${realIdx}" placeholder="0" ${isOilReadMode(o) ? 'readonly style="width:100%; text-align:center; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:800; color:#475569; background:#f1f5f9; cursor:not-allowed;" value="' + fmtQty(q) + '"' : 'style="width:100%; text-align:center; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:800; color:#0369a1;" value="' + (q > 0 ? q : '') + '"'} oninput="updateModalOil(${realIdx}, 'qty', this.value)" /></td>
-                <td style="padding:4px; width:72px;"><input type="number" step="0.01" id="mOilRate_${realIdx}" style="width:100%; text-align:center; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700;" value="${parseFloat(o.rate) || 0}" oninput="updateModalOil(${realIdx}, 'rate', this.value)" /></td>
-                <td style="padding:4px; width:86px;"><input type="number" step="0.01" id="mOilAmt_${realIdx}" style="width:100%; text-align:right; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700;" value="${amt.toFixed(2)}" oninput="updateModalOilCustomAmt(${realIdx}, this.value)" /></td>
-                <td style="padding:4px; text-align:center;"><button type="button" class="btn-del" onclick="deleteModalOil(${realIdx}, '${escAttr(dsmName).replace(/'/g, "\\'")}', ${defaultPt})">🗑️</button></td>
-              </tr>
-            `;
-          }).join('')
-        : `<tr><td colspan="8" style="text-align:center; padding:12px; color:#6b7280; font-weight:600;">${escAttr(dsmName)} के लिए अभी कोई Oil आइटम नहीं है — नीचे <b>+ Add Oil</b> पर क्लिक करें।</td></tr>`;
-
-      document.getElementById('modalContent').innerHTML = `
-        <datalist id="modalOilMasterDatalist">${oilMasterDatalist}</datalist>
-        <div style="font-size:12px; color:#1e3a8a; font-weight:700; background:#eff6ff; padding:8px 10px; border-radius:6px; border:1px solid #bfdbfe;">
-          यहाँ की गई एंट्री सीधे नीचे वाले <b>Oil &amp; Lubricants Sales</b> और <b>DSM Wise Report</b> में जुड़ जाएगी।
-        </div>
-        <div class="table-wrap" style="max-height:48vh; overflow-y:auto; border:1px solid #cbd5e1; border-radius:6px;">
-          <table class="ledger-table" style="font-size:12px;">
-            <thead>
-              <tr>
-                <th style="width:96px; min-width:96px;">Point</th>
-                <th>Product / Oil</th>
-                <th>Open</th>
-                <th>Close</th>
-                <th>Qty</th>
-                <th>Rate (₹)</th>
-                <th>Amt (₹)</th>
-                <th>Del</th>
-              </tr>
-            </thead>
-            <tbody>${rowsHtml}</tbody>
-          </table>
-        </div>
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding-top:4px; border-top:1px solid #e5e7eb;">
-          <button type="button" class="btn btn-sm btn-add-colorful" onclick="addModalOilItem('${escAttr(dsmName).replace(/'/g, "\\'")}', ${parseInt(defaultPt, 10) || 1})">+ Add Oil</button>
-          <button type="button" class="btn btn-save" onclick="closeModal()">✅ Save &amp; Done</button>
-        </div>
-      `;
-      document.body.classList.add('modal-open-lock');
-      document.getElementById('modalWrap').classList.add('show'); applyLanguageToDom();
+    function isOilItemActive(o) {
+      if (!o) return false;
+      const hasClose = o.close !== '' && o.close !== null && o.close !== undefined;
+      const hasQty = (parseFloat(o.qty) || 0) > 0;
+      const hasCustom = o.customAmount !== null && o.customAmount !== undefined && o.customAmount !== '' && (parseFloat(o.customAmount) || 0) > 0;
+      return hasClose || hasQty || hasCustom;
     }
 
-    function refreshModalOilRow(realIdx) {
-      const o = (state.oils || [])[realIdx];
-      if (!o) return;
-      const { q, amt } = calcOilItem(o);
-      o.qty = q;
-      const qEl = document.getElementById(`mOilQty_${realIdx}`);
-      const amtInp = document.getElementById(`mOilAmt_${realIdx}`);
-      if (qEl) {
-        const readMode = isOilReadMode(o);
-        if (qEl.tagName === 'INPUT') {
+    function getEffectiveDsmForPoint(pointNum) {
+      const p = parseInt(pointNum, 10) || 0;
+      if (!p) return '';
+      const fts = state.fuelTypes || [];
+      for (let i = 0; i < fts.length; i++) {
+        const list = (state.nozzles && state.nozzles[fts[i].key]) || [];
+        const match = list.find(r => parseInt(r.point, 10) === p && r.dsm && String(r.dsm).trim());
+        if (match) return String(match.dsm).trim();
+      }
+      return getDsmForPoint(p) || '';
+    }
+
+    let _oilPopupCtx = { dsm: '', point: 0, fromNozzle: false, isCounter: false, rows: [], showPointPicker: false };
+
+    function _oilRowKeyMatch(o, ctx) {
+      if (!o) return false;
+      const op = parseInt(o.point, 10) || 0;
+      const od = String(o.dsm || '').trim().toLowerCase();
+      if (ctx.isCounter) return op === 0 && od === '';
+      if (ctx.point > 0 && op === ctx.point) return true;
+      if (ctx.dsm && od === ctx.dsm.trim().toLowerCase() && op === 0) return true;
+      return false;
+    }
+
+    function _buildOilPopupRows(ctx) {
+      const rows = [];
+      const usedRealIdxs = new Set();
+      const masterList = Array.isArray(state.oilMaster) ? state.oilMaster : [];
+      const existing = [];
+      (state.oils || []).forEach((o, realIdx) => {
+        if (_oilRowKeyMatch(o, ctx)) existing.push({ o, realIdx });
+      });
+
+      // 1. All oils from Master Setup pre-listed in order
+      masterList.forEach(om => {
+        const mName = String(om.name || '').trim();
+        if (!mName) return;
+        const mPack = String(om.packSize || '').trim();
+        const found = existing.find(ex => !usedRealIdxs.has(ex.realIdx) && String(ex.o.name || '').trim().toLowerCase() === mName.toLowerCase());
+        if (found) {
+          usedRealIdxs.add(found.realIdx);
+          rows.push({
+            realIdx: found.realIdx,
+            name: found.o.name || mName,
+            packSize: mPack,
+            open: isOilReadMode(found.o) ? (parseFloat(found.o.open) || 0) : '',
+            close: isOilReadMode(found.o) ? found.o.close : '',
+            qty: isOilReadMode(found.o) ? calcOilItem(found.o).q : (parseFloat(found.o.qty) || 0),
+            rate: (found.o.rate !== undefined && found.o.rate !== null && found.o.rate !== '') ? (parseFloat(found.o.rate) || 0) : (parseFloat(om.rate) || 0),
+            customAmount: found.o.customAmount !== undefined ? found.o.customAmount : null,
+            isCustom: false
+          });
+        } else {
+          rows.push({
+            realIdx: -1,
+            name: mName,
+            packSize: mPack,
+            open: '',
+            close: '',
+            qty: 0,
+            rate: parseFloat(om.rate) || 0,
+            customAmount: null,
+            isCustom: false
+          });
+        }
+      });
+
+      // 2. Any extra/custom oil entries already saved for this point/DSM
+      existing.forEach(ex => {
+        if (usedRealIdxs.has(ex.realIdx)) return;
+        rows.push({
+          realIdx: ex.realIdx,
+          name: ex.o.name || '',
+          packSize: '',
+          open: isOilReadMode(ex.o) ? (parseFloat(ex.o.open) || 0) : '',
+          close: isOilReadMode(ex.o) ? ex.o.close : '',
+          qty: isOilReadMode(ex.o) ? calcOilItem(ex.o).q : (parseFloat(ex.o.qty) || 0),
+          rate: parseFloat(ex.o.rate) || 0,
+          customAmount: ex.o.customAmount !== undefined ? ex.o.customAmount : null,
+          isCustom: true
+        });
+      });
+
+      return rows;
+    }
+
+    function _syncOilPopupRowToState(rowIdx) {
+      const ctx = _oilPopupCtx;
+      const r = ctx.rows[rowIdx];
+      if (!r) return;
+      const hasOpen = r.open !== '' && r.open !== null && r.open !== undefined;
+      const hasClose = r.close !== '' && r.close !== null && r.close !== undefined;
+      const readMode = hasOpen || hasClose;
+      const qtyVal = readMode
+        ? (hasClose ? Math.max(0, (parseFloat(r.open) || 0) - (parseFloat(r.close) || 0)) : 0)
+        : Math.max(0, parseFloat(r.qty) || 0);
+      r.qty = qtyVal;
+
+      const hasCustom = r.customAmount !== null && r.customAmount !== undefined && r.customAmount !== '' && (parseFloat(r.customAmount) || 0) > 0;
+      const isActive = hasClose || qtyVal > 0 || hasCustom;
+
+      if (!Array.isArray(state.oils)) state.oils = [];
+
+      if (r.realIdx >= 0 && state.oils[r.realIdx]) {
+        if (!isActive) {
+          // Remove cleared row so bottom summary stays clean
+          const removedIdx = r.realIdx;
+          state.oils.splice(removedIdx, 1);
+          ctx.rows.forEach(other => {
+            if (other.realIdx > removedIdx) other.realIdx--;
+          });
+          r.realIdx = -1;
+        } else {
+          const item = state.oils[r.realIdx];
+          item.name = r.name;
+          item.open = readMode ? (hasOpen ? (parseFloat(r.open) || 0) : 0) : '';
+          item.close = readMode ? (hasClose ? (parseFloat(r.close) || 0) : '') : '';
+          item.qty = qtyVal;
+          item.rate = parseFloat(r.rate) || 0;
+          item.customAmount = r.customAmount;
+        }
+      } else if (isActive && String(r.name || '').trim()) {
+        const newObj = {
+          id: 'oil' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+          point: ctx.isCounter ? '' : (ctx.point || ''),
+          name: String(r.name).trim(),
+          dsm: ctx.isCounter ? '' : (ctx.dsm || ''),
+          open: readMode ? (hasOpen ? (parseFloat(r.open) || 0) : 0) : '',
+          close: readMode ? (hasClose ? (parseFloat(r.close) || 0) : '') : '',
+          qty: qtyVal,
+          rate: parseFloat(r.rate) || 0,
+          customAmount: r.customAmount,
+          fromNozzle: !!ctx.fromNozzle
+        };
+        state.oils.push(newObj);
+        r.realIdx = state.oils.length - 1;
+      }
+
+      persistOnly();
+      refreshOilPopupTotalsAndRow(rowIdx);
+      refreshAllNozzleOilButtons();
+      refreshSalesNumbersOnly();
+    }
+
+    function refreshOilPopupTotalsAndRow(rowIdx) {
+      const ctx = _oilPopupCtx;
+      const r = ctx.rows[rowIdx];
+      if (r) {
+        const hasOpen = r.open !== '' && r.open !== null && r.open !== undefined;
+        const hasClose = r.close !== '' && r.close !== null && r.close !== undefined;
+        const readMode = hasOpen || hasClose;
+        const q = readMode
+          ? (hasClose ? Math.max(0, (parseFloat(r.open) || 0) - (parseFloat(r.close) || 0)) : 0)
+          : Math.max(0, parseFloat(r.qty) || 0);
+        const autoAmt = q * (parseFloat(r.rate) || 0);
+        const amt = (r.customAmount !== null && r.customAmount !== undefined && r.customAmount !== '') ? (parseFloat(r.customAmount) || 0) : autoAmt;
+
+        const qEl = document.getElementById(`poQty_${rowIdx}`);
+        if (qEl) {
           qEl.readOnly = readMode;
           qEl.style.background = readMode ? '#f1f5f9' : '#fff';
           qEl.style.color = readMode ? '#475569' : '#0369a1';
           qEl.style.cursor = readMode ? 'not-allowed' : 'text';
           if (document.activeElement !== qEl) qEl.value = readMode ? fmtQty(q) : (q > 0 ? q : '');
-        } else {
-          qEl.textContent = fmtQty(q);
         }
+        const aEl = document.getElementById(`poAmt_${rowIdx}`);
+        if (aEl && document.activeElement !== aEl) aEl.value = amt > 0 ? amt.toFixed(2) : '';
+        const trEl = document.getElementById(`poRow_${rowIdx}`);
+        if (trEl) trEl.style.background = (hasClose || q > 0 || amt > 0) ? '#f0fdf4' : '';
       }
-      if (amtInp && document.activeElement !== amtInp) amtInp.value = amt.toFixed(2);
-      refreshAllNozzleOilButtons();
+
+      let tQty = 0, tAmt = 0, tCnt = 0;
+      ctx.rows.forEach(item => {
+        const hasOpen = item.open !== '' && item.open !== null && item.open !== undefined;
+        const hasClose = item.close !== '' && item.close !== null && item.close !== undefined;
+        const readMode = hasOpen || hasClose;
+        const q = readMode
+          ? (hasClose ? Math.max(0, (parseFloat(item.open) || 0) - (parseFloat(item.close) || 0)) : 0)
+          : Math.max(0, parseFloat(item.qty) || 0);
+        const autoAmt = q * (parseFloat(item.rate) || 0);
+        const amt = (item.customAmount !== null && item.customAmount !== undefined && item.customAmount !== '') ? (parseFloat(item.customAmount) || 0) : autoAmt;
+        if (hasClose || q > 0 || amt > 0) {
+          tCnt++;
+          tQty += q;
+          tAmt += amt;
+        }
+      });
+      const sumEl = document.getElementById('poLiveSummary');
+      if (sumEl) sumEl.innerHTML = `Selected: <b>${tCnt}</b> &nbsp;|&nbsp; Qty: <b>${fmtQty(tQty)}</b> &nbsp;|&nbsp; Total: <b style="color:#15803d;">₹ ${fmtINR(tAmt)}</b>`;
     }
 
-    function updateModalOilName(realIdx, val) {
-      const item = (state.oils || [])[realIdx];
-      if (!item) return;
-      item.name = val;
-      const match = (state.oilMaster || []).find(om => om.name.toLowerCase() === val.trim().toLowerCase());
-      if (match) {
-        item.rate = parseFloat(match.rate) || 0;
-        item.customAmount = null;
-        const rateInp = document.getElementById(`mOilRate_${realIdx}`);
-        if (rateInp) rateInp.value = item.rate;
-      }
-      persistOnly();
-      refreshModalOilRow(realIdx);
-      refreshSalesNumbersOnly();
-    }
-
-    function updateModalOil(realIdx, field, val) {
-      const item = (state.oils || [])[realIdx];
-      if (!item) return;
-      if (field === 'point') {
-        item.point = parseInt(val, 10) || 1;
-      } else if (field === 'close') {
-        item.close = val === '' ? '' : (parseFloat(val) || 0);
-        item.customAmount = null;
-        item.qty = calcOilItem(item).q;
+    function updatePoField(rowIdx, field, val) {
+      const r = _oilPopupCtx.rows[rowIdx];
+      if (!r) return;
+      if (field === 'name') {
+        r.name = val;
+        const match = (state.oilMaster || []).find(om => String(om.name || '').trim().toLowerCase() === String(val || '').trim().toLowerCase());
+        if (match && !r.rate) {
+          r.rate = parseFloat(match.rate) || 0;
+          const rateInp = document.getElementById(`poRate_${rowIdx}`);
+          if (rateInp) rateInp.value = r.rate;
+        }
       } else if (field === 'open') {
-        item.open = val === '' ? '' : (parseFloat(val) || 0);
-        item.customAmount = null;
-        item.qty = calcOilItem(item).q;
+        r.open = val === '' ? '' : (parseFloat(val) || 0);
+        r.customAmount = null;
+      } else if (field === 'close') {
+        r.close = val === '' ? '' : (parseFloat(val) || 0);
+        r.customAmount = null;
       } else if (field === 'qty') {
-        item.open = '';
-        item.close = '';
-        item.qty = val === '' ? 0 : Math.max(0, parseFloat(val) || 0);
-        item.customAmount = null;
-      } else {
-        item[field] = parseFloat(val) || 0;
-        item.customAmount = null;
-        item.qty = calcOilItem(item).q;
+        r.open = '';
+        r.close = '';
+        const oInp = document.getElementById(`poOpen_${rowIdx}`);
+        const cInp = document.getElementById(`poClose_${rowIdx}`);
+        if (oInp) oInp.value = '';
+        if (cInp) cInp.value = '';
+        r.qty = val === '' ? 0 : Math.max(0, parseFloat(val) || 0);
+        r.customAmount = null;
+      } else if (field === 'rate') {
+        r.rate = val === '' ? 0 : (parseFloat(val) || 0);
+        r.customAmount = null;
+      } else if (field === 'amt') {
+        r.customAmount = val === '' ? null : (parseFloat(val) || 0);
       }
-      persistOnly();
-      refreshModalOilRow(realIdx);
-      refreshSalesNumbersOnly();
+      _syncOilPopupRowToState(rowIdx);
     }
 
-    function updateModalOilCustomAmt(realIdx, val) {
-      const item = (state.oils || [])[realIdx];
-      if (!item) return;
-      item.customAmount = val === '' ? null : (parseFloat(val) || 0);
-      persistOnly();
-      refreshModalOilRow(realIdx);
-      refreshSalesNumbersOnly();
-    }
-
-    function addModalOilItem(dsmName, defaultPt) {
-      pushUndoSnapshot();
-      state.oils.push({
-        id: 'oil' + Date.now(),
-        point: parseInt(defaultPt, 10) || 1,
+    function addPoCustomRow() {
+      _oilPopupCtx.rows.push({
+        realIdx: -1,
         name: '',
-        dsm: dsmName,
-        open: 0,
+        packSize: '',
+        open: '',
         close: '',
         qty: 0,
         rate: 0,
         customAmount: null,
-        fromNozzle: true
+        isCustom: true
       });
-      persistOnly();
-      if (activeTab === 'sales') renderTab();
-      refreshSalesNumbersOnly();
-      openDsmOilModal(dsmName, defaultPt);
+      _renderOilPopupBody();
+      const idx = _oilPopupCtx.rows.length - 1;
+      setTimeout(() => {
+        const el = document.getElementById(`poName_${idx}`);
+        if (el) el.focus();
+      }, 30);
     }
 
-    function deleteModalOil(realIdx, dsmName, defaultPt) {
-      const item = (state.oils || [])[realIdx];
-      if (!item) return;
-      const doDelete = () => {
-        pushUndoSnapshot();
-        state.oils.splice(realIdx, 1);
-        persistOnly();
-        if (activeTab === 'sales') renderTab();
-        refreshSalesNumbersOnly();
-        openDsmOilModal(dsmName, defaultPt);
+    function onPickAddPointOil(val) {
+      if (val === '__COUNTER__') {
+        _oilPopupCtx.isCounter = true;
+        _oilPopupCtx.point = 0;
+        _oilPopupCtx.dsm = '';
+        _oilPopupCtx.fromNozzle = false;
+      } else {
+        const pt = parseInt(val, 10) || 0;
+        if (!pt) {
+          _oilPopupCtx.isCounter = false;
+          _oilPopupCtx.point = 0;
+          _oilPopupCtx.dsm = '';
+          _oilPopupCtx.rows = [];
+          _renderOilPopupBody();
+          return;
+        }
+        const dsm = getEffectiveDsmForPoint(pt);
+        _oilPopupCtx.isCounter = false;
+        _oilPopupCtx.point = pt;
+        _oilPopupCtx.dsm = dsm;
+        _oilPopupCtx.fromNozzle = !!dsm;
+      }
+      _oilPopupCtx.rows = _buildOilPopupRows(_oilPopupCtx);
+      _renderOilPopupBody();
+    }
+
+    function _renderOilPopupBody() {
+      const ctx = _oilPopupCtx;
+      const mb = document.querySelector('#modalWrap .modal-bottom');
+      if (mb) mb.style.display = 'none';
+      const _hdrEx = document.getElementById('modalHeaderExtra');
+      if (_hdrEx) _hdrEx.innerHTML = '';
+
+      const titleLabel = ctx.showPointPicker
+        ? '🛢️ Add Point Oil Entry'
+        : (ctx.isCounter
+            ? '🛢️ Counter / Direct Sale — Oil Entry'
+            : `🛢️ ${ctx.point ? 'Point ' + ctx.point : ''}${ctx.point && ctx.dsm ? ' — ' : ''}${ctx.dsm || ''} — Oil Entry`);
+      document.getElementById('modalHeading').textContent = titleLabel;
+
+      let pickerHtml = '';
+      if (ctx.showPointPicker) {
+        const usedPts = new Set();
+        let hasCounter = false;
+        (state.oils || []).forEach(o => {
+          if (!isOilItemActive(o)) return;
+          const p = parseInt(o.point, 10) || 0;
+          if (p > 0) usedPts.add(p);
+          else if (!String(o.dsm || '').trim()) hasCounter = true;
+        });
+        const availPts = getAllPoints().filter(pt => !usedPts.has(pt.num));
+        let opts = `<option value="">-- Point चुनें --</option>`;
+        availPts.forEach(pt => {
+          const dsm = getEffectiveDsmForPoint(pt.num);
+          const lbl = dsm ? `${pt.label} — ${dsm}` : pt.label;
+          opts += `<option value="${pt.num}" ${(!ctx.isCounter && ctx.point === pt.num) ? 'selected' : ''}>${escAttr(lbl)}</option>`;
+        });
+        if (!hasCounter) {
+          opts += `<option value="__COUNTER__" ${ctx.isCounter ? 'selected' : ''}>Counter / Direct Sale (No Point)</option>`;
+        }
+        pickerHtml = `
+          <div style="display:flex; align-items:center; gap:8px; background:#eff6ff; padding:8px 10px; border-radius:6px; border:1px solid #bfdbfe; flex-wrap:wrap;">
+            <label style="font-size:12.5px; font-weight:800; color:#1e3a8a;">Select Point:</label>
+            <select style="min-width:220px; padding:5px 8px; border:1px solid #93c5fd; border-radius:5px; font-weight:700; font-size:12.5px; background:#fff;" onchange="onPickAddPointOil(this.value)">${opts}</select>
+            <span style="font-size:11.5px; color:#475569; font-weight:600;">सिर्फ़ खाली Points दिख रहे हैं — बाकी के लिए नीचे <b>✏️ Edit</b> दबाएँ।</span>
+          </div>
+        `;
+      }
+
+      const needsPick = ctx.showPointPicker && !ctx.point && !ctx.isCounter;
+      let tQty = 0, tAmt = 0, tCnt = 0;
+
+      const rowsHtml = needsPick
+        ? `<tr><td colspan="6" style="text-align:center; padding:18px; color:#64748b; font-weight:700;">ऊपर से कोई <b>Point</b> या <b>Counter</b> चुनें — उस Point के लिए सभी Oils की लिस्ट यहीं खुल जाएगी।</td></tr>`
+        : (ctx.rows.length
+            ? ctx.rows.map((r, i) => {
+                const hasOpen = r.open !== '' && r.open !== null && r.open !== undefined;
+                const hasClose = r.close !== '' && r.close !== null && r.close !== undefined;
+                const readMode = hasOpen || hasClose;
+                const q = readMode
+                  ? (hasClose ? Math.max(0, (parseFloat(r.open) || 0) - (parseFloat(r.close) || 0)) : 0)
+                  : Math.max(0, parseFloat(r.qty) || 0);
+                const autoAmt = q * (parseFloat(r.rate) || 0);
+                const amt = (r.customAmount !== null && r.customAmount !== undefined && r.customAmount !== '') ? (parseFloat(r.customAmount) || 0) : autoAmt;
+                const isRowActive = hasClose || q > 0 || amt > 0;
+                if (isRowActive) { tCnt++; tQty += q; tAmt += amt; }
+
+                const nameCell = r.isCustom
+                  ? `<input type="text" id="poName_${i}" value="${escAttr(r.name)}" placeholder="Oil Name" style="width:100%; padding:4px 6px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700;" oninput="updatePoField(${i}, 'name', this.value)" onblur="autoEnsureOilInMaster(this.value, _oilPopupCtx.rows[${i}]?.rate)" />`
+                  : `<div style="font-weight:700; color:#0f172a; font-size:12.5px;">${escAttr(r.name)}${r.packSize ? ` <span style="color:#64748b; font-weight:600; font-size:11px;">(${escAttr(r.packSize)})</span>` : ''}</div>`;
+
+                return `
+                  <tr id="poRow_${i}" style="${isRowActive ? 'background:#f0fdf4;' : ''}">
+                    <td style="padding:5px 7px; min-width:170px;">${nameCell}</td>
+                    <td style="padding:4px; width:74px;"><input type="number" step="0.01" data-allow-empty="1" id="poOpen_${i}" placeholder="—" style="width:100%; text-align:center; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700;" value="${hasOpen ? r.open : ''}" oninput="updatePoField(${i}, 'open', this.value)" /></td>
+                    <td style="padding:4px; width:74px;"><input type="number" step="0.01" data-allow-empty="1" id="poClose_${i}" placeholder="—" style="width:100%; text-align:center; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700;" value="${hasClose ? r.close : ''}" oninput="updatePoField(${i}, 'close', this.value)" /></td>
+                    <td style="padding:4px; width:70px;"><input type="number" step="0.01" data-allow-empty="1" id="poQty_${i}" placeholder="0" ${readMode ? 'readonly style="width:100%; text-align:center; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:800; color:#475569; background:#f1f5f9; cursor:not-allowed;" value="' + fmtQty(q) + '"' : 'style="width:100%; text-align:center; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:800; color:#0369a1; background:#fff;" value="' + (q > 0 ? q : '') + '"'} oninput="updatePoField(${i}, 'qty', this.value)" /></td>
+                    <td style="padding:4px; width:72px;"><input type="number" step="0.01" id="poRate_${i}" style="width:100%; text-align:center; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700;" value="${parseFloat(r.rate) || 0}" oninput="updatePoField(${i}, 'rate', this.value)" /></td>
+                    <td style="padding:4px; width:88px;"><input type="number" step="0.01" id="poAmt_${i}" placeholder="0.00" style="width:100%; text-align:right; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700;" value="${amt > 0 ? amt.toFixed(2) : ''}" oninput="updatePoField(${i}, 'amt', this.value)" /></td>
+                  </tr>
+                `;
+              }).join('')
+            : `<tr><td colspan="6" style="text-align:center; padding:14px; color:#64748b; font-weight:600;">Master Setup में कोई Oil नहीं है — नीचे <b>+ Add Custom Oil</b> या <b>🛢️ Oil Products</b> से जोड़ें।</td></tr>`);
+
+      const hintHtml = !needsPick
+        ? `<div style="font-size:11.5px; color:#334155; background:#f8fafc; padding:6px 9px; border-radius:6px; border:1px solid #e2e8f0; font-weight:600;">
+             जो ऑयल बिके हैं, बस उन्हीं के सामने <b>Open / Close</b> भरें (Qty अपने-आप निकलेगी) या सीधे <b>Qty</b> लिखें — खाली ऑयल सेव नहीं होंगे।
+           </div>`
+        : '';
+
+      document.getElementById('modalContent').innerHTML = `
+        ${pickerHtml}
+        ${hintHtml}
+        <div class="table-wrap" style="max-height:52vh; overflow-y:auto; border:1px solid #cbd5e1; border-radius:6px;">
+          <table class="ledger-table" style="font-size:12px;">
+            <thead style="position:sticky; top:0; z-index:2;">
+              <tr>
+                <th style="text-align:left; min-width:170px;">Product / Oil</th>
+                <th style="width:74px;">Open</th>
+                <th style="width:74px;">Close</th>
+                <th style="width:70px;">Qty</th>
+                <th style="width:72px;">Rate (₹)</th>
+                <th style="width:88px;">Amt (₹)</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding-top:6px; border-top:1px solid #e5e7eb;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            ${!needsPick ? `<button type="button" class="btn btn-sm btn-add-colorful" onclick="addPoCustomRow()">+ Add Custom Oil</button>` : ''}
+            <span id="poLiveSummary" style="font-size:12.5px; color:#1e293b; font-weight:700;">Selected: <b>${tCnt}</b> &nbsp;|&nbsp; Qty: <b>${fmtQty(tQty)}</b> &nbsp;|&nbsp; Total: <b style="color:#15803d;">₹ ${fmtINR(tAmt)}</b></span>
+          </div>
+          <button type="button" class="btn btn-save" onclick="closeModal()">✅ Save &amp; Done</button>
+        </div>
+      `;
+      document.body.classList.add('modal-open-lock');
+      document.getElementById('modalWrap').classList.add('show');
+      applyLanguageToDom();
+    }
+
+    function openDsmOilModal(dsmName, defaultPt = 1, fromNozzleFlag = true, isCounterMode = false) {
+      if (!isCounterMode && !dsmName && !defaultPt) return;
+      _oilPopupCtx = {
+        dsm: isCounterMode ? '' : String(dsmName || '').trim(),
+        point: isCounterMode ? 0 : (parseInt(defaultPt, 10) || 0),
+        fromNozzle: isCounterMode ? false : !!fromNozzleFlag,
+        isCounter: !!isCounterMode,
+        rows: [],
+        showPointPicker: false
       };
-      const hasData = !!(item.name && item.name.trim()) || (parseFloat(item.qty) || 0) !== 0 || (item.customAmount !== null && item.customAmount !== '' && (parseFloat(item.customAmount) || 0) !== 0);
-      if (!hasData) { doDelete(); return; }
-      const label = item.name ? item.name : ('Oil Row');
-      showConfirmModal('Are you sure you want to delete "' + label + '"?', doDelete, 'Delete');
+      _oilPopupCtx.rows = _buildOilPopupRows(_oilPopupCtx);
+      _renderOilPopupBody();
+    }
+
+    function openPointOilViewModal(dsmName, pointNum = 0, fromNozzleFlag = false, isCounterMode = false) {
+      const ctx = {
+        dsm: isCounterMode ? '' : String(dsmName || '').trim(),
+        point: isCounterMode ? 0 : (parseInt(pointNum, 10) || 0),
+        fromNozzle: isCounterMode ? false : !!fromNozzleFlag,
+        isCounter: !!isCounterMode
+      };
+      const items = (state.oils || []).filter(o => _oilRowKeyMatch(o, ctx) && isOilItemActive(o));
+      const mb = document.querySelector('#modalWrap .modal-bottom');
+      if (mb) mb.style.display = 'none';
+      const _hdrEx = document.getElementById('modalHeaderExtra');
+      if (_hdrEx) _hdrEx.innerHTML = '';
+
+      const titleLabel = ctx.isCounter
+        ? '👁️ Counter / Direct Sale — Sold Oils'
+        : `👁️ ${ctx.point ? 'Point ' + ctx.point : ''}${ctx.point && ctx.dsm ? ' — ' : ''}${ctx.dsm || ''} — Sold Oils`;
+      document.getElementById('modalHeading').textContent = titleLabel;
+
+      let tQty = 0, tAmt = 0;
+      const rowsHtml = items.length ? items.map(o => {
+        const readMode = isOilReadMode(o);
+        const { q, amt } = calcOilItem(o);
+        tQty += q;
+        tAmt += amt;
+        const openTxt = readMode ? (parseFloat(o.open) || 0) : '—';
+        const closeTxt = (readMode && o.close !== '' && o.close !== null && o.close !== undefined) ? o.close : '—';
+        return `
+          <tr>
+            <td style="padding:6px 8px; font-weight:700; color:#0f172a;">${escAttr(o.name || 'Oil')}</td>
+            <td style="padding:6px; text-align:center; color:#475569; font-weight:600;">${openTxt}</td>
+            <td style="padding:6px; text-align:center; color:#475569; font-weight:600;">${closeTxt}</td>
+            <td style="padding:6px; text-align:center; font-weight:800; color:#0369a1;">${fmtQty(q)}</td>
+            <td style="padding:6px; text-align:center; font-weight:600;">${parseFloat(o.rate) || 0}</td>
+            <td style="padding:6px 8px; text-align:right; font-weight:800; color:#0f172a;">₹ ${fmtINR(amt)}</td>
+          </tr>
+        `;
+      }).join('') : `
+        <tr><td colspan="6" style="text-align:center; padding:14px; color:#64748b; font-weight:600;">इस Point पर अभी कोई Oil बिक्री दर्ज नहीं है।</td></tr>
+      `;
+
+      const safeDsm = escAttr(ctx.dsm).replace(/'/g, "\\'");
+      const editCall = ctx.isCounter
+        ? `openDsmOilModal('', 0, false, true)`
+        : `openDsmOilModal('${safeDsm}', ${ctx.point}, ${ctx.fromNozzle ? 'true' : 'false'}, false)`;
+
+      document.getElementById('modalContent').innerHTML = `
+        <div class="table-wrap" style="max-height:50vh; overflow-y:auto; border:1px solid #cbd5e1; border-radius:6px;">
+          <table class="ledger-table" style="font-size:12.5px;">
+            <thead style="position:sticky; top:0; z-index:2;">
+              <tr>
+                <th style="text-align:left;">Product / Oil</th>
+                <th style="width:74px;">Open</th>
+                <th style="width:74px;">Close</th>
+                <th style="width:70px;">Qty</th>
+                <th style="width:72px;">Rate (₹)</th>
+                <th style="width:94px; text-align:right;">Amt (₹)</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+            <tfoot>
+              <tr>
+                <td colspan="3" style="font-weight:800;">Total (${items.length} ${items.length === 1 ? 'Oil' : 'Oils'})</td>
+                <td style="text-align:center; font-weight:800;">${fmtQty(tQty)}</td>
+                <td></td>
+                <td style="text-align:right; font-weight:800; color:#15803d;">₹ ${fmtINR(tAmt)}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding-top:6px; border-top:1px solid #e5e7eb;">
+          <button type="button" class="btn btn-sm btn-add-colorful" onclick="${editCall}" style="font-weight:800;">✏️ Add / Edit Oils</button>
+          <button type="button" class="btn btn-new" onclick="closeModal()">Done</button>
+        </div>
+      `;
+      document.body.classList.add('modal-open-lock');
+      document.getElementById('modalWrap').classList.add('show');
+      applyLanguageToDom();
+    }
+
+    function openAddPointOilModal() {
+      _oilPopupCtx = {
+        dsm: '',
+        point: 0,
+        fromNozzle: false,
+        isCounter: false,
+        rows: [],
+        showPointPicker: true
+      };
+      _renderOilPopupBody();
     }
 
     /* === Feature 2: Master List 4th Tab + Compact 4-Tab Expenses Popover === */
