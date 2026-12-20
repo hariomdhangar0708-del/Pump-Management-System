@@ -32,24 +32,30 @@
       color: #fff;
       padding: 7px 10px;
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overflow-y: hidden;
       align-items: center;
       justify-content: space-between;
-      gap: 5px;
+      gap: 8px;
       position: sticky;
       top: 0;
       z-index: 60;
       box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+      -webkit-overflow-scrolling: touch;
     }
     .topbar-group {
       display: flex;
       align-items: center;
       gap: 4px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
     }
     .topbar .btn {
       padding: 4px 7px;
       font-size: 11.5px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .topbar-center-cal {
       display: inline-flex;
@@ -591,14 +597,39 @@
       z-index: 15;
       box-shadow: 0 2px 3px rgba(0,0,0,0.18);
     }
+    .sales-fuel-card > .card-head {
+      position: sticky;
+      top: calc(var(--topbar-h, 46px) + var(--slim-h, 0px));
+      z-index: 16;
+      height: 38px;
+      box-sizing: border-box;
+      overflow: hidden;
+      padding: 4px 12px;
+      background: #f8fafc;
+      box-shadow: 0 2px 4px rgba(15, 23, 42, 0.08);
+    }
+    #tabBody .sales-fuel-card .sales-sticky-table thead th {
+      top: calc(var(--topbar-h, 46px) + var(--slim-h, 0px) + 38px);
+    }
     @media (max-width: 900px) {
       .table-wrap {
         overflow-x: auto;
         max-height: 70vh;
         overflow-y: auto;
       }
-      #tabBody .sales-sticky-table thead th {
+      #tabBody .sales-sticky-table thead th,
+      #tabBody .sales-fuel-card .sales-sticky-table thead th {
         top: 0;
+      }
+      .sales-fuel-card > .card-head {
+        position: static;
+        box-shadow: none;
+        height: auto;
+        overflow: visible;
+        padding: 8px 10px;
+      }
+      #mainWrap {
+        padding-bottom: 45vh;
       }
     }
     .print-station-header {
@@ -646,6 +677,13 @@
       background: #fefce8 !important;
       border: 1.5px solid #fcd34d !important;
       color: #854d0e !important;
+    }
+    table.ledger-table input.read-close-inp.read-close-low,
+    table.ledger-table input.read-close-inp.read-close-low:focus {
+      color: #dc2626 !important;
+      border-color: #ef4444 !important;
+      background: #fef2f2 !important;
+      font-weight: 800 !important;
     }
     table.ledger-table input.read-close-inp:focus {
       background: #fef9c3 !important;
@@ -1130,6 +1168,74 @@
       #tabBody .sales-sticky-table thead th { position: static !important; }
       .print-station-header { display: block !important; }
     }
+    .pop-kb-active { background:#dbeafe !important; color:#1e3a8a !important; outline:1.5px solid #3b82f6 !important; font-weight:800 !important; }
+    .slim-breakup-strip {
+      position: fixed;
+      top: calc(var(--topbar-h, 46px) + var(--slim-tab-h, 40px));
+      left: 0; right: 0; z-index: 43;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 4px 22px;
+      background: #f8fafc; border-bottom: 1px solid #cbd5e1;
+      font-size: 12px; color: #1e293b; overflow-x: auto; white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(15,23,42,0.06);
+    }
+    .slim-breakup-strip.collapsed { display: none !important; }
+    /* Full edge-to-edge sticky bar & breakup strip (zero wasted left/right whitespace) */
+    #slimStickyBar {
+      justify-content: space-between !important;
+      gap: 8px !important;
+      padding: 5px 12px !important;
+      overflow-x: auto !important;
+      flex-wrap: nowrap !important;
+    }
+    #slimStickyBar .slim-tabs { gap: 6px !important; flex: 0 0 auto !important; }
+    #slimStickyBar .slim-tab { padding: 6px 12px !important; font-size: 12.5px !important; font-weight: 700 !important; white-space: nowrap !important; }
+    .slim-date-wrap { position:relative; display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border:1.5px solid #93c5fd; border-radius:7px; background:#eff6ff; flex-shrink:0; margin:0 4px; cursor:pointer; }
+    .slim-date-wrap:hover { background:#dbeafe; border-color:#60a5fa; }
+    .slim-date-wrap.past-date { background:#fef3c7; border-color:#f59e0b; }
+    .slim-date-wrap.past-date:hover { background:#fde68a; border-color:#d97706; }
+    .slim-date-wrap.past-date #shiftDateDisplay { color:#92400e; }
+    .slim-date-wrap input[type="date"] { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; margin:0; padding:0; border:none; }
+    .slim-date-wrap #shiftDateDisplay { pointer-events:none; font-size:12.5px; font-weight:800; color:#1e3a8a; white-space:nowrap; }
+    .slim-date-wrap .slim-date-ico { pointer-events:none; font-size:12.5px; line-height:1; }
+    .slim-mgr-inp { width:132px; min-width:108px; padding:2px 7px; font-size:11.5px; font-weight:700; border:1px solid #cbd5e1; border-radius:6px; background:#fff; color:#0f172a; }
+    .slim-shift-badge.clickable { cursor:pointer; }
+    .slim-shift-badge.clickable:hover { background:#334155; }
+    #slimStickyBar .slim-shift-wrap { flex-shrink: 0 !important; }
+    #slimBreakupStrip { justify-content: space-between !important; gap: 12px !important; padding: 5px 20px !important; }
+    /* Remove duplicate Shift dropdown from .meta-strip (already always visible in sticky bar) */
+    .meta-strip .meta-item:has(#shiftName) { display: none !important; }
+    .slim-shift-badge { background:#1e293b; color:#fde68a; font-size:11px; font-weight:800; padding:2px 8px; border-radius:99px; letter-spacing:0.2px; flex-shrink:0; }
+    @media (max-width: 768px) {
+      #slimStickyBar { justify-content: flex-start !important; gap: 8px !important; padding: 5px 8px !important; }
+      #slimStickyBar .slim-tab { padding: 5px 9px !important; font-size: 11.5px !important; }
+      #slimBreakupStrip { justify-content: flex-start !important; padding: 4px 8px !important; font-size: 11px !important; }
+    }
+    /* Point 2: Hide duplicate #navTabsBar & big #summaryCards (keep in DOM safely so zero JS errors) */
+    #navTabsBar, #summaryCards { display: none !important; }
+    /* Point 5: True Smart Reveal-on-Scroll-Up for .meta-strip */
+    .meta-strip.meta-fixed-reveal {
+      position: fixed !important;
+      top: var(--slim-h, 74px);
+      left: 0; right: 0; z-index: 42;
+      margin: 0 !important; border-radius: 0 !important;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14) !important;
+      transition: transform 0.22s ease, opacity 0.22s ease;
+    }
+    .meta-strip.meta-fixed-reveal.meta-hidden {
+      transform: translateY(-120%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .slim-b-item { display:inline-flex; align-items:center; gap:5px; padding:2px 8px 2px 0; border-right:1px solid #cbd5e1; }
+    .slim-b-item:last-of-type { border-right:none; }
+    .slim-b-dot { width:8px; height:8px; border-radius:99px; display:inline-block; flex-shrink:0; }
+    .slim-b-dep { background:#dcfce7; color:#166534; font-weight:800; padding:2px 9px; border-radius:6px; border:1px solid #bbf7d0; }
+    .slim-tot-toggle { cursor:pointer; display:inline-flex; align-items:center; gap:5px; border:1.5px solid #1e293b; border-radius:99px; padding:3px 11px; background:#fff; color:#0f172a; font-weight:800; font-size:12.5px; }
+    .slim-tot-toggle:hover { background:#eff6ff; border-color:#2563eb; }
+    .noz-jump-btn { font-size:10px; font-weight:900; background:#ecfeff; color:#0e7490; padding:1px 4px; border-radius:3px; border:1px solid #a5f3fc; cursor:pointer; flex-shrink:0; line-height:1.2; }
+    .noz-jump-btn:hover { background:#cffafe; color:#155e75; }
+    .fd-compact-table td, .fd-compact-table th { padding: 6px 8px !important; font-size: 12.5px !important; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
       .u-tar { text-align:right; }
     .u-tac { text-align:center; }
     .u-p7r { padding:7px; text-align:right; }
@@ -1148,6 +1254,7 @@
       <button type="button" class="btn btn-menu" onclick="toggleDrawer(true)">☰ Menu</button>
       <button type="button" class="btn btn-save" onclick="manualSave()" title="Save (Ctrl + S)">💾 Save</button>
       <button type="button" class="btn btn-new" onclick="startNewShift()">✨ New Shift</button>
+      <button type="button" class="btn btn-new" id="btnCarryOpening" title="पिछली शिफ़्ट की Closing को इस शिफ़्ट की Opening में भरें" onclick="carryOpeningFromPrevShift()">📥 Load Opening</button>
     </div>
 
     <div class="topbar-group">
@@ -1156,7 +1263,6 @@
         <span>📅</span>
         <span id="liveClockText">Loading...</span>
       </button>
-      <button type="button" class="btn btn-new" id="btnCarryOpening" title="Load Opening from Previous Shift Closing" onclick="carryOpeningFromPrevShift()">📥 Opening</button>
     </div>
 
     <div class="topbar-group">
@@ -1164,23 +1270,40 @@
       <button type="button" class="btn btn-undo" id="btnRedo" onclick="redo()" disabled>↪ Redo</button>
       <button type="button" class="btn btn-undo" style="background:#b45309; color:#fff;" title="End of Day (Close today's shifts & start next day Shift A)" onclick="performEndOfDay()">🔒 EOD</button>
       <button type="button" class="btn btn-reset" style="margin-left:10px;" onclick="resetAllData()">🔄 Reset All</button>
+      <button type="button" onclick="masterSetupSubTab='general'; openMasterFullPage();" title="Master Setup — Shifts, Rates &amp; Pump Settings" style="margin-left:6px; padding:5px 9px; border-radius:7px; border:1px solid #f59e0b; background:#fef3c7; color:#92400e; font-size:13px; font-weight:800; cursor:pointer; line-height:1;">⚙️</button>
     </div>
   </div>
 
   <!-- Combined Slim Sticky Bar (appears on scroll) -->
-  <div class="slim-sticky-bar" id="slimStickyBar">
+  <div class="slim-sticky-bar show" id="slimStickyBar">
     <div class="slim-tabs">
-      <button type="button" class="slim-tab active" id="slim-tab-sales" onclick="switchTab('sales')">⛽ Sales</button>
-      <button type="button" class="slim-tab" id="slim-tab-dsm" onclick="switchTab('dsm')">💰 DSM</button>
-      <button type="button" class="slim-tab" id="slim-tab-party" onclick="switchTab('party')">📋 Credit</button>
-      <button type="button" class="slim-tab" id="slim-tab-masterlist" onclick="switchTab('masterlist')">📋 Master</button>
+      <button type="button" class="slim-tab active" id="slim-tab-sales" onclick="switchTab('sales')">⛽ Daily Sales</button>
+      <button type="button" class="slim-tab" id="slim-tab-dsm" onclick="dsmSubTab='report'; switchTab('dsm')">👷 DSM Report</button>
+      <button type="button" class="slim-tab" id="slim-tab-partydep" onclick="dsmSubTab='party'; switchTab('dsm')">🏦 Party Deposit</button>
+      <button type="button" class="slim-tab" id="slim-tab-party" onclick="switchTab('party')">📋 Credit Report</button>
+      <button type="button" class="slim-tab" id="slim-tab-masterlist" onclick="switchTab('masterlist')">🗂️ Master List</button>
     </div>
     <div class="slim-shift-wrap" style="gap:6px;">
-      <select id="slimShiftName" class="slim-shift-select" title="Shift बदलें" onchange="switchShiftFromDropdown(this.value)"></select>
-      <button type="button" class="btn btn-sm" onclick="openQuickNewRateModal()" title="Master Setup → Pump, Shifts &amp; Rates खोलें" style="background:#fff7ed; color:#c2410c; border:1px solid #fdba74; font-weight:800; padding:4px 9px; font-size:11.5px; white-space:nowrap;">₹ New Rate</button>
+      <span style="display:inline-flex; align-items:center; gap:4px;">
+        <select id="slimShiftName" class="slim-shift-select" title="Shift बदलें" onchange="switchShiftFromDropdown(this.value)"></select>
+      </span>
+      <span class="slim-date-wrap" id="slimDateWrap" title="इस शिफ़्ट की तारीख़ (क्लिक करके तारीख़ बदलें)" onclick="const d=document.getElementById('shiftDate'); if(d && d.showPicker){ try{ d.showPicker(); }catch(e){} }">
+        <span id="shiftDateDisplay"></span>
+        <span class="slim-date-ico">📅</span>
+        <input type="date" id="shiftDate" onchange="onMainDatePicked(this.value)" />
+      </span>
+      <button type="button" class="btn btn-sm" id="btnQuickNewRate" onclick="openQuickNewRateModal()" title="Master Setup → Pump, Shifts &amp; Rates खोलें" style="background:#fff7ed; color:#c2410c; border:1px solid #fdba74; font-weight:800; padding:4px 8px; font-size:11.5px; white-space:nowrap;">₹ Rate</button>
+      <select id="langSelect" title="Switch Language / भाषा बदलें" onchange="setAppLang(this.value)" style="padding:3px 6px; font-size:11.5px; font-weight:700; border:1px solid #cbd5e1; border-radius:6px; background:#f0fdf4; color:#166534; cursor:pointer;">
+        <option value="hi">🌐 Hinglish</option>
+        <option value="en">🌐 English</option>
+      </select>
+      <button type="button" class="slim-tot-toggle" id="slimTotalToggleBtn" onclick="toggleSlimBreakupStrip()" title="MS / Speed / HSD / Oil पट्टी खोलें या बंद करें">
+        <span id="slimTotalBtnText">Total: ₹0.00</span>
+        <span id="slimTotalCaret" style="font-size:10px;">▲</span>
+      </button>
     </div>
-    <div class="slim-totals" id="slimStickyTotals"></div>
   </div>
+  <div class="slim-breakup-strip" id="slimBreakupStrip"></div>
   <button type="button" id="scrollDirFab" class="scroll-dir-fab" title="स्क्रॉल करें" onclick="onScrollDirFabClick()">↓</button>
 
   <!-- Main Content -->
@@ -1191,11 +1314,7 @@
     <div class="meta-strip">
       <div class="meta-inputs">
         <div class="meta-item">
-          <label id="shiftDateLabel">Date (Today Only):</label>
-          <span style="position:relative; display:inline-flex; align-items:center;">
-            <input type="date" id="shiftDate" title="Select any date to view past records or Today for live entry" style="color:transparent; caret-color:transparent; width:126px;" onchange="onMainDatePicked(this.value)" />
-            <span id="shiftDateDisplay" style="position:absolute; left:8px; pointer-events:none; font-size:12.5px; font-weight:700; color:#111827;"></span>
-          </span>
+          <span id="shiftDateLabel" style="display:none;"></span>
           <span id="pastDateControls" style="display:none; align-items:center; gap:5px;">
             <span id="pastModeBadge" class="pill-red">🔒 View Only</span>
             <button type="button" class="btn btn-sm btn-light" id="btnEditPastDate" onclick="enablePastDateEdit()">✏️ Edit</button>
@@ -1208,19 +1327,9 @@
           <label title="Click to open Pump, Shifts &amp; Rates settings" style="cursor:pointer; text-decoration:underline dotted; text-underline-offset:2px;" onclick="masterSetupSubTab='general'; openMasterFullPage();">Shift:</label>
           <select id="shiftName" onchange="switchShiftFromDropdown(this.value)"></select>
         </div>
-        <div class="meta-item">
-          <label>Manager:</label>
-          <input type="text" id="shiftManager" placeholder="Manager Name" style="width:135px;" onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="updateMeta('manager', this.value)" />
-        </div>
+
       </div>
-      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-        <button type="button" class="btn btn-sm" id="btnQuickNewRate" onclick="openQuickNewRateModal()" title="Master Setup → Pump, Shifts &amp; Rates खोलें" style="background:#fff7ed; color:#c2410c; border:1px solid #fdba74; font-weight:800; white-space:nowrap;">₹ New Rate</button>
-        <button type="button" class="btn btn-sm btn-new" id="btnQuickAddFuel" onclick="openQuickAddFuelModal()" title="नया Fuel / Product टाइप जोड़ें">+ Add Fuel Type</button>
-        <select id="langSelect" title="Switch Language / भाषा बदलें" onchange="setAppLang(this.value)">
-          <option value="hi">🌐 Hinglish</option>
-          <option value="en">🌐 English</option>
-        </select>
-      </div>
+
     </div>
 
     <!-- Summary Cards -->
@@ -1262,6 +1371,7 @@
       <button type="button" class="drawer-btn" onclick="toggleDrawer(false); saveAsNewFile()">💾 Save As</button>
       <button type="button" class="drawer-btn" onclick="toggleDrawer(false); window.print()">🖨️ Print Shift Sheet</button>
       <button type="button" class="drawer-btn" onclick="toggleDrawer(false); openMasterFullPage()">⚙️ Master Setup Settings</button>
+      <button type="button" class="drawer-btn" onclick="toggleDrawer(false); openShortcutsGuideModal()">⌨️ Keyboard Shortcuts</button>
     </div>
     <div style="padding:10px 14px; border-top:1px solid #e5e7eb; margin-top:auto; background:#f8fafc;">
       <div id="drawerPumpName" style="font-size:11.5px; font-weight:800; color:#1e293b; margin-bottom:3px;"></div>
@@ -1306,6 +1416,21 @@
 
   <script>
     // Batch 1 Safe Helpers (zero UI impact)
+    let _lastStorageWarnAt = 0;
+    function safeSetStorage(key, value) {
+      try {
+        localStorage.setItem(key, value);
+        return true;
+      } catch (err) {
+        console.warn('Storage save failed:', key, err);
+        const now = Date.now();
+        if (now - _lastStorageWarnAt > 5000 && typeof showToast === 'function') {
+          _lastStorageWarnAt = now;
+          showToast('⚠️ ब्राउज़र स्टोरेज भर गया है या सेव नहीं हो पाया — कृपया Backup Download करें!', true);
+        }
+        return false;
+      }
+    }
     function safeJsonParse(raw, fallback) {
       if (raw === null || raw === undefined || raw === '') return fallback;
       try { return JSON.parse(raw); }
@@ -1343,7 +1468,18 @@
       if (!row) return 0;
       const c = parseFloat(row.close) || 0;
       const o = parseFloat(row.open) || 0;
-      return c > 0 ? c : o;
+      return c >= o ? c : o;
+    }
+    function formatDateWithWeekdayShort(iso) {
+      const parts = String(iso || '').split('-');
+      if (parts.length !== 3) return iso || '';
+      const y = parseInt(parts[0], 10), m = parseInt(parts[1], 10) - 1, d = parseInt(parts[2], 10);
+      const dt = new Date(y, m, d);
+      const isEn = (typeof getAppLang === 'function' && getAppLang() === 'en');
+      const hiDays = ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'];
+      const enDays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      const dayName = isEn ? enDays[dt.getDay()] : hiDays[dt.getDay()];
+      return `${dayName} ${parts[2]}/${parts[1]}/${parts[0].slice(-2)}`;
     }
     function getWorkingDate() {
       return (typeof viewingDate !== 'undefined' && viewingDate)
@@ -1374,14 +1510,14 @@
       const saved = localStorage.getItem(BUSINESS_DATE_KEY);
       if (!saved) return realToday;
       if (saved > realToday) {
-        localStorage.setItem(BUSINESS_DATE_KEY, realToday);
+        safeSetStorage(BUSINESS_DATE_KEY, realToday);
         return realToday;
       }
       return saved;
     }
 
     function setActiveBusinessDate(isoDate) {
-      localStorage.setItem(BUSINESS_DATE_KEY, isoDate);
+      safeSetStorage(BUSINESS_DATE_KEY, isoDate);
     }
 
     function addDaysISO(isoDate, days) {
@@ -1553,7 +1689,7 @@
       if (!el) return;
       const now = new Date();
       const dateStr = now.toLocaleDateString('en-IN', {
-        weekday: 'short',
+        weekday: 'long',
         day: '2-digit',
         month: 'short',
         year: 'numeric'
@@ -1579,7 +1715,7 @@
         state.meta.date = bizDate;
       }
       const dispEl = document.getElementById('shiftDateDisplay');
-      if (dispEl && dateInput) dispEl.textContent = formatDateDMY(dateInput.value || bizDate);
+      if (dispEl && dateInput) dispEl.textContent = formatDateWithWeekdayShort(dateInput.value || bizDate);
       checkShiftEndTimeAlert();
     }
 
@@ -1615,7 +1751,9 @@
         const db = await openHandleDB();
         const tx = db.transaction(IDB_STORE, 'readwrite');
         tx.objectStore(IDB_STORE).put(handle, key);
-      } catch (e) {}
+      } catch (e) {
+        console.warn('IndexedDB handle store failed:', e);
+      }
     }
 
     async function fetchFileHandle(key) {
@@ -1914,7 +2052,7 @@
       };
       if (idx !== -1) list.splice(idx, 1);
       list.unshift(rec);
-      localStorage.setItem(FILE_META_KEY, JSON.stringify(list));
+      safeSetStorage(FILE_META_KEY, JSON.stringify(list));
     }
 
     async function writeStateToHandle(handle) {
@@ -1932,7 +2070,11 @@
     async function saveAsNewFile() {
       state.meta.date = viewingDate || getActiveBusinessDate();
       commitEditEnd();
-      const suggested = `Pump_Ledger_${state.meta.date}_${state.meta.shift.replace(/[^a-zA-Z0-9]/g, '_')}.json`;
+      const _cleanSh = (typeof shortShiftLabel === 'function' ? shortShiftLabel(state.meta.shift) : String(state.meta.shift || 'Shift'))
+        .replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+      const _dp = String(state.meta.date || '').split('-');
+      const _dmyFile = _dp.length === 3 ? `${_dp[2]}-${_dp[1]}-${_dp[0]}` : String(state.meta.date || 'date');
+      const suggested = `${_cleanSh}_${_dmyFile}.json`;
       if (window.showSaveFilePicker) {
         try {
           const handle = await window.showSaveFilePicker({
@@ -1980,7 +2122,10 @@
             showToast('✓ Auto-saved to ' + activeFileHandle.name);
             return;
           }
-        } catch (e) {}
+        } catch (e) {
+          console.warn('Auto-save to handle failed:', e);
+          if (typeof showToast === 'function') showToast('⚠️ पुरानी फ़ाइल पर सेव नहीं हो पाया — नई जगह चुनें।', true);
+        }
       }
       // First time Save: ask computer location just like MS Excel
       const ok = await saveAsNewFile();
@@ -1992,13 +2137,6 @@
     }
 
     // Ctrl + S keyboard shortcut
-    document.addEventListener('keydown', (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
-        e.preventDefault();
-        manualSave();
-      }
-    });
-
     function updateUndoRedo() {
       document.getElementById('btnUndo').disabled = undoStack.length === 0;
       document.getElementById('btnRedo').disabled = redoStack.length === 0;
@@ -2223,7 +2361,7 @@
       if (!viewingFullDay && !isPastReadOnly && state.meta.shift && state.meta.shift !== selectedVal) {
         saveShiftToHistory(true, activeFileName, targetDate);
         if (targetDate === today) {
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          safeSetStorage(STORAGE_KEY, JSON.stringify(state));
         }
       }
 
@@ -2251,7 +2389,7 @@
         activeFileName = match.fileName || '';
         activeFileHandle = null;
         if (targetDate === today) {
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          safeSetStorage(STORAGE_KEY, JSON.stringify(state));
         }
         renderAll();
         showToast('🔄 Switched to ' + selectedVal + ' (' + formatDateDMY(targetDate) + ')');
@@ -2290,7 +2428,7 @@
                 });
               });
               if (targetDate === today) {
-                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+                safeSetStorage(STORAGE_KEY, JSON.stringify(state));
               }
               persistOnly();
               renderAll();
@@ -2310,7 +2448,7 @@
           (state.nozzles[ft.key] || []).forEach(r => {
             const closeVal = parseFloat(r.close) || 0;
             const openVal = parseFloat(r.open) || 0;
-            const effClose = closeVal > 0 ? closeVal : openVal;
+            const effClose = closeVal >= openVal ? closeVal : openVal;
             if (effClose > 0) r.open = effClose;
             r.close = 0;
             r.test = 0;
@@ -2375,7 +2513,7 @@
       // Save Active Day's live work safely before switching to a past date
       if (viewingDate === bizDate && !viewingFullDay && !isPastReadOnly) {
         saveShiftToHistory(true, activeFileName, bizDate);
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        safeSetStorage(STORAGE_KEY, JSON.stringify(state));
       }
       const hist = getHistoryList().filter(h => h.date === targetDate);
       viewingDate = targetDate;
@@ -2439,7 +2577,7 @@
         effCloseMap[ft.key] = (state.nozzles && state.nozzles[ft.key] || []).map(r => {
           const c = parseFloat(r.close) || 0;
           const o = parseFloat(r.open) || 0;
-          return c > 0 ? c : o;
+          return c >= o ? c : o;
         });
       });
 
@@ -2468,7 +2606,7 @@
             if (carry[idx] > 0) nr.open = carry[idx];
             const c = parseFloat(nr.close) || 0;
             const o = parseFloat(nr.open) || 0;
-            carry[idx] = c > 0 ? c : o;
+            carry[idx] = c >= o ? c : o;
           });
         });
         updatedCount++;
@@ -2490,14 +2628,17 @@
                 if (carry[idx] > 0) nr.open = carry[idx];
               });
             });
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(live));
+            safeSetStorage(STORAGE_KEY, JSON.stringify(live));
             updatedCount++;
           }
         }
-      } catch (e) {}
+      } catch (e) {
+        console.warn('Propagate live shift failed:', e);
+        if (typeof showToast === 'function') showToast('⚠️ अगली शिफ़्ट अपडेट करते समय ग़लती हुई।', true);
+      }
 
       // Save propagated history first, then persist current shift snapshot on top
-      try { localStorage.setItem(HISTORY_KEY, JSON.stringify(hist)); } catch (e) {}
+      safeSetStorage(HISTORY_KEY, JSON.stringify(hist));
       saveShiftToHistory(true, activeFileName, startDate);
       showToast(isEn
         ? `🔄 Readings carried forward to ${updatedCount} later shift(s)!`
@@ -2525,7 +2666,7 @@
           state = loadState();
           state.meta.date = realToday;
         }
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        safeSetStorage(STORAGE_KEY, JSON.stringify(state));
       }
 
       activeFileHandle = null;
@@ -2543,8 +2684,6 @@
         activeFileName = '';
       }
       persistOnly();
-      const ht = document.getElementById('headerTitle');
-      if (ht) ht.textContent = state.meta.pumpName || 'Pump Ledger';
     }
 
     function renderCards() {
@@ -2578,16 +2717,36 @@
         </div>
       `;
 
-      const slimTotEl = document.getElementById('slimStickyTotals');
-      if (slimTotEl) {
-        const parts = fts.map(ft => {
+      const slimTotBtnText = document.getElementById('slimTotalBtnText');
+      if (slimTotBtnText) {
+        slimTotBtnText.textContent = `Total: ₹ ${fmtINR(t.totalShiftSales)}`;
+      }
+      const stripEl = document.getElementById('slimBreakupStrip');
+      if (stripEl) {
+        const dotColors = ['#2563eb', '#d97706', '#16a34a', '#0284c7', '#db2777', '#7c3aed'];
+        const itemsHtml = fts.map((ft, fi) => {
           const st = t.fuelStats[ft.key] || { liters: 0, amount: 0 };
-          return `<span>${escAttr(ft.key)} <b>₹${fmtINR(st.amount)}</b></span>`;
-        });
-        parts.push(`<span>Oil <b>₹${fmtINR(t.oilAmount)}</b></span>`);
-        slimTotEl.innerHTML = parts.join('<span class="slim-tot-op">+</span>')
-          + '<span class="slim-tot-op">=</span>'
-          + `<span class="slim-tot-final">Total ₹${fmtINR(t.totalShiftSales)}</span>`;
+          const col = dotColors[fi % dotColors.length];
+          return `<span class="slim-b-item"><span class="slim-b-dot" style="background:${col};"></span><b>${escAttr(ft.key)}</b> <span>₹ ${fmtINR(st.amount)}</span> <span style="color:#64748b;">(${fmtQty(st.liters)} L)</span></span>`;
+        }).join('');
+        const oilHtml = `<span class="slim-b-item"><span class="slim-b-dot" style="background:#7c3aed;"></span><b>Oil / Lubes</b> <span>₹ ${fmtINR(t.oilAmount)}</span></span>`;
+        const depTotal = (t.totalDepositAndCredit !== undefined) ? t.totalDepositAndCredit : ((t.partyCash || 0) + (t.partyCredit || 0) + (t.partyDigital || 0));
+        const _shShort = (typeof shortShiftLabel === 'function' ? shortShiftLabel(state.meta && state.meta.shift) : (state.meta && state.meta.shift) || 'Shift');
+        const _shBadge = `<span class="slim-shift-badge clickable" onclick="masterSetupSubTab='general'; openMasterFullPage();" title="Shifts &amp; Rates Setup खोलें">${escAttr(_shShort)}</span>`;
+        const _mgrVal = escAttr((state.meta && state.meta.manager) || '');
+        const _activeMgr = (document.activeElement && document.activeElement.id === 'shiftManager') ? document.activeElement : null;
+        const _mgrDraft = _activeMgr ? _activeMgr.value : null;
+        const _mgrPos = _activeMgr ? [_activeMgr.selectionStart, _activeMgr.selectionEnd] : null;
+        const _mgrHtml = `<span style="display:inline-flex; align-items:center; gap:4px; flex-shrink:0;"><span style="font-size:11px; font-weight:700; color:#475569;">Manager Name:</span><input type="text" id="shiftManager" class="slim-mgr-inp" placeholder="Manager Name" value="${_mgrVal}" onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="updateMeta('manager', this.value)" /></span>`;
+        stripEl.innerHTML = `<div style="display:flex; align-items:center; gap:10px; flex-wrap:nowrap;">${_shBadge}${itemsHtml}${oilHtml}</div><div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">${_mgrHtml}<span class="slim-b-dep">Deposit + Credit: ₹ ${fmtINR(depTotal)}</span></div>`;
+        if (_mgrDraft !== null) {
+          const _newMgr = document.getElementById('shiftManager');
+          if (_newMgr) {
+            _newMgr.value = _mgrDraft;
+            _newMgr.focus();
+            if (_mgrPos && _mgrPos[0] !== null) { try { _newMgr.setSelectionRange(_mgrPos[0], _mgrPos[1]); } catch (e) {} }
+          }
+        }
       }
     }
 
@@ -2624,7 +2783,7 @@
               <td class="col-noz">
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:3px; padding:4px 5px; border:1px solid #cbd5e1; border-radius:4px; background:#f8fafc; font-size:12px; font-weight:700; color:#111827;" title="Nozzle Locked (${escAttr(r.name)} • Point ${parseInt(r.point, 10) || 1})">
                   <span style="overflow:hidden; text-overflow:ellipsis;">${escAttr(r.name)}</span>
-                  <button type="button" onclick="openNozzlePointPopover('${escAttr(key).replace(/'/g, "\\'")}', ${idx}, this)" title="Point / MPD बदलें" style="font-size:9.5px; font-weight:800; background:#e0e7ff; color:#1e3a8a; padding:1px 4px; border-radius:3px; border:1px solid #bfdbfe; cursor:pointer; flex-shrink:0; line-height:1.2;">P${parseInt(r.point, 10) || 1}</button>
+                  <span style="display:inline-flex; align-items:center; gap:2px; flex-shrink:0;"><button type="button" onclick="openNozzlePointPopover('${escAttr(key).replace(/'/g, "\\'")}', ${idx}, this)" title="Point / MPD बदलें" style="font-size:9.5px; font-weight:800; background:#e0e7ff; color:#1e3a8a; padding:1px 4px; border-radius:3px; border:1px solid #bfdbfe; cursor:pointer; flex-shrink:0; line-height:1.2;">P${parseInt(r.point, 10) || 1}</button><button type="button" class="noz-jump-btn" onclick="jumpSamePointNozzle(${parseInt(r.point, 10) || 1}, '${escAttr(key).replace(/'/g, "\\'")}', ${idx}, 1, 'close')" title="Point ${parseInt(r.point, 10) || 1} के अगले नोज़ल पर जाएँ (Ctrl+↓ / Ctrl+↑)">⤵</button></span>
                 </div>
               </td>
               <td class="col-dsm">
@@ -2634,27 +2793,27 @@
                 </button>
               </td>
               <td style="text-align:center; width:62px; min-width:62px; max-width:68px; padding:4px 3px;">${getNozzleOilBtnHtml(r.dsm, r.point)}</td>
-              <td class="col-read"><input type="text" inputmode="decimal" class="read-open-inp" data-num-reading="1" style="text-align:center;" value="${r.open}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateNozzle('${escAttr(key)}', ${idx}, 'open', this.value)" /></td>
-              <td class="col-read"><input type="text" inputmode="decimal" class="read-close-inp" data-num-reading="1" style="text-align:center;" value="${r.close}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateNozzle('${escAttr(key)}', ${idx}, 'close', this.value)" /></td>
+              <td class="col-read"><input type="text" inputmode="decimal" class="read-open-inp" data-num-reading="1" data-pt="${parseInt(r.point, 10) || 1}" data-fuel="${escAttr(key)}" data-ridx="${idx}" data-field="open" style="text-align:center;" value="${r.open}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateNozzle('${escAttr(key)}', ${idx}, 'open', this.value)" /></td>
+              <td class="col-read"><input type="text" inputmode="decimal" class="read-close-inp${((parseFloat(r.close) || 0) > 0 && (parseFloat(r.close) || 0) < (parseFloat(r.open) || 0)) ? ' read-close-low' : ''}" data-num-reading="1" data-pt="${parseInt(r.point, 10) || 1}" data-fuel="${escAttr(key)}" data-ridx="${idx}" data-field="close" style="text-align:center;" value="${r.close}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateNozzle('${escAttr(key)}', ${idx}, 'close', this.value)" /></td>
               <td class="col-net" id="gross-${key}-${idx}">${fmtQty(grossL)}</td>
-              <td class="col-test"><input type="text" inputmode="decimal" data-num-reading="1" class="u-tac" value="${r.test}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateNozzle('${escAttr(key)}', ${idx}, 'test', this.value)" /></td>
+              <td class="col-test"><input type="text" inputmode="decimal" data-num-reading="1" data-pt="${parseInt(r.point, 10) || 1}" data-fuel="${escAttr(key)}" data-ridx="${idx}" data-field="test" class="u-tac" value="${r.test}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateNozzle('${escAttr(key)}', ${idx}, 'test', this.value)" /></td>
               <td class="col-net" id="net-${key}-${idx}">${fmtQty(netL)}</td>
-              <td class="col-rate"><input type="number" step="0.01" style="text-align:center;" class="rate-inp-${key}" value="${rate}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateRate('${escAttr(key)}', this.value, this)" /></td>
+              <td class="col-rate"><input type="number" min="0" step="0.01" style="text-align:center;" class="rate-inp-${key}" value="${rate}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateRate('${escAttr(key).replace(/'/g, "\'")}', this.value, this)" /></td>
               <td class="col-amt" id="amt-${key}-${idx}">₹ ${fmtINR(amount)}</td>
-              <td class="col-del"><button type="button" class="btn-del" onclick="deleteNozzle('${escAttr(key)}', ${idx})">🗑️</button></td>
+              <td class="col-del"><button type="button" class="btn-del" onclick="deleteNozzle('${escAttr(key).replace(/'/g, "\'")}', ${idx})">🗑️</button></td>
             </tr>
           `;
         }).join('');
 
         html += `
-          <div class="card-box">
+          <div class="card-box sales-fuel-card">
             <div class="card-head">
               <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                 <div class="card-head-title">${escAttr(sec.icon || '⛽')} ${escAttr(sec.name || key)} Nozzle Readings</div>
                 <button type="button" class="btn btn-sm btn-light" style="padding:1px 6px; font-size:11px;" title="ऊपर ले जाएं" onclick="moveFuelSection('${escAttr(key).replace(/'/g, "\\'")}', -1)" ${secIdx === 0 ? 'disabled' : ''}>⬆️</button>
                 <button type="button" class="btn btn-sm btn-light" style="padding:1px 6px; font-size:11px;" title="नीचे ले जाएं" onclick="moveFuelSection('${escAttr(key).replace(/'/g, "\\'")}', 1)" ${secIdx === fuelListAll.length - 1 ? 'disabled' : ''}>⬇️</button>
               </div>
-              <button type="button" class="btn btn-sm btn-add-colorful" onclick="addNozzle('${escAttr(key)}')">+ Add Nozzle</button>
+              <button type="button" class="btn btn-sm btn-add-colorful" onclick="addNozzle('${escAttr(key).replace(/'/g, "\'")}')">+ Add Nozzle</button>
             </div>
             <div class="table-wrap">
               <table class="ledger-table sales-sticky-table">
@@ -2813,6 +2972,12 @@
           const grossEl = document.getElementById(`gross-${type}-${idx}`);
           const netEl = document.getElementById(`net-${type}-${idx}`);
           const amtEl = document.getElementById(`amt-${type}-${idx}`);
+          const _cInp = document.querySelector(`input[data-fuel="${CSS.escape(type)}"][data-ridx="${idx}"][data-field="close"]`);
+          if (_cInp) {
+            const _cVal = parseFloat(r.close) || 0;
+            const _oVal = parseFloat(r.open) || 0;
+            _cInp.classList.toggle('read-close-low', _cVal > 0 && _cVal < _oVal);
+          }
           if (grossEl) grossEl.textContent = fmtQty(grossL);
           if (netEl) netEl.textContent = fmtQty(netL);
           if (amtEl) amtEl.textContent = '₹ ' + fmtINR(amount);
@@ -2846,7 +3011,7 @@
             qEl.textContent = fmtQty(q);
           }
         }
-        if (amtInp && document.activeElement !== amtInp) amtInp.value = amt.toFixed(2);
+        if (amtInp && document.activeElement !== amtInp) amtInp.value = (Number(amt) || 0).toFixed(2);
       });
       buildSortedOilGroups().forEach(grp => {
         if (grp.standalone) return;
@@ -2908,6 +3073,7 @@
 
     // Clean Modular Helpers for DSM Cash & Settlement Tab
     function _dsmBuildSubTabsHtml() {
+      return '';
       return `
         <div class="ml-subtabs" style="margin-bottom:0;">
           <button type="button" class="ml-subtab ${dsmSubTab === 'dsm' ? 'active' : ''}" onclick="switchDsmSubTab('dsm')">👷 DSM Wise Report</button>
@@ -3078,7 +3244,7 @@
             <td style="text-align:center; min-width:92px;">${getDsmExpBtnHtml(row, idx)}</td>
             ${prodCols}
             <td id="dsmNetCash-${idx}" style="text-align:center; font-weight:700; color:#0369a1;">₹ ${fmtINR(netCashVal)}</td>
-            <td style="width:120px;"><input type="number" step="0.01" class="u-tac" value="${row.credit}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateDsmRow(${idx}, 'credit', this.value)" /></td>
+            <td style="width:120px;"><input type="number" min="0" step="0.01" class="u-tac" value="${row.credit}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateDsmRow(${idx}, 'credit', this.value)" /></td>
             <td class="col-amt">₹ ${fmtINR(dsmTotalSales)}</td>
             <td class="col-del"><button type="button" class="btn-del" onclick="deleteDsmRow(${idx})">🗑️</button></td>
           </tr>
@@ -3319,7 +3485,7 @@
                 <span style="font-size:10px; color:#475569; flex-shrink:0;">▾</span>
               </button>
             </td>
-            <td style="width:115px;"><input type="number" step="0.01" class="u-tac" value="${row.amount}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updatePartyRow(${idx}, 'amount', this.value)" /></td>
+            <td style="width:115px;"><input type="number" min="0" step="0.01" class="u-tac" value="${row.amount}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updatePartyRow(${idx}, 'amount', this.value)" /></td>
             <td><input type="text" value="${escAttr(row.remark)}" placeholder="Slip / Vehicle No." onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updatePartyRow(${idx}, 'remark', this.value)" /></td>
             <td class="col-del"><button type="button" class="btn-del" onclick="deletePartyRow(${idx})">🗑️</button></td>
           </tr>
@@ -3515,6 +3681,22 @@
 
       const grandTotalSales = grandFuelAmt + grandOilAmt;
       const shiftNames = shiftBreakdownParts.join(' &nbsp;|&nbsp; ');
+      const _fdBtnTxt = document.getElementById('slimTotalBtnText');
+      if (_fdBtnTxt) _fdBtnTxt.textContent = `24 Hr Total: ₹ ${fmtINR(grandTotalSales)}`;
+      const _fdStrip = document.getElementById('slimBreakupStrip');
+      if (_fdStrip) {
+        const _fdColors = ['#2563eb', '#d97706', '#16a34a', '#0284c7', '#db2777', '#7c3aed'];
+        const _fdFuelItems = (state.fuelTypes || []).map((ft, fi) => {
+          const _rows = nozzleAgg.filter(r => r.fuel === ft.key);
+          const _sumL = _rows.reduce((s, r) => s + (r.netL || 0), 0);
+          const _sumA = _rows.reduce((s, r) => s + (r.amount || 0), 0);
+          const _col = _fdColors[fi % _fdColors.length];
+          return `<span class="slim-b-item"><span class="slim-b-dot" style="background:${_col};"></span><b>${escAttr(ft.key)}</b> <span>₹ ${fmtINR(_sumA)}</span> <span style="color:#64748b;">(${fmtQty(_sumL)} L)</span></span>`;
+        }).join('');
+        const _fdOilItem = `<span class="slim-b-item"><span class="slim-b-dot" style="background:#7c3aed;"></span><b>Oil / Lubes</b> <span>₹ ${fmtINR(grandOilAmt)}</span></span>`;
+        const _fdDepTot = (grandPartyCash || 0) + (grandPartyCredit || 0) + (grandPartyDigital || 0);
+        _fdStrip.innerHTML = `<div style="display:flex; align-items:center; gap:10px; flex-wrap:nowrap;"><span class="slim-shift-badge clickable" onclick="masterSetupSubTab='general'; openMasterFullPage();" title="Shifts &amp; Rates Setup खोलें">Full Day (24 Hr)</span>${_fdFuelItems}${_fdOilItem}</div><span class="slim-b-dep">Deposit + Credit: ₹ ${fmtINR(_fdDepTot)}</span>`;
+      }
 
       const fuelSectionsHtml = (state.fuelTypes || []).map((ft, sIdx) => {
         const key = ft.key;
@@ -3546,22 +3728,22 @@
         }).join('');
         return `
           <div style="margin-bottom:14px; border:1px solid #cbd5e1; border-radius:8px; overflow:hidden; background:#fff;">
-            <div style="padding:7px 12px; background:#f8fafc; border-bottom:1px solid #cbd5e1; font-weight:800; color:#1e3a8a; font-size:13.5px;">
+            <div style="padding:7px 12px; background:linear-gradient(90deg,#eff6ff 0%,#f8fafc 100%); border-bottom:1px solid #bfdbfe; font-weight:800; color:#1e3a8a; font-size:13.5px;">
               ${escAttr(ft.icon || '⛽')} ${escAttr(ft.name || key)} — 24 Hr Summary
             </div>
             <div class="table-wrap">
-              <table class="ledger-table">
+              <table class="ledger-table fd-compact-table" style="table-layout:fixed; width:100%;">
                 <thead>
                   <tr>
-                    <th class="col-sn">S.N.</th>
-                    <th>Nozzle</th>
-                    <th class="u-tar">${escAttr(dayShifts[0] && dayShifts[0].meta ? shortShiftLabel(dayShifts[0].meta.shift) : 'First Shift')} Opening</th>
-                    <th class="u-tar">${escAttr(dayShifts[dayShifts.length - 1] && dayShifts[dayShifts.length - 1].meta ? shortShiftLabel(dayShifts[dayShifts.length - 1].meta.shift) : 'Last Shift')} Closing</th>
-                    <th class="u-tar">Actual Sales (L)</th>
-                    <th class="u-tar">Pump Test (L)</th>
-                    <th>Net Sale (L)</th>
-                    <th class="u-tar">Rate (₹)</th>
-                    <th class="col-amt">Amount (₹)</th>
+                    <th class="col-sn" style="width:42px;">S.N.</th>
+                    <th style="width:92px; text-align:left;">Nozzle</th>
+                    <th style="width:120px; text-align:right; color:#fde68a;">DAY OPENING</th>
+                    <th style="width:120px; text-align:right; color:#fde68a;">DAY CLOSING</th>
+                    <th style="width:105px; text-align:right;">Actual Sales (L)</th>
+                    <th style="width:95px; text-align:right;">Pump Test (L)</th>
+                    <th style="width:105px; text-align:right; color:#93c5fd;">Net Sale (L)</th>
+                    <th style="width:82px; text-align:right;">Rate (₹)</th>
+                    <th class="col-amt" style="width:122px; text-align:right;">Amount (₹)</th>
                   </tr>
                 </thead>
                 <tbody>${trs}</tbody>
@@ -3603,20 +3785,20 @@
 
       const oilSectionHtml = `
         <div style="margin-bottom:14px; border:1px solid #cbd5e1; border-radius:8px; overflow:hidden; background:#fff;">
-          <div style="padding:7px 12px; background:#f8fafc; border-bottom:1px solid #cbd5e1; font-weight:800; color:#1e3a8a; font-size:13.5px;">
+          <div style="padding:7px 12px; background:linear-gradient(90deg,#f5f3ff 0%,#f8fafc 100%); border-bottom:1px solid #ddd6fe; font-weight:800; color:#5b21b6; font-size:13.5px;">
             🛢️ Oil &amp; Lubricants (24 Hr Combined)
           </div>
           <div class="table-wrap">
-            <table class="ledger-table">
+            <table class="ledger-table fd-compact-table" style="table-layout:fixed; width:100%;">
               <thead>
                 <tr>
-                  <th class="col-sn">S.N.</th>
-                  <th>Product / Oil Name</th>
-                  <th class="u-tar">Opening</th>
-                  <th class="u-tar">Closing</th>
-                  <th>Qty</th>
-                  <th class="u-tar">Rate (₹)</th>
-                  <th class="col-amt">Amount (₹)</th>
+                  <th class="col-sn" style="width:42px;">S.N.</th>
+                  <th style="text-align:left;">Product / Oil Name</th>
+                  <th style="width:110px; text-align:right; color:#fde68a;">Opening</th>
+                  <th style="width:110px; text-align:right; color:#fde68a;">Closing</th>
+                  <th style="width:95px; text-align:right; color:#93c5fd;">Qty</th>
+                  <th style="width:90px; text-align:right;">Rate (₹)</th>
+                  <th class="col-amt" style="width:122px; text-align:right;">Amount (₹)</th>
                 </tr>
               </thead>
               <tbody>${oilTrsHtml}</tbody>
@@ -4159,7 +4341,7 @@
         (state.nozzles[ft.key] || []).forEach(r => {
           const closeVal = parseFloat(r.close) || 0;
           const openVal = parseFloat(r.open) || 0;
-          const effClose = closeVal > 0 ? closeVal : openVal;
+          const effClose = closeVal >= openVal ? closeVal : openVal;
           if (effClose > 0) r.open = effClose;
           r.close = 0;
           r.test = 0;
@@ -4282,7 +4464,7 @@
             (state.nozzles[ft.key] || []).forEach(r => {
               const closeVal = parseFloat(r.close) || 0;
               const openVal = parseFloat(r.open) || 0;
-              const effClose = closeVal > 0 ? closeVal : openVal;
+              const effClose = closeVal >= openVal ? closeVal : openVal;
               if (effClose > 0) r.open = effClose;
               r.close = 0;
               r.test = 0;
@@ -4369,7 +4551,7 @@
               if (match) {
                 const closeVal = parseFloat(match.close) || 0;
                 const openVal = parseFloat(match.open) || 0;
-                const effClose = closeVal > 0 ? closeVal : openVal;
+                const effClose = closeVal >= openVal ? closeVal : openVal;
                 if (effClose > 0) {
                   r.open = effClose;
                   updatedCount++;
@@ -4451,6 +4633,29 @@
       renderAll();
     }
 
+    function openShortcutsGuideModal() {
+      const rows = [
+        ['Ctrl + S', 'Save Shift (सेव करें)'],
+        ['Ctrl + Z', 'Undo (पिछला बदलाव वापस)'],
+        ['Ctrl + ↓ / ↑', 'Same Point (P1) के अगले / पिछले नोज़ल पर जंप'],
+        ['Enter', 'Opening → Closing → अगला नोज़ल'],
+        ['↓ / ↑ + Enter', 'सर्च पॉपओवर (DSM / Party / Mode / Oil) से चुनें'],
+        ['Ctrl + End', 'पेज के सबसे नीचे (Bottom) जाएँ'],
+        ['Ctrl + Home', 'पेज के सबसे ऊपर (Top) जाएँ'],
+        ['Esc', 'खुला पॉपओवर / मॉडल बंद करें'],
+      ].map(([k, d]) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:7px 9px; border-bottom:1px solid #e2e8f0;">
+          <kbd style="background:#f1f5f9; border:1px solid #cbd5e1; border-radius:5px; padding:3px 7px; font-size:12px; font-weight:800; color:#0f172a; white-space:nowrap;">${k}</kbd>
+          <span style="font-size:12.5px; color:#334155; font-weight:600; text-align:right;">${d}</span>
+        </div>`).join('');
+      openModalHtml(
+        '⌨️ Keyboard Shortcuts Guide',
+        `<div style="background:#fff; border:1px solid #cbd5e1; border-radius:8px; overflow:hidden;">${rows}</div>
+         <div style="font-size:11.5px; color:#64748b; margin-top:8px;">💡 टिप: हर नोज़ल पर <b>P1</b> के बगल में छोटा <b>⤵</b> बटन दबाकर माउस से भी सीधे अगले फ़्यूल नोज़ल पर जा सकते हैं।</div>`,
+        '',
+        false
+      );
+    }
     function openMasterFullPage() {
       masterBackupSnapshot = JSON.stringify(state);
       masterViewOpen = true;
@@ -4531,7 +4736,7 @@
           <td class="col-sn">${idx + 1}</td>
           <td><input type="text" value="${escAttr(ft.key)}" onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="renameFuelType(${idx}, 'key', this.value)" /></td>
           <td><input type="text" value="${escAttr(ft.name)}" onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="renameFuelType(${idx}, 'name', this.value)" /></td>
-          <td style="width:110px;"><input type="number" step="0.01" class="u-tac" value="${parseFloat(state.rates[ft.key] !== undefined ? state.rates[ft.key] : ft.rate) || 0}" onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="updateRate('${escAttr(ft.key)}', this.value)" /></td>
+          <td style="width:110px;"><input type="number" min="0" step="0.01" class="u-tac" value="${parseFloat(state.rates[ft.key] !== undefined ? state.rates[ft.key] : ft.rate) || 0}" onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="updateRate('${escAttr(ft.key)}', this.value)" /></td>
           <td class="col-del"><button type="button" class="btn-del" onclick="deleteFuelType(${idx})">🗑️</button></td>
         </tr>
       `).join('');
@@ -4634,12 +4839,12 @@
           </td>
           <td style="width:138px; min-width:130px;">
             <div style="display:flex; align-items:center; gap:4px;">
-              <input type="number" step="1" style="flex:1; min-width:56px; text-align:center; ${isLow ? 'color:#b91c1c; font-weight:800;' : ''}" value="${curStock}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOilMaster(${idx}, 'stock', this.value)" />
+              <input type="number" min="0" step="1" style="flex:1; min-width:56px; text-align:center; ${isLow ? 'color:#b91c1c; font-weight:800;' : ''}" value="${curStock}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOilMaster(${idx}, 'stock', this.value)" />
               <button type="button" onclick="openAddOilStockModal(${idx})" title="नया स्टॉक जोड़ें (जैसे +50)" style="background:#ecfdf5; color:#047857; border:1px solid #6ee7b7; border-radius:4px; padding:2px 6px; font-size:12px; font-weight:900; cursor:pointer; width:auto; flex-shrink:0;">+</button>
               ${isLow ? '<span style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; border-radius:99px; padding:1px 5px; font-size:9.5px; font-weight:800; flex-shrink:0;">Low</span>' : ''}
             </div>
           </td>
-          <td style="width:100px;"><input type="number" step="0.01" class="u-tac" value="${parseFloat(om.rate) || 0}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOilMaster(${idx}, 'rate', this.value)" /></td>
+          <td style="width:100px;"><input type="number" min="0" step="0.01" class="u-tac" value="${parseFloat(om.rate) || 0}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOilMaster(${idx}, 'rate', this.value)" /></td>
           <td class="col-del"><button type="button" class="btn-del" onclick="deleteOilMaster(${idx})">🗑️</button></td>
         </tr>
       `;
@@ -4691,7 +4896,7 @@
             <div class="card-box" style="margin:0;">
               <div class="card-head">
                 <div class="card-head-title">⛽ Custom Fuel / Product Types &amp; Rates</div>
-                <button type="button" class="btn btn-sm btn-new" onclick="addFuelType()">+ Add Fuel Type</button>
+                <button type="button" class="btn btn-sm btn-new" onclick="addFuelType()">+ New Fuel Type</button>
               </div>
               <div class="table-wrap">
                 <table class="ledger-table sales-sticky-table">
@@ -4704,7 +4909,7 @@
 
       const msMpdHtml = `
             <div class="card-box" style="margin:0;">
-              <div class="card-head sticky-block" style="top:var(--topbar-h, 46px); z-index:20; box-shadow:0 2px 6px rgba(15,23,42,0.08);">
+              <div class="card-head sticky-block" style="top:calc(var(--topbar-h, 46px) + var(--slim-h, 0px)); z-index:20; box-shadow:0 2px 6px rgba(15,23,42,0.08);">
                 <div class="card-head-title">🏭 MPD &amp; Point Mapping (2 Sides per MPD — Auto-Fills DSM)</div>
                 <button type="button" class="btn btn-sm btn-new" onclick="addMpd()">+ Add MPD</button>
               </div>
@@ -4788,69 +4993,6 @@
         persistOnly();
         renderAll();
       }, btnLabel);
-    }
-    function openQuickAddFuelModal() {
-      const mb = document.querySelector('#modalWrap .modal-bottom');
-      if (mb) mb.style.display = 'none';
-      const _hdrEx = document.getElementById('modalHeaderExtra');
-      if (_hdrEx) {
-        _hdrEx.innerHTML = `<button type="button" onclick="closeModal(); openMasterFullPage();" style="padding:4px 9px; font-size:11.5px; font-weight:700; border:1px solid rgba(255,255,255,0.35); border-radius:6px; background:rgba(255,255,255,0.14); color:#fff; cursor:pointer; white-space:nowrap;" title="Master Setup खोलें">⚙️ Master Setup</button>`;
-      }
-      const fuels = state.fuelTypes || [];
-      const posOpts = `<option value="0">सबसे ऊपर (Before ${escAttr(fuels[0] ? fuels[0].key : 'First')})</option>` +
-        fuels.map((f, i) => `<option value="${i + 1}" ${i === fuels.length - 1 ? 'selected' : ''}>${escAttr(f.key)} के बाद (After ${escAttr(f.name)})</option>`).join('');
-      document.getElementById('modalHeading').textContent = '⛽ नया Fuel / Product Type जोड़ें';
-      document.getElementById('modalContent').innerHTML = `
-        <div style="display:flex; flex-direction:column; gap:10px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px;">
-          <div>
-            <label style="font-weight:800; font-size:12px; color:#334155; display:block; margin-bottom:4px;">Short Code (जैसे Power HSD, XP95, CNG):</label>
-            <input type="text" id="qfKeyInp" placeholder="e.g. Power HSD" style="width:100%; padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px; font-weight:700;" />
-          </div>
-          <div>
-            <label style="font-weight:800; font-size:12px; color:#334155; display:block; margin-bottom:4px;">Full Display Name (जैसे Power HSD Diesel):</label>
-            <input type="text" id="qfNameInp" placeholder="e.g. Power HSD (Diesel)" style="width:100%; padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px; font-weight:700;" />
-          </div>
-          <div style="display:grid; grid-template-columns:120px 1fr; gap:8px;">
-            <div>
-              <label style="font-weight:800; font-size:12px; color:#334155; display:block; margin-bottom:4px;">Rate (₹/L):</label>
-              <input type="number" step="0.01" id="qfRateInp" value="100" style="width:100%; padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px; font-weight:700; text-align:center;" />
-            </div>
-            <div>
-              <label style="font-weight:800; font-size:12px; color:#334155; display:block; margin-bottom:4px;">कहाँ जोड़ें (Position):</label>
-              <select id="qfPosSel" style="width:100%; padding:7px 10px; border:1px solid #2563eb; border-radius:6px; font-weight:700; background:#fff;">${posOpts}</select>
-            </div>
-          </div>
-        </div>
-        <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:4px; border-top:1px solid #e5e7eb;">
-          <button type="button" class="btn btn-light" onclick="closeModal()">Cancel</button>
-          <button type="button" class="btn btn-save" onclick="confirmQuickAddFuel()">✅ Save Fuel Type</button>
-        </div>
-      `;
-      document.getElementById('modalWrap').classList.add('show');
-      applyLanguageToDom();
-      setTimeout(() => { document.getElementById('qfKeyInp')?.focus(); }, 30);
-    }
-    function confirmQuickAddFuel() {
-      const keyInp = document.getElementById('qfKeyInp');
-      const nameInp = document.getElementById('qfNameInp');
-      const rateInp = document.getElementById('qfRateInp');
-      const posSel = document.getElementById('qfPosSel');
-      const cleanKey = (keyInp && keyInp.value ? keyInp.value : '').trim();
-      if (!cleanKey) { showToast('कृपया Short Code लिखें!', true); return; }
-      if ((state.fuelTypes || []).some(f => f.key.toLowerCase() === cleanKey.toLowerCase())) {
-        showToast('यह Fuel Type पहले से मौजूद है!', true);
-        return;
-      }
-      const dispName = (nameInp && nameInp.value ? nameInp.value : '').trim() || cleanKey;
-      const rateVal = parseFloat(rateInp ? rateInp.value : '100') || 0;
-      const pos = Math.max(0, Math.min((state.fuelTypes || []).length, parseInt(posSel ? posSel.value : '0', 10) || 0));
-      pushUndoSnapshot();
-      state.fuelTypes.splice(pos, 0, { key: cleanKey, name: dispName, icon: '⛽', rate: rateVal });
-      state.rates[cleanKey] = rateVal;
-      state.nozzles[cleanKey] = [{ id: cleanKey + Date.now(), name: `${cleanKey}-1`, point: 1, dsm: getDsmForPoint(1), open: 0, close: 0, test: 0 }];
-      persistOnly();
-      closeModal();
-      showToast(`✅ "${dispName}" जुड़ गया!`);
     }
     function addFuelType() {
       if (!ensureWritable()) return;
@@ -5289,12 +5431,15 @@
       setTimeout(() => {
         const inp = document.getElementById('oilUnitCustomInp');
         if (inp) { inp.focus(); inp.select(); }
+        if (window._oilUnitOnOut) document.removeEventListener('mousedown', window._oilUnitOnOut);
         const onOut = (ev) => {
           if (!pop.contains(ev.target) && ev.target !== anchorEl && !anchorEl.contains(ev.target)) {
             closeOilUnitPopover();
             document.removeEventListener('mousedown', onOut);
+            window._oilUnitOnOut = null;
           }
         };
+        window._oilUnitOnOut = onOut;
         document.addEventListener('mousedown', onOut);
       }, 20);
     }
@@ -5495,7 +5640,9 @@
     function setDsmUnit(unit) { pushUndoSnapshot(); state.dsmProductUnit = unit; persistOnly(); }
 
     /* Unlimited Real-Time Calendar + Computer File Tracking */
-    function openCalendarModal(selectedDate = null) {
+    let _calSelectedMonth = '';
+    const _CAL_MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    function openCalendarModal(selectedDate = null, monthFilter = null) {
       const today = getTodayISO();
       const hist = getHistoryList();
       const fileMetas = getFileMetaList();
@@ -5505,17 +5652,42 @@
         ...hist.map(h => h.date).filter(d => d && d <= today),
         ...fileMetas.map(f => f.date).filter(d => d && d <= today)
       ]);
-      const recordedDates = Array.from(allDatesSet).sort().reverse();
+      const allDates = Array.from(allDatesSet).sort().reverse();
       const targetDate = (selectedDate && selectedDate <= today) ? selectedDate : today;
+
+      if (monthFilter !== null) {
+        _calSelectedMonth = monthFilter;
+      } else if (!_calSelectedMonth) {
+        _calSelectedMonth = targetDate.slice(0, 7);
+      }
+
+      const monthSet = new Set(allDates.map(d => d.slice(0, 7)));
+      monthSet.add(today.slice(0, 7));
+      const monthsList = Array.from(monthSet).sort().reverse();
+
+      const monthChipsHtml = [
+        `<button type="button" class="cal-date-chip ${_calSelectedMonth === 'ALL' ? 'active' : ''}" onclick="openCalendarModal('${targetDate}', 'ALL')">All (${allDates.length})</button>`,
+        ...monthsList.map(ym => {
+          const [y, m] = ym.split('-');
+          const mLabel = `${_CAL_MONTH_NAMES[(parseInt(m, 10) || 1) - 1]} ${y}`;
+          const mCnt = allDates.filter(d => d.startsWith(ym)).length;
+          return `<button type="button" class="cal-date-chip ${_calSelectedMonth === ym ? 'active' : ''}" onclick="openCalendarModal('${targetDate}', '${ym}')">${mLabel} (${mCnt})</button>`;
+        })
+      ].join('');
+
+      const recordedDates = (_calSelectedMonth && _calSelectedMonth !== 'ALL')
+        ? allDates.filter(d => d.startsWith(_calSelectedMonth))
+        : allDates;
+
       document.getElementById('modalHeading').textContent = '📅 Real-Time Calendar & Saved Computer Files';
       const _hdrEx = document.getElementById('modalHeaderExtra'); if (_hdrEx) _hdrEx.innerHTML = '';
 
-      const dateChipsHtml = recordedDates.map(d => {
+      const dateChipsHtml = (recordedDates.length ? recordedDates : [targetDate]).map(d => {
         const count = hist.filter(h => h.date === d).length;
         const fCount = fileMetas.filter(f => f.date === d).length;
         const badge = count || fCount ? ` (${count || fCount})` : '';
         const label = d === today ? `${formatDateDMY(d)} • Today${badge}` : `${formatDateDMY(d)}${badge}`;
-        return `<button type="button" class="cal-date-chip ${d === targetDate ? 'active' : ''}" onclick="openCalendarModal('${d}')">${label}</button>`;
+        return `<button type="button" class="cal-date-chip ${d === targetDate ? 'active' : ''}" onclick="openCalendarModal('${d}', '${_calSelectedMonth}')">${label}</button>`;
       }).join('');
 
       const matches = hist.filter(h => h.date === targetDate);
@@ -5559,6 +5731,8 @@
           </div>
         </div>
         <div>
+          <div style="font-weight:800; font-size:11.5px; color:#475569; margin-bottom:5px;">Month Filter:</div>
+          <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:9px; padding-bottom:8px; border-bottom:1px dashed #cbd5e1;">${monthChipsHtml}</div>
           <div style="font-weight:700; font-size:12px; color:#374151; margin-bottom:6px;">Recorded Entry Dates:</div>
           <div class="chip-wrap">${dateChipsHtml}</div>
         </div>
@@ -5607,7 +5781,7 @@
         const hist = getHistoryList();
         if (origIdx >= 0 && hist[origIdx]) {
           hist.splice(origIdx, 1);
-          localStorage.setItem(HISTORY_KEY, JSON.stringify(hist));
+          safeSetStorage(HISTORY_KEY, JSON.stringify(hist));
         }
         openCalendarModal(targetDate);
       }, 'Delete');
@@ -5759,11 +5933,14 @@
             activeFileHandle = handle;
             activeFileName = handle.name;
             persistOnly();
+            renderAll();
             closeModal();
             showToast(`📂 Loaded from file: ${handle.name}`);
             return;
           }
-        } catch (err) {}
+        } catch (err) {
+          showToast('⚠️ फ़ाइल पढ़ने में ग़लती — ख़राब या ग़लत JSON फ़ाइल', true);
+        }
       }
       showToast(h.fileName ? `📂 कृपया फ़ाइल खोलें: ${h.fileName}` : '📂 कृपया कंप्यूटर से JSON फ़ाइल चुनें', true);
       openFilePickerFromComputer();
@@ -5773,7 +5950,7 @@
       showConfirmModal('Are you sure you want to delete this saved shift from history?', () => {
         const hist = getHistoryList();
         hist.splice(idx, 1);
-        localStorage.setItem(HISTORY_KEY, JSON.stringify(hist));
+        safeSetStorage(HISTORY_KEY, JSON.stringify(hist));
         openHistoryModal();
       }, 'Delete');
     }
@@ -5799,6 +5976,8 @@
           return;
         } catch (err) {
           if (err && err.name === 'AbortError') return;
+          showToast('⚠️ फ़ाइल खोलने में ग़लती — कृपया सही JSON फ़ाइल चुनें', true);
+          return;
         }
       }
       document.getElementById('importFile').click();
@@ -5965,23 +6144,63 @@
       }
       updateSlimStickyBar();
     }
+    let _slimBreakupOpen = true;
+    function toggleSlimBreakupStrip() {
+      _slimBreakupOpen = !_slimBreakupOpen;
+      const strip = document.getElementById('slimBreakupStrip');
+      const caret = document.getElementById('slimTotalCaret');
+      if (strip) strip.classList.toggle('collapsed', !_slimBreakupOpen);
+      if (caret) caret.textContent = _slimBreakupOpen ? '▲' : '▼';
+      updateSlimStickyBar();
+    }
+    let _lastScrollYForReveal = 0;
     function updateSlimStickyBar() {
       const bar = document.getElementById('slimStickyBar');
+      const strip = document.getElementById('slimBreakupStrip');
+      const mainWrap = document.getElementById('mainWrap');
       if (!bar) return;
       if (typeof masterViewOpen !== 'undefined' && masterViewOpen) {
         bar.classList.remove('show');
+        if (strip) strip.style.display = 'none';
         document.documentElement.style.setProperty('--slim-h', '0px');
+        if (mainWrap) mainWrap.style.paddingTop = '';
         return;
       }
-      const nav = document.getElementById('navTabsBar');
-      const tb = document.querySelector('.topbar');
-      const topH = tb ? tb.offsetHeight : 46;
-      const shouldShow = nav ? (nav.getBoundingClientRect().bottom <= topH + 2) : (window.scrollY > 140);
-      bar.classList.toggle('show', shouldShow);
-      document.documentElement.style.setProperty('--slim-h', shouldShow ? (bar.offsetHeight + 'px') : '0px');
+      bar.classList.add('show');
+      const tabH = bar.offsetHeight || 40;
+      document.documentElement.style.setProperty('--slim-tab-h', tabH + 'px');
+      let totalStickyH = tabH;
+      if (strip) {
+        strip.style.display = _slimBreakupOpen ? 'flex' : 'none';
+        if (_slimBreakupOpen) totalStickyH += (strip.offsetHeight || 30);
+      }
+      document.documentElement.style.setProperty('--slim-h', totalStickyH + 'px');
+      if (mainWrap) mainWrap.style.paddingTop = (totalStickyH + 10) + 'px';
+      const dBtn = document.getElementById('slim-tab-dsm');
+      const pBtn = document.getElementById('slim-tab-partydep');
+      if (dBtn && pBtn && typeof activeTab !== 'undefined' && activeTab === 'dsm') {
+        dBtn.classList.toggle('active', dsmSubTab !== 'party');
+        pBtn.classList.toggle('active', dsmSubTab === 'party');
+      } else if (pBtn) {
+        pBtn.classList.remove('active');
+      }
+      const metaStrip = document.querySelector('.meta-strip');
+      if (metaStrip) {
+        const pdc = document.getElementById('pastDateControls');
+        const showPastBar = !!(pdc && pdc.style.display && pdc.style.display !== 'none');
+        metaStrip.style.display = showPastBar ? '' : 'none';
+        metaStrip.classList.remove('meta-fixed-reveal', 'meta-hidden');
+      }
     }
-    window.addEventListener('resize', updateTopbarHeightVar);
-    window.addEventListener('scroll', updateSlimStickyBar, { passive: true });
+    window.addEventListener('resize', () => { updateTopbarHeightVar(); updateSlimStickyBar(); });
+    let _slimScrollRaf = 0;
+    window.addEventListener('scroll', () => {
+      if (_slimScrollRaf) return;
+      _slimScrollRaf = requestAnimationFrame(() => {
+        _slimScrollRaf = 0;
+        updateSlimStickyBar();
+      });
+    }, { passive: true });
 
     function renderAll() {
       updateTopbarHeightVar();
@@ -5994,24 +6213,22 @@
       const targetDate = viewingDate || bizDate;
       state.meta.date = targetDate;
 
-      const pName = state.meta.pumpName || 'Pump Ledger';
-      const dCode = state.meta.dealerCode ? ` (${state.meta.dealerCode})` : '';
-      const htEl = document.getElementById('headerTitle');
-      if (htEl) htEl.textContent = pName + dCode;
-
       const dateInp = document.getElementById('shiftDate');
       dateInp.value = targetDate;
       dateInp.removeAttribute('min');
       dateInp.max = maxD;
       const dispEl = document.getElementById('shiftDateDisplay');
-      if (dispEl) dispEl.textContent = formatDateDMY(targetDate);
+      if (dispEl) dispEl.textContent = formatDateWithWeekdayShort(targetDate);
 
       const realToday = getTodayISO();
       const lbl = document.getElementById('shiftDateLabel');
       const pastCtrls = document.getElementById('pastDateControls');
       const pastBadge = document.getElementById('pastModeBadge');
       const editBtn = document.getElementById('btnEditPastDate');
-      if (targetDate !== bizDate && targetDate < realToday) {
+      const _isPastView = (targetDate !== bizDate && targetDate < realToday);
+      const _dwEl = document.getElementById('slimDateWrap');
+      if (_dwEl) _dwEl.classList.toggle('past-date', _isPastView);
+      if (_isPastView) {
         if (lbl) lbl.textContent = 'Viewing Date:';
         if (pastCtrls) pastCtrls.style.display = 'inline-flex';
         if (pastBadge) {
@@ -6022,20 +6239,32 @@
         const propBtn = document.getElementById('btnPropagateReadings');
         if (propBtn) propBtn.style.display = isPastReadOnly ? 'none' : 'inline-flex';
       } else {
-        if (lbl) lbl.textContent = 'Date (Today Only):';
         if (pastCtrls) pastCtrls.style.display = 'none';
       }
 
       renderShiftDropdown();
-      document.getElementById('shiftManager').value = state.meta.manager || '';
+      const _mgrEl = document.getElementById('shiftManager');
+      if (_mgrEl) _mgrEl.value = state.meta.manager || '';
       const dPumpEl = document.getElementById('drawerPumpName');
       if (dPumpEl) dPumpEl.textContent = (state.meta && state.meta.pumpName) ? `⛽ ${state.meta.pumpName}` : '';
       renderCards();
       renderTab();
       updateUndoRedo();
       applyLanguageToDom();
+      updateSlimStickyBar();
     }
 
+    document.addEventListener('focusin', (e) => {
+      if (window.innerWidth > 900) return;
+      const el = e.target;
+      if (!el || !['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName)) return;
+      if (!el.closest('#mainWrap')) return;
+      setTimeout(() => {
+        if (document.activeElement === el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 260);
+    }, { passive: true });
     window.addEventListener('focus', () => {
       const wrap = document.getElementById('modalWrap');
       if (wrap && !wrap.classList.contains('show')) wrap.style.pointerEvents = '';
@@ -6116,7 +6345,7 @@
       const rowsHtml = rows.map(r => `
         <div class="parcha-stock-row" style="display:grid; grid-template-columns:1fr 140px 36px; gap:8px; align-items:center;">
           <input type="text" class="ps-name" value="${escAttr(r.name)}" placeholder="Tank / Fuel (e.g. MS, HSD1)" style="padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px; font-weight:700; font-size:13px;" />
-          <input type="number" step="0.01" class="ps-qty" value="${escAttr(r.qty)}" placeholder="0" style="padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px; font-weight:700; font-size:13px; text-align:right;" />
+          <input type="number" min="0" step="0.01" class="ps-qty" value="${escAttr(r.qty)}" placeholder="0" style="padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px; font-weight:700; font-size:13px; text-align:right;" />
           <button type="button" class="btn-del" onclick="deleteParchaStockRow(this)" style="height:34px;">🗑️</button>
         </div>
       `).join('');
@@ -6154,7 +6383,7 @@
       div.style.cssText = 'display:grid; grid-template-columns:1fr 140px 36px; gap:8px; align-items:center;';
       div.innerHTML = `
         <input type="text" class="ps-name" value="" placeholder="Tank / Fuel Name" style="padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px; font-weight:700; font-size:13px;" />
-        <input type="number" step="0.01" class="ps-qty" value="" placeholder="0" style="padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px; font-weight:700; font-size:13px; text-align:right;" />
+        <input type="number" min="0" step="0.01" class="ps-qty" value="" placeholder="0" style="padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px; font-weight:700; font-size:13px; text-align:right;" />
         <button type="button" class="btn-del" onclick="deleteParchaStockRow(this)" style="height:34px;">🗑️</button>
       `;
       wrap.appendChild(div);
@@ -6163,8 +6392,8 @@
     function deleteParchaStockRow(btn) {
       const row = btn && btn.parentElement;
       if (!row) return;
-      const nm = (row.querySelector('.ps-name') && row.querySelector('.ps-name').value || '').trim();
-      const qt = (row.querySelector('.ps-qty') && row.querySelector('.ps-qty').value || '').trim();
+      const nm = (row.querySelector('.ps-name')?.value || '').trim();
+      const qt = (row.querySelector('.ps-qty')?.value || '').trim();
       if (!nm && (!qt || parseFloat(qt) === 0)) { row.remove(); return; }
       showConfirmModal('Are you sure you want to delete "' + (nm || qt) + '"?', () => { row.remove(); }, 'Delete');
     }
@@ -6174,8 +6403,8 @@
       const collected = [];
       if (wrap) {
         wrap.querySelectorAll('.parcha-stock-row').forEach(row => {
-          const name = (row.querySelector('.ps-name').value || '').trim();
-          const qty = (row.querySelector('.ps-qty').value || '').trim();
+          const name = (row.querySelector('.ps-name')?.value || '').trim();
+          const qty = (row.querySelector('.ps-qty')?.value || '').trim();
           if (name) collected.push({ name, qty });
         });
       }
@@ -7665,7 +7894,7 @@
           if (document.activeElement !== qEl) qEl.value = readMode ? fmtQty(q) : (q > 0 ? q : '');
         }
         const aEl = document.getElementById(`poAmt_${rowIdx}`);
-        if (aEl && document.activeElement !== aEl) aEl.value = amt > 0 ? amt.toFixed(2) : '';
+        if (aEl && document.activeElement !== aEl) aEl.value = (Number(amt) || 0) > 0 ? (Number(amt) || 0).toFixed(2) : '';
         const trEl = document.getElementById(`poRow_${rowIdx}`);
         if (trEl) {
           const actNow = (hasClose || q > 0 || amt > 0);
@@ -7884,11 +8113,11 @@
                 return `
                   <tr id="poRow_${i}" data-po-name="${escAttr((r.name || '') + ' ' + (r.packSize || ''))}" data-po-active="${isRowActive ? '1' : '0'}" style="${isRowActive ? 'background:#f0fdf4;' : ''}">
                     <td style="padding:5px 7px; min-width:170px;">${nameCell}</td>
-                    <td style="padding:4px; width:74px;"><input type="number" step="0.01" data-allow-empty="1" id="poOpen_${i}" placeholder="—" style="width:100%; text-align:center; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700;" value="${hasOpen ? r.open : ''}" oninput="updatePoField(${i}, 'open', this.value)" /></td>
-                    <td style="padding:4px; width:74px;"><input type="number" step="0.01" data-allow-empty="1" id="poClose_${i}" placeholder="—" style="width:100%; text-align:center; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700;" value="${hasClose ? r.close : ''}" oninput="updatePoField(${i}, 'close', this.value)" /></td>
-                    <td style="padding:4px; width:70px;"><input type="number" step="0.01" data-allow-empty="1" id="poQty_${i}" placeholder="0" ${readMode ? 'readonly style="width:100%; text-align:center; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:800; color:#475569; background:#f1f5f9; cursor:not-allowed;" value="' + fmtQty(q) + '"' : 'style="width:100%; text-align:center; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:800; color:#0369a1; background:#fff;" value="' + (q > 0 ? q : '') + '"'} oninput="updatePoField(${i}, 'qty', this.value, true)" onchange="updatePoField(${i}, 'qty', this.value, false)" onblur="updatePoField(${i}, 'qty', this.value, false)" /></td>
-                    <td style="padding:4px; width:72px;"><input type="number" step="0.01" id="poRate_${i}" style="width:100%; text-align:center; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700;" value="${parseFloat(r.rate) || 0}" oninput="updatePoField(${i}, 'rate', this.value)" /></td>
-                    <td style="padding:4px; width:88px;"><input type="number" step="0.01" id="poAmt_${i}" placeholder="0.00" style="width:100%; text-align:right; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700;" value="${amt > 0 ? amt.toFixed(2) : ''}" oninput="updatePoField(${i}, 'amt', this.value)" /></td>
+                    <td style="padding:4px; width:74px;"><input type="number" min="0" step="0.01" data-allow-empty="1" id="poOpen_${i}" placeholder="—" style="width:100%; text-align:center; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700;" value="${hasOpen ? r.open : ''}" oninput="updatePoField(${i}, 'open', this.value)" /></td>
+                    <td style="padding:4px; width:74px;"><input type="number" min="0" step="0.01" data-allow-empty="1" id="poClose_${i}" placeholder="—" style="width:100%; text-align:center; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700;" value="${hasClose ? r.close : ''}" oninput="updatePoField(${i}, 'close', this.value)" /></td>
+                    <td style="padding:4px; width:70px;"><input type="number" min="0" step="0.01" data-allow-empty="1" id="poQty_${i}" placeholder="0" ${readMode ? 'readonly style="width:100%; text-align:center; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:800; color:#475569; background:#f1f5f9; cursor:not-allowed;" value="' + fmtQty(q) + '"' : 'style="width:100%; text-align:center; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:800; color:#0369a1; background:#fff;" value="' + (q > 0 ? q : '') + '"'} oninput="updatePoField(${i}, 'qty', this.value, true)" onchange="updatePoField(${i}, 'qty', this.value, false)" onblur="updatePoField(${i}, 'qty', this.value, false)" /></td>
+                    <td style="padding:4px; width:72px;"><input type="number" min="0" step="0.01" id="poRate_${i}" style="width:100%; text-align:center; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700;" value="${parseFloat(r.rate) || 0}" oninput="updatePoField(${i}, 'rate', this.value)" /></td>
+                    <td style="padding:4px; width:88px;"><input type="number" min="0" step="0.01" id="poAmt_${i}" placeholder="0.00" style="width:100%; text-align:right; padding:4px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700;" value="${amt > 0 ? amt.toFixed(2) : ''}" oninput="updatePoField(${i}, 'amt', this.value)" /></td>
                   </tr>
                 `;
               }).join('')
@@ -8248,17 +8477,17 @@
               <tr>
                 <td class="col-sn">${i + 1}</td>
                 <td><input type="text" value="${escAttr(name)}" onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="renameMasterListRow('${cfg.key}', ${i}, this.value)" /></td>
-                <td class="col-del"><button type="button" class="btn-del" onclick="deleteMasterListRow('${cfg.key}', ${i})">🗑️</button></td>
+                <td class="col-del"><button type="button" class="btn-del" onclick="deleteMasterListRow('${escAttr(cfg.key).replace(/'/g, "\\'")}', ${i})">🗑️</button></td>
               </tr>
             `).join('')
           : `<tr><td colspan="3" style="text-align:center; padding:14px; color:#6b7280;">लिस्ट खाली है — ऊपर से नया नाम जोड़ें।</td></tr>`;
 
         bodyHtml = `
           <div style="display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap; align-items:center;">
-            <input type="text" id="mlNewItemInput" placeholder="${cfg.placeholder}" autocomplete="off" style="flex:1; min-width:190px; padding:6px 10px; border:1px solid #cbd5e1; border-radius:6px; font-weight:700; font-size:13px;" oninput="renderMasterListDupSuggest('${cfg.key}', this.value)" onkeydown="if(event.key==='Enter'){ event.preventDefault(); addMasterListRow('${cfg.key}'); }" />
-            <button type="button" class="btn btn-sm btn-new" onclick="addMasterListRow('${cfg.key}')">+ Add</button>
-            <button type="button" class="btn btn-sm btn-light" title="Sort A to Z / Z to A" onclick="sortMasterList('${cfg.key}', 'alpha')">${mlAlphaAsc ? '🔤 A–Z' : '🔤 Z–A'}</button>
-            <button type="button" class="btn btn-sm btn-light" title="Reverse / Serial Order 1–9" onclick="sortMasterList('${cfg.key}', 'num')">${mlNumAsc ? '🔢 1–9' : '🔢 9–1'}</button>
+            <input type="text" id="mlNewItemInput" placeholder="${cfg.placeholder}" autocomplete="off" style="flex:1; min-width:190px; padding:6px 10px; border:1px solid #cbd5e1; border-radius:6px; font-weight:700; font-size:13px;" oninput="renderMasterListDupSuggest('${cfg.key}', this.value)" onkeydown="if(event.key==='Enter'){ event.preventDefault(); addMasterListRow('${escAttr(cfg.key).replace(/'/g, "\\'")}'); }" />
+            <button type="button" class="btn btn-sm btn-new" onclick="addMasterListRow('${escAttr(cfg.key).replace(/'/g, "\\'")}')">+ Add</button>
+            <button type="button" class="btn btn-sm btn-light" title="Sort A to Z / Z to A" onclick="sortMasterList('${escAttr(cfg.key).replace(/'/g, "\\'")}', 'alpha')">${mlAlphaAsc ? '🔤 A–Z' : '🔤 Z–A'}</button>
+            <button type="button" class="btn btn-sm btn-light" title="Reverse / Serial Order 1–9" onclick="sortMasterList('${escAttr(cfg.key).replace(/'/g, "\\'")}', 'num')">${mlNumAsc ? '🔢 1–9' : '🔢 9–1'}</button>
           </div>
           <div id="mlDupSuggestBox" style="display:none; margin-bottom:8px; padding:6px 9px; border-radius:6px; background:#fffbeb; border:1px solid #fcd34d; font-size:12px;"></div>
           <div class="table-wrap">
@@ -8800,10 +9029,10 @@
           <div style="font-size:11px; font-weight:800; color:#1e3a8a;">नया Oil जोड़ें:</div>
           <div style="display:flex; gap:4px;">
             <input type="text" id="oilPopFormName" value="${escAttr(searchVal)}" placeholder="Oil Name" style="flex:1; min-width:0; padding:4px 6px; border:1px solid #cbd5e1; border-radius:4px; font-size:12px; font-weight:700;" />
-            <input type="number" step="0.01" id="oilPopFormRate" placeholder="Rate ₹" style="width:70px; padding:4px 6px; border:1px solid #cbd5e1; border-radius:4px; font-size:12px; font-weight:700; text-align:center;" />
+            <input type="number" min="0" step="0.01" id="oilPopFormRate" placeholder="Rate ₹" style="width:70px; padding:4px 6px; border:1px solid #cbd5e1; border-radius:4px; font-size:12px; font-weight:700; text-align:center;" />
           </div>
           <div style="display:flex; justify-content:flex-end; gap:4px;">
-            <button type="button" class="btn btn-sm btn-light" style="padding:2px 7px; font-size:11px;" onclick="document.getElementById('oilPopoverFormBox').style.display='none'">Cancel</button>
+            <button type="button" class="btn btn-sm btn-light" style="padding:2px 7px; font-size:11px;" onclick="const b=document.getElementById('oilPopoverFormBox'); if(b) b.style.display='none';">Cancel</button>
             <button type="button" class="btn btn-sm btn-save" style="padding:2px 8px; font-size:11px;" onclick="saveOilPopoverNew()">Save</button>
           </div>
         `;
@@ -8835,10 +9064,10 @@
         <div style="font-size:11px; font-weight:800; color:#92400e;">Oil एडिट करें:</div>
         <div style="display:flex; gap:4px;">
           <input type="text" id="oilPopEditName" value="${escAttr(om.name)}" placeholder="Oil Name" style="flex:1; min-width:0; padding:4px 6px; border:1px solid #cbd5e1; border-radius:4px; font-size:12px; font-weight:700;" />
-          <input type="number" step="0.01" id="oilPopEditRate" value="${parseFloat(om.rate) || 0}" placeholder="Rate ₹" style="width:70px; padding:4px 6px; border:1px solid #cbd5e1; border-radius:4px; font-size:12px; font-weight:700; text-align:center;" />
+          <input type="number" min="0" step="0.01" id="oilPopEditRate" value="${parseFloat(om.rate) || 0}" placeholder="Rate ₹" style="width:70px; padding:4px 6px; border:1px solid #cbd5e1; border-radius:4px; font-size:12px; font-weight:700; text-align:center;" />
         </div>
         <div style="display:flex; justify-content:flex-end; gap:4px;">
-          <button type="button" class="btn btn-sm btn-light" style="padding:2px 7px; font-size:11px;" onclick="document.getElementById('oilPopoverFormBox').style.display='none'">Cancel</button>
+          <button type="button" class="btn btn-sm btn-light" style="padding:2px 7px; font-size:11px;" onclick="const b=document.getElementById('oilPopoverFormBox'); if(b) b.style.display='none';">Cancel</button>
           <button type="button" class="btn btn-sm btn-save" style="padding:2px 8px; font-size:11px;" onclick="saveOilPopoverEdit(${omIdx})">Update</button>
         </div>
       `;
@@ -8911,7 +9140,7 @@
     }
     function setAppLang(lang) {
       const clean = lang === 'en' ? 'en' : 'hi';
-      try { localStorage.setItem(LANG_KEY, clean); } catch (e) {}
+      safeSetStorage(LANG_KEY, clean);
       if (masterViewOpen) renderMasterFullPage();
       else renderAll();
       applyLanguageToDom();
@@ -9037,10 +9266,6 @@
       walk(document.getElementById('nozzleDsmPopover'));
     }
 
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') { hideExpSuggestPopover(); hideOilSuggestPopover(); hideNozzlePointPopover(); hideNozzleDsmPopover(); hidePartyMetaPopover(); }
-    });
-
     /* Party Deposit Search + + Add Popover (Party Name & Payment Mode) */
     let partyMetaPopState = null;
     function ensurePartyMetaPopover() {
@@ -9076,7 +9301,21 @@
       const q = String(query || '').trim().toLowerCase();
       const row = (state.partyRows || [])[idx] || {};
       const curVal = type === 'party' ? (row.party || '') : ((row.mode === 'Other' && row.customMode) ? row.customMode : (row.mode || ''));
-      const filtered = list.filter(x => !q || String(x).toLowerCase().includes(q));
+      const _usageFreq = {};
+      (state.partyRows || []).forEach(pr => {
+        const v = String(type === 'party' ? (pr.party || '') : ((pr.mode === 'Other' && pr.customMode) ? pr.customMode : (pr.mode || ''))).trim();
+        if (v) _usageFreq[v] = (_usageFreq[v] || 0) + 3;
+      });
+      getHistoryList().slice(0, 60).forEach(h => {
+        ((h.snapshot && h.snapshot.partyRows) || []).forEach(pr => {
+          const v = String(type === 'party' ? (pr.party || '') : ((pr.mode === 'Other' && pr.customMode) ? pr.customMode : (pr.mode || ''))).trim();
+          if (v) _usageFreq[v] = (_usageFreq[v] || 0) + 1;
+        });
+      });
+      const filtered = list
+        .filter(x => !q || String(x).toLowerCase().includes(q))
+        .slice()
+        .sort((a, b) => ((_usageFreq[b] || 0) - (_usageFreq[a] || 0)));
       const clearBtn = (type === 'party' && !q)
         ? `<button type="button" class="exp-suggest-item" style="color:#6b7280;" onclick="pickPartyMetaItem('')"><span>-- Select Party --</span></button>`
         : '';
@@ -9226,9 +9465,66 @@
     }, { passive: true, capture: true });
 
     // Excel-style 4-way Arrow Key navigation inside ledger tables
+    /* === Point 6: Same-Point Quick Jump (Ctrl+↓/↑ + Smart Enter + 1-click ⤵) === */
+    function jumpSamePointNozzle(ptNum, curFuel, curIdx, dir, field) {
+      const targetPt = parseInt(ptNum, 10) || 0;
+      if (!targetPt) return;
+      const f = field || 'close';
+      const all = Array.from(document.querySelectorAll(`input[data-pt="${targetPt}"][data-field="${f}"]`));
+      if (all.length < 2) {
+        if (typeof showToast === 'function') showToast(`Point ${targetPt} का कोई और नोज़ल नहीं है।`, true);
+        return;
+      }
+      const cIdx = all.findIndex(el => el.dataset.fuel === String(curFuel) && parseInt(el.dataset.ridx, 10) === parseInt(curIdx, 10));
+      const nextIdx = cIdx === -1 ? 0 : (cIdx + (dir >= 0 ? 1 : -1) + all.length) % all.length;
+      const target = all[nextIdx];
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => { target.focus(); target.select && target.select(); }, 40);
+      }
+    }
+
+    /* === Unified Bubble-Phase Keyboard Handler (Ctrl+S, Escape, Ctrl+Arrows, Enter, Table Arrows) === */
     document.addEventListener('keydown', (e) => {
-      if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+      // 1. Ctrl+S / Cmd+S Save
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        manualSave();
+        return;
+      }
+      // 2. Escape closes all floating popovers
+      if (e.key === 'Escape') {
+        hideExpSuggestPopover(); hideOilSuggestPopover(); hideNozzlePointPopover(); hideNozzleDsmPopover(); hidePartyMetaPopover();
+        return;
+      }
       const el = e.target;
+      // 3. Ctrl+ArrowDown / Ctrl+ArrowUp Same-Point nozzle jump (runs before table arrows so both never collide)
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'ArrowDown' || e.key === 'ArrowUp') && el && el.dataset && el.dataset.pt && el.dataset.field) {
+        e.preventDefault();
+        jumpSamePointNozzle(el.dataset.pt, el.dataset.fuel, el.dataset.ridx, e.key === 'ArrowDown' ? 1 : -1, el.dataset.field);
+        return;
+      }
+      // 4. Smart Enter (open -> close -> next row close)
+      if (e.key === 'Enter' && el && el.dataset && el.dataset.pt && el.dataset.field && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const f = el.dataset.field;
+        if (f === 'open') {
+          e.preventDefault();
+          const closeEl = document.querySelector(`input[data-fuel="${CSS.escape(el.dataset.fuel)}"][data-ridx="${el.dataset.ridx}"][data-field="close"]`);
+          if (closeEl) { closeEl.focus(); closeEl.select && closeEl.select(); }
+        } else if (f === 'close') {
+          e.preventDefault();
+          const allClose = Array.from(document.querySelectorAll('input[data-field="close"]'));
+          const pos = allClose.indexOf(el);
+          if (pos !== -1 && allClose[pos + 1]) {
+            allClose[pos + 1].scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setTimeout(() => { allClose[pos + 1].focus(); allClose[pos + 1].select && allClose[pos + 1].select(); }, 30);
+          }
+        }
+        return;
+      }
+      // 5. Plain Arrow keys (skip when Ctrl/Meta/Alt held)
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
       if (!el || !el.closest) return;
       // Support 4-way Arrow Keys inside Stock Entry Modal (.parcha-stock-row)
       const stockRow = el.closest('.parcha-stock-row');
@@ -9282,7 +9578,6 @@
       const getRowControls = (row) => Array.from(row.querySelectorAll('input, select, button')).filter(isFocusable);
 
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-        // For text inputs, allow normal cursor movement unless at the start/end
         if (el.tagName === 'INPUT' && el.type !== 'number' && typeof el.selectionStart === 'number') {
           if (e.key === 'ArrowLeft' && el.selectionStart > 0) return;
           if (e.key === 'ArrowRight' && el.selectionStart < (el.value || '').length) return;
@@ -9323,6 +9618,30 @@
         }
       }
     });
+
+    /* === Point 1: Universal ArrowUp/ArrowDown/Enter inside ALL search/select popovers === */
+    document.addEventListener('keydown', (e) => {
+      if (!['ArrowDown', 'ArrowUp', 'Enter'].includes(e.key)) return;
+      const popIds = ['nozzleDsmPopover', 'partyMetaPopover', 'oilSuggestPopover', 'expSuggestPopover', 'nozzlePointPopover', 'oilUnitPopover'];
+      const openPop = popIds.map(id => document.getElementById(id)).find(el => el && (el.classList.contains('show') || el.offsetParent !== null));
+      if (!openPop) return;
+      const items = Array.from(openPop.querySelectorAll('button.exp-suggest-item, div[id$="ListWrap"] button, div[style*="overflow-y:auto"] button')).filter(b => b.offsetParent !== null && !b.disabled);
+      if (!items.length) return;
+      let curIdx = items.findIndex(b => b.classList.contains('pop-kb-active'));
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (curIdx !== -1) items[curIdx].classList.remove('pop-kb-active');
+        curIdx = e.key === 'ArrowDown'
+          ? (curIdx + 1) % items.length
+          : (curIdx <= 0 ? items.length - 1 : curIdx - 1);
+        items[curIdx].classList.add('pop-kb-active');
+        items[curIdx].scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'Enter' && curIdx !== -1) {
+        e.preventDefault();
+        e.stopPropagation();
+        items[curIdx].click();
+      }
+    }, true);
 
     updateRealTimeHeader();
     setInterval(updateRealTimeHeader, 1000);
@@ -9785,7 +10104,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   // 2. Monthly Consolidated Report (मासिक कंसोलिडेटेड रिपोर्ट)
   // ---------------------------------------------------------
   window.openMonthlyReportModal = function (monthStr) {
-    const defMonth = (typeof getActiveBusinessDate === 'function' ? getActiveBusinessDate() : new Date().toISOString().slice(0, 10)).slice(0, 7);
+    const defMonth = (typeof getActiveBusinessDate === 'function' ? getActiveBusinessDate() : (typeof getTodayISO === 'function' ? getTodayISO() : (() => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); })())).slice(0, 7);
     const month = monthStr || defMonth;
     const shifts = _getAllRealShifts().filter(x => x.date.startsWith(month));
 
@@ -9878,15 +10197,16 @@ window.addEventListener('DOMContentLoaded', async () => {
     };
     window._lastMonthlyCSV = () => {
       const rows = [['Fuel/Item', 'Gross Sale (L)', 'Testing (L)', 'Net Sale (L)', 'Amount (INR)']];
-      fKeys.forEach(k => { const f = fuelTotals[k]; rows.push([f.name, f.saleL.toFixed(2), f.testL.toFixed(2), f.netL.toFixed(2), f.amt.toFixed(2)]); });
-      rows.push(['Oil & Lubricants', '', '', '', oilAmt.toFixed(2)]);
-      rows.push(['GRAND TOTAL SALES', '', '', '', grandTotal.toFixed(2)]);
+      const _fx = (v) => (Number(v) || 0).toFixed(2);
+      fKeys.forEach(k => { const f = fuelTotals[k]; rows.push([f.name, _fx(f.saleL), _fx(f.testL), _fx(f.netL), _fx(f.amt)]); });
+      rows.push(['Oil & Lubricants', '', '', '', _fx(oilAmt)]);
+      rows.push(['GRAND TOTAL SALES', '', '', '', _fx(grandTotal)]);
       rows.push(['', '', '', '', '']);
-      rows.push(['Party Credit', '', '', '', totalPartyCredit.toFixed(2)]);
-      rows.push(['Party Cash Deposit', '', '', '', totalPartyCash.toFixed(2)]);
-      rows.push(['Party Digital/UPI/Bank', '', '', '', totalPartyDigital.toFixed(2)]);
-      rows.push(['Extra Cash', '', '', '', totalExtraCash.toFixed(2)]);
-      rows.push(['Total Expenses', '', '', '', totalExpenses.toFixed(2)]);
+      rows.push(['Party Credit', '', '', '', _fx(totalPartyCredit)]);
+      rows.push(['Party Cash Deposit', '', '', '', _fx(totalPartyCash)]);
+      rows.push(['Party Digital/UPI/Bank', '', '', '', _fx(totalPartyDigital)]);
+      rows.push(['Extra Cash', '', '', '', _fx(totalExtraCash)]);
+      rows.push(['Total Expenses', '', '', '', _fx(totalExpenses)]);
       _downloadCSV(`Monthly_Report_${month}.csv`, rows);
     };
 
@@ -9899,7 +10219,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   // 3. Expense Heads Summary (ख़र्चों की कैटेगरी)
   // ---------------------------------------------------------
   window.openExpenseHeadsModal = function (monthStr) {
-    const defMonth = (typeof getActiveBusinessDate === 'function' ? getActiveBusinessDate() : new Date().toISOString().slice(0, 10)).slice(0, 7);
+    const defMonth = (typeof getActiveBusinessDate === 'function' ? getActiveBusinessDate() : (typeof getTodayISO === 'function' ? getTodayISO() : (() => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); })())).slice(0, 7);
     const month = monthStr || defMonth;
     const shifts = _getAllRealShifts().filter(x => x.date.startsWith(month));
 
