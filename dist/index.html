@@ -3223,9 +3223,14 @@
           sumOil += (b.Oil_A || 0);
         }
 
-        const ptOpts = `<option value="">-- Pt --</option>` + pts.map(pt =>
-          `<option value="${pt.num}" ${parseInt(row.point, 10) === pt.num ? 'selected' : ''}>${pt.label}</option>`
-        ).join('');
+        // Keep this row's point visible, but hide points used by other DSM rows.
+        const usedByOtherRows = new Set((state.dsmRows || [])
+          .filter((r, i) => i !== idx)
+          .map(r => parseInt(r.point, 10)).filter(n => n > 0));
+        const currentPoint = parseInt(row.point, 10);
+        const ptOpts = `<option value="">-- Pt --</option>` + pts
+          .filter(pt => pt.num === currentPoint || !usedByOtherRows.has(pt.num))
+          .map(pt => `<option value="${pt.num}" ${currentPoint === pt.num ? 'selected' : ''}>${pt.label}</option>`).join('');
 
         const dsmOpts = `<option value="">-- Select DSM --</option>` + (state.dsmList || []).map(d =>
           `<option value="${escAttr(d)}" ${row.dsm === d ? 'selected' : ''}>${escAttr(d)}</option>`
