@@ -718,9 +718,17 @@
       vertical-align: top;
     }
 
+
+    /* Grand total stays in its original table position: green text only, no box. */
+    .dsm-grand-total-cell { color: #15803d !important; font-weight: 900 !important; white-space: nowrap; }
+    .dsm-grand-total-text { color: #15803d; font-weight: 900; white-space: nowrap; }
+
     /* DSM Report Footer Layout */
     .dsm-calc-stack {
-      margin-top: 5px;
+      margin: 5px auto 0;
+      width: 100%;
+      max-width: 170px;
+      box-sizing: border-box;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -759,38 +767,24 @@
       margin-right: 3px;
     }
     .dsm-sign-btn.minus { border-color: #fecaca; background: #fee2e2; color: #b91c1c; }
-    .dsm-mini-name {
-      position: absolute;
-      right: 100%;
-      margin-right: 6px;
-      width: 112px !important;
-      text-align: left;
-      padding: 4px 7px !important;
-      font-size: 12px !important;
-      font-weight: 600 !important;
-      background: #ffffff !important;
-    }
-    .dsm-minus-name {
-      position: absolute;
-      left: 100%;
-      right: auto;
-      margin-left: 6px;
-      margin-right: 0;
-      width: 112px !important;
-      text-align: left;
-      padding: 4px 7px !important;
-      font-size: 12px !important;
-      font-weight: 600 !important;
-      background: #ffffff !important;
-    }
-    .dsm-minus-del { position: absolute; left: 100%; margin-left: 123px; }
-    .dsm-mini-inp { width: 82px !important; text-align: center; padding: 4px 5px !important; font-size: 12px !important; }
-    .dsm-entry-list { width: 100%; display: flex; flex-direction: column; gap: 4px; align-items: center; }
-    .dsm-entry-row { position: relative; display: inline-flex; align-items: center; justify-content: center; }
+    /* Adjustment entries live in a separate panel below the table, independent of table columns. */
+    .dsm-net-adjust-cell, .dsm-credit-adjust-cell { overflow: visible !important; }
+    .dsm-adjustments-panel { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; width:74%; max-width:650px; box-sizing:border-box; padding:10px; margin:8px 0 8px auto; border:1px solid #dbe3ec; border-radius:8px; background:#f8fafc; }
+    .dsm-adjustment-box { min-width:0; padding:9px; border:1px solid #e2e8f0; border-radius:6px; background:#fff; box-sizing:border-box; }
+    .dsm-adjustment-heading { font-size:12px; font-weight:800; margin-bottom:7px; color:#334155; }
+    .dsm-adjustment-box .dsm-calc-stack { width:100%; max-width:none; margin:0; align-items:stretch; }
+    .dsm-adjustment-box .dsm-entry-list { width:100%; min-width:0; display:flex; flex-direction:column; align-items:stretch; gap:6px; }
+    .dsm-adjustment-box .dsm-entry-row { width:100%; min-width:0; }
+    .dsm-adjustment-box .dsm-mini-name, .dsm-adjustment-box .dsm-minus-name { width:auto !important; min-width:0 !important; flex:1 1 auto; }
+    .dsm-adjustment-box .dsm-mini-inp { width:76px !important; min-width:76px; flex:0 0 76px; }
+    .dsm-adjustment-box .dsm-mini-del, .dsm-adjustment-box .dsm-minus-del { flex:0 0 27px !important; min-width:27px; }
+    .dsm-adjustment-box .dsm-action-pair { justify-content:flex-start; max-width:220px; margin-left:0; }
+    .dsm-adjustment-box .dsm-mini-add { min-width:82px; }
+    .dsm-adjustment-box .pill-green, .dsm-adjustment-box .pill-red { display:inline-block; max-width:100%; box-sizing:border-box; font-size:9px; line-height:1.2; padding:2px 4px; white-space:normal; overflow-wrap:anywhere; margin-top:3px; }
     .dsm-mini-del {
-      position: absolute;
-      left: 100%;
-      margin-left: 4px;
+      position: static !important;
+      flex: 0 0 25px;
+      margin: 0 !important;
       border: 1px solid #fecaca;
       background: #fee2e2;
       color: #b91c1c;
@@ -802,16 +796,18 @@
       line-height: 1.2;
     }
     .dsm-mini-del:hover { background: #fecaca; }
-    .dsm-action-pair { display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin-top: 2px; }
+    .dsm-action-pair { display: flex; align-items: center; justify-content: center; gap: 3px; margin: 3px auto 0; width: 100%; max-width: 100%; box-sizing: border-box; }
     .dsm-mini-add {
-      min-width: 68px;
-      width: 68px;
+      flex: 1 1 0;
+      min-width: 0;
+      width: auto;
       text-align: center;
       border: 1px solid #cbd5e1;
       background: #ffffff;
       color: #111827;
       border-radius: 4px;
-      padding: 3px 6px;
+      padding: 5px 9px;
+      min-width: 52px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
@@ -822,9 +818,77 @@
     .dsm-mini-add.plus-btn:hover { background: #dcfce7; }
     .dsm-mini-add.minus-btn { border-color: #fecaca; background: #fef2f2; color: #b91c1c; }
     .dsm-mini-add.minus-btn:hover { background: #fee2e2; }
-    .dsm-final-net { margin-top: 3px; padding-top: 4px; border-top: 1px dashed #94a3b8; color: #15803d; font-size: 13px; font-weight: 800; }
-    .dsm-final-cred { margin-top: 3px; padding-top: 4px; border-top: 1px dashed #94a3b8; color: #b91c1c; font-size: 13px; font-weight: 800; }
+    .dsm-final-net, .dsm-final-cred { margin-top: 0; padding-top: 5px; border-top: 1px dashed #94a3b8; font-size: 13px; font-weight: 800; min-height: 22px; box-sizing: content-box; }
+    .dsm-final-net { color: #15803d; }
+    .dsm-final-cred { color: #b91c1c; margin-top: 7px; }
+    .dsm-summary-total-strip { display:flex; justify-content:flex-end; align-items:center; gap:10px; flex-wrap:nowrap; width:100%; box-sizing:border-box; padding:10px 12px; background:#f1f5f9; border-top:1px solid #cbd5e1; border-bottom:1px solid #cbd5e1; }
+    .dsm-summary-total-net, .dsm-summary-total-credit, .dsm-summary-total-grand { font-size:14px; font-weight:900; padding:7px 10px; border-radius:7px; white-space:nowrap; }
+    .dsm-summary-total-net { color:#15803d; background:#dcfce7; border:1px solid #86efac; }
+    .dsm-summary-total-credit { color:#b91c1c; background:#fee2e2; border:1px solid #fca5a5; }
+    .dsm-summary-total-grand { color:#15803d; background:#dcfce7; border:1px solid #86efac; }
+    .dsm-summary-actions-row { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 12px; background:#f8fafc; border-top:1px dashed #cbd5e1; }
+    #dsmMatchingAmount { font-weight:700; color:#dc2626; text-align:left; }
+    @media (max-width: 520px) { .dsm-summary-total-strip { justify-content:flex-end; gap:4px; padding:8px 4px; } .dsm-summary-total-net, .dsm-summary-total-credit, .dsm-summary-total-grand { font-size:10px; padding:5px 4px; } .dsm-summary-actions-row { padding:7px 6px; font-size:11px; } }
+    /* Keep the totals row visible while scrolling the DSM table vertically. */
+    #tabBody .dsm-table-wrap .sales-sticky-table tfoot td { position: sticky; bottom: 0; z-index: 12; background: #eef4fb; box-shadow: 0 -2px 4px rgba(15,23,42,.08); }
+    #tabBody .dsm-table-wrap .sales-sticky-table tfoot td.dsm-grand-total-cell { color:#15803d !important; }
+    #tabBody .dsm-table-wrap .sales-sticky-table tfoot td.dsm-col-center { vertical-align: top !important; }
+    @media (max-width: 900px) {
+      .dsm-mini-name, .dsm-minus-name { width: 104px !important; min-width:88px !important; flex:1 1 88px; font-size:10px !important; }
+      .dsm-mini-inp { width: 60px !important; min-width:54px; flex-basis:60px; }
+      .dsm-sign-btn { min-width:21px; padding:3px 4px; margin:0; }
+      .dsm-mini-del { flex-basis:20px; padding:2px 3px; }
+      .dsm-adjustments-panel { grid-template-columns:1fr; width:100%; max-width:none; margin:8px 0; gap:8px; padding:8px; }
+      .dsm-adjustment-box .dsm-mini-name, .dsm-adjustment-box .dsm-minus-name { min-width:0 !important; }
+      .dsm-adjustment-box .dsm-mini-inp { width:70px !important; min-width:70px; flex-basis:70px; }
+    }
 
+    /* Adjustment entry sizing: compact detail field, wider amount, remove button stays inline. */
+    .dsm-adjustment-box .dsm-entry-row {
+      display:flex !important;
+      flex-flow:row nowrap !important;
+      align-items:center !important;
+      justify-content:flex-start !important;
+      gap:5px !important;
+      box-sizing:border-box !important;
+      overflow:visible !important;
+    }
+    .dsm-adjustment-box .dsm-entry-row .dsm-mini-name,
+    .dsm-adjustment-box .dsm-entry-row .dsm-minus-name {
+      flex:1 1 92px !important;
+      width:92px !important;
+      min-width:72px !important;
+      max-width:118px !important;
+      box-sizing:border-box !important;
+    }
+    .dsm-adjustment-box .dsm-entry-row .dsm-mini-inp {
+      flex:0 0 88px !important;
+      width:88px !important;
+      min-width:88px !important;
+      box-sizing:border-box !important;
+    }
+    .dsm-adjustment-box .dsm-entry-row .dsm-sign-btn {
+      flex:0 0 24px !important;
+      width:24px !important;
+      min-width:24px !important;
+      margin:0 !important;
+      box-sizing:border-box !important;
+    }
+    .dsm-adjustment-box .dsm-entry-row .dsm-mini-del,
+    .dsm-adjustment-box .dsm-entry-row .dsm-minus-del {
+      position:static !important;
+      display:inline-flex !important;
+      align-items:center !important;
+      justify-content:center !important;
+      flex:0 0 27px !important;
+      width:27px !important;
+      min-width:27px !important;
+      height:28px !important;
+      margin:0 !important;
+      padding:2px !important;
+      box-sizing:border-box !important;
+      align-self:center !important;
+    }
     /* Side Drawer */
     .overlay {
       position: fixed;
@@ -1241,6 +1305,19 @@
     .u-p7r { padding:7px; text-align:right; }
     .u-p6l { padding:6px; text-align:left; }
     .u-fw7 { font-weight:700; }
+
+/* Keep a fixed, compact slot before the nozzle name; reveal on row hover/focus. */
+.sales-nw-toggle { display:inline-flex; align-items:center; justify-content:center; width:12px; height:12px; flex:0 0 12px; opacity:0; cursor:pointer; }
+.sales-nw-toggle input { margin:0; width:10px; height:10px; cursor:pointer; }
+tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
+@media (hover:none) { .sales-nw-toggle { opacity:1; } }
+
+    /* Daily Sales nozzle readings: keep the nozzle/point group compact on wide screens. */
+    table.nozzle-reading-table { table-layout: auto; }
+    table.nozzle-reading-table .col-noz { width: 112px; min-width: 86px; }
+    table.nozzle-reading-table .col-dsm { width: 142px; min-width: 135px; }
+    table.nozzle-reading-table .col-amt { width: 105px; text-align: right; }
+
 </style>
 </head>
 <body>
@@ -1722,7 +1799,7 @@
     function showToast(msg, isError = false) {
       const el = document.getElementById('toastBanner');
       if (!el) return;
-      el.textContent = msg;
+      el.textContent = typeof translateUiLabel === 'function' ? translateUiLabel(msg, getAppLang()) : msg;
       el.style.borderLeftColor = isError ? '#dc2626' : '#16a34a';
       el.classList.add('show');
       if (toastTimer) clearTimeout(toastTimer);
@@ -1862,6 +1939,11 @@
       });
 
       if (!Array.isArray(s.mpds) || !s.mpds.length) s.mpds = def.mpds;
+      s.mpds.forEach((m, i) => {
+        if (!Number.isInteger(m.pointA) || !Number.isInteger(m.pointB)) { m.pointA = i * 2 + 1; m.pointB = i * 2 + 2; }
+      });
+      s.nextMpdNumber = Math.max(Number(s.nextMpdNumber) || 1, ...s.mpds.map((m,i) => (Number((String(m.name).match(/^MPD\s+(\d+)$/i) || [])[1]) || i+1) + 1));
+      s.nextPointNumber = Math.max(Number(s.nextPointNumber) || 1, ...s.mpds.flatMap(m => [m.pointA+1,m.pointB+1]));
       if (!Array.isArray(s.paymentModes) || !s.paymentModes.length) s.paymentModes = def.paymentModes;
       if (Array.isArray(s.onlineList) && s.onlineList.length) {
         s.onlineList.forEach(item => {
@@ -1888,6 +1970,15 @@
     }
 
     let state = loadState();
+    // Assign stable point numbers before any MPD can be removed.
+    (state.mpds || []).forEach((m, i) => {
+      if (!Number.isInteger(m.pointA) || !Number.isInteger(m.pointB)) { m.pointA = i * 2 + 1; m.pointB = i * 2 + 2; }
+    });
+    state.nextMpdNumber = Math.max(Number(state.nextMpdNumber) || 1, ...(state.mpds || []).map((m,i) => (Number((String(m.name).match(/^MPD\s+(\d+)$/i) || [])[1]) || i+1) + 1));
+    state.nextPointNumber = Math.max(Number(state.nextPointNumber) || 1, ...(state.mpds || []).flatMap(m => [m.pointA+1,m.pointB+1]));
+
+    compactMpdNames();
+    compactMpdPoints();
 
     function loadState() {
       try {
@@ -1900,12 +1991,12 @@
     function getAllPoints() {
       const pts = [];
       (state.mpds || []).forEach((mpd, idx) => {
-        const p1 = idx * 2 + 1;
-        const p2 = idx * 2 + 2;
+        const p1 = mpd.pointA || idx * 2 + 1;
+        const p2 = mpd.pointB || idx * 2 + 2;
         pts.push({ num: p1, label: `Point ${p1}`, desc: `${mpd.name || 'MPD ' + (idx + 1)} (Side A)` });
         pts.push({ num: p2, label: `Point ${p2}`, desc: `${mpd.name || 'MPD ' + (idx + 1)} (Side B)` });
       });
-      return pts;
+      return pts.sort((a, b) => Number(a.num) - Number(b.num));
     }
 
     function getDsmForPoint(pointNum) {
@@ -2219,6 +2310,33 @@
       return { q, amt };
     }
 
+    // Point-wise sales breakdown: DSM rows must total only their own Point,
+    // not the full person-wise DSM aggregate (which can repeat across Points).
+    function getPointSalesBreakdown(pointNum) {
+      const point = parseInt(pointNum, 10) || 0;
+      const out = { byFuel: {}, Oil_L: 0, Oil_A: 0, total: 0 };
+      if (!point) return out;
+      (state.fuelTypes || []).forEach(ft => {
+        const rate = parseFloat((state.rates && state.rates[ft.key]) !== undefined ? state.rates[ft.key] : ft.rate) || 0;
+        ((state.nozzles && state.nozzles[ft.key]) || []).forEach(nr => {
+          if ((parseInt(nr.point, 10) || 0) !== point) return;
+          const c = calcNozzle(nr, rate);
+          if (!out.byFuel[ft.key]) out.byFuel[ft.key] = { L: 0, A: 0 };
+          out.byFuel[ft.key].L += c.netL || 0;
+          out.byFuel[ft.key].A += c.amount || 0;
+          out.total += c.amount || 0;
+        });
+      });
+      (state.oils || []).forEach(o => {
+        if ((parseInt(o.point, 10) || 0) !== point) return;
+        const c = calcOilItem(o);
+        out.Oil_L += c.q || 0;
+        out.Oil_A += c.amt || 0;
+        out.total += c.amt || 0;
+      });
+      return out;
+    }
+
     function getTotals() {
       const fuelStats = {};
       const dsmBreakdown = {};
@@ -2509,13 +2627,19 @@
     }
 
     function openPastDateOnMain(targetDate) {
+      const hist = getHistoryList().filter(h => h.date === targetDate && h.snapshot);
+      if (!hist.length) {
+        const inp = document.getElementById('shiftDate');
+        if (inp) inp.value = viewingDate || getActiveBusinessDate();
+        showToast('इस तारीख का कोई डेटा नहीं मिला। इस दिन कोई Shift सेव नहीं है।', true);
+        return;
+      }
       const bizDate = getActiveBusinessDate();
       // Save Active Day's live work safely before switching to a past date
       if (viewingDate === bizDate && !viewingFullDay && !isPastReadOnly) {
         saveShiftToHistory(true, activeFileName, bizDate);
         safeSetStorage(STORAGE_KEY, JSON.stringify(state));
       }
-      const hist = getHistoryList().filter(h => h.date === targetDate);
       viewingDate = targetDate;
       isPastReadOnly = true;
       viewingFullDay = false;
@@ -2767,7 +2891,13 @@
         const rows = state.nozzles[key] || [];
         let subGrossL = 0, subTest = 0, subL = 0, subAmt = 0;
 
-        const rowsHtml = rows.map((r, idx) => {
+        const visibleRows = rows.map((r, idx) => ({r, idx}))
+          .filter(({r}) => !r.masterOnly)
+          .sort((a, b) => Number(!!a.r.nonWorking) - Number(!!b.r.nonWorking)
+            || (Number(a.r.point) || 999999) - (Number(b.r.point) || 999999)
+            || String(a.r.name || '').localeCompare(String(b.r.name || ''), undefined, {numeric:true})
+            || a.idx - b.idx);
+        const rowsHtml = visibleRows.map(({r, idx}, serial) => {
           const { grossL, netL, amount } = calcNozzle(r, rate);
           subGrossL += grossL;
           subTest += (parseFloat(r.test) || 0);
@@ -2779,11 +2909,14 @@
 
           return `
             <tr>
-              <td class="col-sn">${idx + 1}</td>
+              <td class="col-sn">${serial + 1}</td>
               <td class="col-noz">
-                <div style="display:flex; align-items:center; justify-content:space-between; gap:3px; padding:4px 5px; border:1px solid #cbd5e1; border-radius:4px; background:#f8fafc; font-size:12px; font-weight:700; color:#111827;" title="Nozzle Locked (${escAttr(r.name)} • Point ${parseInt(r.point, 10) || 1})">
-                  <span style="overflow:hidden; text-overflow:ellipsis;">${escAttr(r.name)}</span>
-                  <span style="display:inline-flex; align-items:center; gap:2px; flex-shrink:0;"><button type="button" onclick="openNozzlePointPopover('${escAttr(key).replace(/'/g, "\\'")}', ${idx}, this)" title="Point / MPD बदलें" style="font-size:9.5px; font-weight:800; background:#e0e7ff; color:#1e3a8a; padding:1px 4px; border-radius:3px; border:1px solid #bfdbfe; cursor:pointer; flex-shrink:0; line-height:1.2;">P${parseInt(r.point, 10) || 1}</button><button type="button" class="noz-jump-btn" onclick="jumpSamePointNozzle(${parseInt(r.point, 10) || 1}, '${escAttr(key).replace(/'/g, "\\'")}', ${idx}, 1, 'close')" title="Point ${parseInt(r.point, 10) || 1} के अगले नोज़ल पर जाएँ (Ctrl+↓ / Ctrl+↑)">⤵</button></span>
+                <div style="display:flex; align-items:center; justify-content:flex-start; gap:15px; padding:4px 5px; border:1px solid #cbd5e1; border-radius:4px; background:#f8fafc; font-size:12px; font-weight:700; color:#111827;" title="Nozzle Locked (${escAttr(r.name)} • Point ${parseInt(r.point, 10) || 1})">
+                  <label title="${r.nonWorking ? 'Mark as working' : 'Mark as non-working'}" class="sales-nw-toggle">
+                    <input type="checkbox" aria-label="${r.nonWorking ? 'Mark as working' : 'Mark as non-working'}" ${!r.nonWorking ? 'checked' : ''} onchange="setSalesNonWorking('${escAttr(key).replace(/'/g, "\\'")}', ${idx}, this.checked)"  />
+                  </label>
+                  <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:0 1 auto; min-width:0;">${escAttr(r.name)}</span>
+                  <span style="display:inline-flex; align-items:center; gap:2px; flex-shrink:0;"><span role="button" tabindex="0" onclick="openNozzlePointPopover('${escAttr(key).replace(/'/g, "\\'")}', ${idx}, this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" title="Point चुनें" style="font-size:9.5px; font-weight:800; background:#e0e7ff; color:#1e3a8a; padding:1px 4px; border-radius:3px; border:1px solid #bfdbfe; cursor:pointer; flex-shrink:0; line-height:1.2;">P${parseInt(r.point, 10) || 1}</span><button type="button" class="noz-jump-btn" onclick="jumpSamePointNozzle(${parseInt(r.point, 10) || 1}, '${escAttr(key).replace(/'/g, "\\'")}', ${idx}, 1, 'close')" title="Point ${parseInt(r.point, 10) || 1} के अगले नोज़ल पर जाएँ (Ctrl+↓ / Ctrl+↑)">⤵</button></span>
                 </div>
               </td>
               <td class="col-dsm">
@@ -2816,7 +2949,7 @@
               <button type="button" class="btn btn-sm btn-add-colorful" onclick="addNozzle('${escAttr(key).replace(/'/g, "\'")}')">+ Add Nozzle</button>
             </div>
             <div class="table-wrap">
-              <table class="ledger-table sales-sticky-table">
+              <table class="ledger-table sales-sticky-table nozzle-reading-table">
                 <thead>
                   <tr>
                     <th class="col-sn">S.N.</th>
@@ -3034,7 +3167,7 @@
 
     function getAdjList(listKey, legacyKey) {
       const defaultSign = listKey === 'creditMinusList' ? '-' : '+';
-      if (Array.isArray(state[listKey]) && state[listKey].length) {
+      if (Array.isArray(state[listKey])) {
         state[listKey] = state[listKey].map(item => {
           if (item !== null && typeof item === 'object') {
             return {
@@ -3111,16 +3244,14 @@
             if (!map[pt]) map[pt] = { point: pt, labels: [], byFuel: {}, Oil_A: 0, total: 0 };
             map[pt].labels.push(nr.name || ft.key);
             if (!map[pt].byFuel[ft.key]) map[pt].byFuel[ft.key] = { L: 0, A: 0 };
-            map[pt].byFuel[ft.key].L += (c.netSale || 0);
+            map[pt].byFuel[ft.key].L += (c.netL || 0);
             map[pt].byFuel[ft.key].A += (c.amount || 0);
             map[pt].total += (c.amount || 0);
           }
         });
       });
       (state.oils || []).forEach(o => {
-        const qty = parseFloat(o.qty) || 0;
-        const rate = parseFloat(o.rate) || 0;
-        const amt = qty * rate;
+        const amt = calcOilItem(o).amt;
         if (amt > 0 && !String(o.dsm || '').trim()) {
           const pt = parseInt(o.point, 10) || 0;
           if (!map[pt]) map[pt] = { point: pt, labels: [], byFuel: {}, Oil_A: 0, total: 0 };
@@ -3150,7 +3281,7 @@
         });
       });
       (state.oils || []).forEach(o => {
-        const amt = (parseFloat(o.qty) || 0) * (parseFloat(o.rate) || 0);
+        const amt = calcOilItem(o).amt;
         const oPt = parseInt(o.point, 10) || 0;
         if (amt > 0 && !String(o.dsm || '').trim() && oPt === targetPt) {
           o.dsm = cleanDsm;
@@ -3171,9 +3302,6 @@
       if (dsmSubTab === 'party') {
         document.getElementById('tabBody').innerHTML = `
           <div class="card-box">
-            <div class="card-head">
-              <div class="card-head-title">💰 DSM Cash &amp; Settlement (DSM Report &amp; Party Deposit)</div>
-            </div>
             <div style="padding:12px;">
               ${subTabsHtml}
               <div style="margin-top:10px;">${renderPartyDepositCardHtml()}</div>
@@ -3198,69 +3326,94 @@
         productHeadersHtml = fuels.map(ft => `<th style="text-align:right; padding-right:8px;">${escAttr(ft.key)} (${unit})</th>`).join('') + `<th style="text-align:right; padding-right:8px;">Oil (₹)</th>`;
       }
 
-      let sumNetCash = 0, sumCredit = 0, sumTotal = 0;
+      let sumNetCash = 0, sumCredit = 0, sumTotal = 0, sumTotalRounded = 0;
 
       const _unassignedBannerHtml = _dsmBuildUnassignedBannerHtml();
 
-      const rowsHtml = (state.dsmRows || []).map((row, idx) => {
-        const b = row.dsm && t.dsmBreakdown[row.dsm] ? t.dsmBreakdown[row.dsm] : { byFuel: {}, Oil_A: 0, total: 0 };
-        const dsmTotalSales = Math.round(b.total || 0);
-        const creditVal = parseFloat(row.credit) || 0;
-        const netCashVal = Math.round(dsmTotalSales - creditVal);
+      const dsmGroups = [];
+      const dsmGroupMap = new Map();
+      (state.dsmRows || []).forEach((row, idx) => {
+        const name = String(row.dsm || '').trim();
+        const key = name ? 'dsm:' + name.toLowerCase() : 'row:' + idx;
+        let group = dsmGroupMap.get(key);
+        if (!group) {
+          group = { name, rows: [], firstIndex: idx, total: 0, credit: 0, byFuel: {}, oil: 0 };
+          fuels.forEach(ft => { group.byFuel[ft.key] = 0; });
+          dsmGroupMap.set(key, group); dsmGroups.push(group);
+        }
+        const b = getPointSalesBreakdown(row.point);
+        group.rows.push({ row, idx, breakdown: b });
+        group.total += Number(b.total) || 0;
+        group.credit += parseFloat(row.credit) || 0;
+        if (showProd) {
+          fuels.forEach(ft => {
+            const fd = (b.byFuel && b.byFuel[ft.key]) ? b.byFuel[ft.key] : { L: 0, A: 0 };
+            group.byFuel[ft.key] += unit === 'L' ? (Number(fd.L) || 0) : (Number(fd.A) || 0);
+          });
+          group.oil += Number(b.Oil_A) || 0;
+        }
+      });
 
-        sumNetCash += netCashVal;
-        sumCredit += creditVal;
-        sumTotal += dsmTotalSales;
-
+      const rowsHtml = dsmGroups.map((group, groupIdx) => {
+        const multi = group.rows.length > 1;
+        const pointNums = group.rows.map(x => Number(x.row.point)).filter(n => n > 0);
+        const netCashVal = group.total - group.credit;
+        sumNetCash += netCashVal; sumCredit += group.credit; sumTotal += group.total; sumTotalRounded += Math.round(group.total);
+        if (showProd) {
+          fuels.forEach(ft => { sumByFuel[ft.key] += group.byFuel[ft.key] || 0; });
+          sumOil += group.oil;
+        }
+        const first = group.rows[0];
+        const row = first.row;
         let prodCols = '';
         if (showProd) {
-          prodCols = fuels.map(ft => {
-            const fData = (b.byFuel && b.byFuel[ft.key]) ? b.byFuel[ft.key] : { L: 0, A: 0 };
-            const val = unit === 'L' ? fData.L : fData.A;
-            sumByFuel[ft.key] += val;
-            return `<td style="text-align:right; padding-right:8px;">${unit === '₹' ? '₹ ' : ''}${fmtQty(val)}</td>`;
-          }).join('') + `<td style="text-align:right; padding-right:8px;">₹ ${fmtINR(b.Oil_A || 0)}</td>`;
-          sumOil += (b.Oil_A || 0);
+          prodCols = fuels.map(ft => `<td style="text-align:right; padding-right:8px;">${unit === '₹' ? '₹ ' : ''}${fmtQty(group.byFuel[ft.key] || 0)}</td>`).join('') + `<td style="text-align:right; padding-right:8px;">₹ ${fmtINR(group.oil)}</td>`;
         }
-
-        // Keep this row's point visible, but hide points used by other DSM rows.
-        const usedByOtherRows = new Set((state.dsmRows || [])
-          .filter((r, i) => i !== idx)
-          .map(r => parseInt(r.point, 10)).filter(n => n > 0));
-        const currentPoint = parseInt(row.point, 10);
-        const ptOpts = `<option value="">-- Pt --</option>` + pts
-          .filter(pt => pt.num === currentPoint || !usedByOtherRows.has(pt.num))
-          .map(pt => `<option value="${pt.num}" ${currentPoint === pt.num ? 'selected' : ''}>${pt.label}</option>`).join('');
-
-        const dsmOpts = `<option value="">-- Select DSM --</option>` + (state.dsmList || []).map(d =>
-          `<option value="${escAttr(d)}" ${row.dsm === d ? 'selected' : ''}>${escAttr(d)}</option>`
-        ).join('');
-
-        return `
-          <tr>
-            <td class="col-sn">${idx + 1}</td>
-            <td class="col-pt"><select onfocus="captureEditStart()" onblur="commitEditEnd()" onchange="updateDsmRow(${idx}, 'point', this.value)">${ptOpts}</select></td>
-            <td class="col-dsm">
-              <button type="button" onclick="openDsmReportPopover(${idx}, this)" style="width:100%; padding:5px 6px; border:1px solid #cbd5e1; border-radius:4px; font-size:13px; font-weight:600; color:${row.dsm ? '#111827' : '#4b5563'}; background:#fff; display:flex; align-items:center; justify-content:space-between; gap:4px; text-align:left; cursor:pointer;" title="DSM चुनें या नया जोड़ें">
-                <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${row.dsm ? escAttr(row.dsm) : '-- Select DSM --'}</span>
-                <span style="font-size:10px; color:#475569; flex-shrink:0;">▾</span>
-              </button>
-            </td>
-            <td style="text-align:center; min-width:92px;">${getDsmExpBtnHtml(row, idx)}</td>
+        const ptButton = multi ? `<button type="button" class="btn btn-sm btn-light dsm-pt-toggle" style="padding:2px 6px; min-width:34px; font-size:11px;" onclick="toggleDsmPointDetails('${escAttr(String(groupIdx))}')" title="Show point-wise totals">PT (${pointNums.length})</button>` : '';
+        const dsmLabel = group.name ? escAttr(group.name) : '-- Select DSM --';
+        const dsmSelectButton = `<button type="button" onclick="openDsmPopoverShared('dsmGroup', '', ${first.idx}, this)" style="width:100%; padding:5px 6px; border:1px solid #cbd5e1; border-radius:4px; font-size:12px; font-weight:700; color:#1f2937; background:#fff; display:flex; align-items:center; justify-content:space-between; gap:4px; text-align:left; cursor:pointer;"><span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${dsmLabel}</span><span style="font-size:10px; color:#64748b;">▾</span></button>`;
+        const groupCreditInput = `<input type="number" min="0" step="1" class="u-tac" style="width:100%;" value="${fmtINR(Math.round(Number(group.credit) || 0))}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateDsmGroupCredit('${escAttr(group.name)}', this.value, this)" />`;
+        const mainRow = `
+          <tr class="dsm-group-main" data-dsm-group-index="${groupIdx}">
+            <td class="col-sn">${groupIdx + 1}</td>
+            <td class="col-pt" style="text-align:center;">${ptButton || (pointNums[0] ? 'Point ' + pointNums[0] : '—')}</td>
+            <td class="col-dsm">${dsmSelectButton}</td>
+            <td style="text-align:center; min-width:92px;">${getDsmExpBtnHtml(row, first.idx)}</td>
             ${prodCols}
-            <td id="dsmNetCash-${idx}" style="text-align:center; font-weight:700; color:#0369a1;">₹ ${fmtINR(netCashVal)}</td>
-            <td style="width:120px;"><input type="number" min="0" step="0.01" class="u-tac" value="${row.credit}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateDsmRow(${idx}, 'credit', this.value)" /></td>
-            <td class="col-amt">₹ ${fmtINR(dsmTotalSales)}</td>
-            <td class="col-del"><button type="button" class="btn-del" onclick="deleteDsmRow(${idx})">🗑️</button></td>
-          </tr>
-        `;
+            <td style="text-align:center; font-weight:700; color:#0369a1;">₹ ${fmtINR(Math.round(netCashVal))}</td>
+            <td style="width:120px;">${group.name ? groupCreditInput : '—'}</td>
+            <td class="col-amt">₹ ${fmtINR(Math.round(group.total))}</td>
+            <td class="col-del">${multi ? `<button type="button" class="btn-del" onclick="deleteDsmGroup('${escAttr(group.name)}')" title="Delete DSM group">🗑️</button>` : `<button type="button" class="btn-del" onclick="deleteDsmRow(${first.idx})">🗑️</button>`}</td>
+          </tr>`;
+        const detailRows = multi ? group.rows.map(item => {
+          const b = item.breakdown;
+          let detailProd = '';
+          if (showProd) {
+            detailProd = fuels.map(ft => {
+              const fd = (b.byFuel && b.byFuel[ft.key]) ? b.byFuel[ft.key] : { L: 0, A: 0 };
+              const v = unit === 'L' ? fd.L : fd.A;
+              return `<td style="text-align:right; padding-right:8px;">${unit === '₹' ? '₹ ' : ''}${fmtQty(v || 0)}</td>`;
+            }).join('') + `<td style="text-align:right; padding-right:8px;">₹ ${fmtINR(b.Oil_A || 0)}</td>`;
+          }
+          const pointChoices = getAllPoints().map(pt => {
+            const assigned = (state.dsmRows || []).find(r => Number(r.point) === Number(pt.num) && r !== item.row);
+            const disabled = !!assigned;
+            const selected = Number(item.row.point) === Number(pt.num);
+            return `<option value="${Number(pt.num)}" ${selected ? 'selected' : ''} ${disabled ? 'disabled' : ''}>Point ${Number(pt.num)}${disabled ? ' (Assigned)' : ''}</option>`;
+          }).join('');
+          const pointPicker = `<select aria-label="Change Point" style="max-width:100%; font-size:11px; padding:3px 4px;" onchange="updateDsmRow(${item.idx}, 'point', this.value)">${pointChoices}</select>`;
+          const detailDsmPicker = `<button type="button" onclick="openDsmPopoverShared('dsmReport', '', ${item.idx}, this)" style="border:1px solid #cbd5e1; border-radius:4px; background:#fff; padding:3px 5px; font-size:11px; cursor:pointer;">${escAttr(item.row.dsm || '-- Select DSM --')} ▾</button>`;
+          return `<tr class="dsm-point-detail" data-dsm-group="${groupIdx}" style="display:none; background:#f8fafc;"><td></td><td class="col-pt">${pointPicker}</td><td class="col-dsm">${detailDsmPicker}</td><td colspan="1"></td>${detailProd}<td colspan="2"></td><td class="col-amt" style="font-weight:700;">₹ ${fmtINR(Number(b.total) || 0)}</td><td class="col-del"><button type="button" class="btn-del" title="Remove this Point from DSM (keep sales data)" onclick="unassignDsmPoint(${item.idx})">✕</button></td></tr>`;
+        }).join('') : '';
+        return mainRow + detailRows;
       }).join('');
 
       const _unassignedGroups = _dsmCollectUnassignedGroups();
       const _unassignedRowsHtml = _unassignedGroups.map(g => {
-        const gTotal = Math.round(g.total || 0);
+        const gTotal = Number(g.total) || 0;
         sumNetCash += gTotal;
         sumTotal += gTotal;
+        sumTotalRounded += Math.round(gTotal);
         let gProdCols = '';
         if (showProd) {
           gProdCols = fuels.map(ft => {
@@ -3287,7 +3440,7 @@
             ${gProdCols}
             <td style="text-align:center; font-weight:800; color:#b91c1c;">₹ ${fmtINR(gTotal)}</td>
             <td style="text-align:center; color:#9ca3af; font-size:12px;">₹ 0.00</td>
-            <td class="col-amt" style="color:#b91c1c; font-weight:800;">₹ ${fmtINR(gTotal)}</td>
+            <td class="col-amt" style="color:#b91c1c; font-weight:800;">₹ ${fmtINR(Math.round(gTotal))}</td>
             <td class="col-del" style="color:#9ca3af; font-size:11px;">—</td>
           </tr>
         `;
@@ -3302,8 +3455,7 @@
       const minusList = getAdjList('creditMinusList', 'creditMinus');
       const extraCashSigned = sumAdjList(extraList, '+');
       const jamaTotal = t.partyCash + extraCashSigned;
-      const finalNetCash = Math.round(sumNetCash + jamaTotal);
-
+      const finalNetCash = sumNetCash + jamaTotal;
       const creditSigned = sumAdjList(minusList, '-');
       const finalCredit = Math.round(sumCredit + creditSigned);
 
@@ -3319,8 +3471,8 @@
         <div class="dsm-entry-row">
           <input type="text" class="dsm-mini-name" placeholder="Name / Detail" value="${escAttr(entry.name)}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateAdjName('extraCashList', ${i}, this.value)" />
           <button type="button" class="dsm-sign-btn ${s === '-' ? 'minus' : ''}" title="Click to switch + / -" onclick="toggleAdjSign('extraCashList', 'extraCash', ${i})">${s}</button>
-          <input type="number" step="0.01" class="dsm-mini-inp" placeholder="${s === '+' ? '+ Add' : '- Minus'}" value="${entry.amount || ''}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateAdjEntry('extraCashList', 'extraCash', ${i}, this.value)" />
-          ${extraList.length > 1 ? `<button type="button" class="dsm-mini-del" title="Remove" onclick="removeAdjEntry('extraCashList', 'extraCash', ${i})">✕</button>` : ''}
+          <input type="number" step="0.01" class="dsm-mini-inp" placeholder="${s === '+' ? '+ Add' : '- Minus'}" value="${entry.amount || ''}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateAdjEntry('extraCashList', 'extraCash', ${i}, this.value, this)" />
+          <button type="button" class="dsm-mini-del" title="Remove" onclick="removeAdjEntry('extraCashList', 'extraCash', ${i})">✕</button>
         </div>
       `;
       }).join('');
@@ -3330,18 +3482,15 @@
         return `
         <div class="dsm-entry-row">
           <button type="button" class="dsm-sign-btn ${s === '-' ? 'minus' : ''}" title="Click to switch - / +" onclick="toggleAdjSign('creditMinusList', 'creditMinus', ${i})">${s}</button>
-          <input type="number" step="0.01" class="dsm-mini-inp" placeholder="${s === '-' ? '- Minus' : '+ Add'}" value="${entry.amount || ''}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateAdjEntry('creditMinusList', 'creditMinus', ${i}, this.value)" />
+          <input type="number" step="0.01" class="dsm-mini-inp" placeholder="${s === '-' ? '- Minus' : '+ Add'}" value="${entry.amount || ''}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateAdjEntry('creditMinusList', 'creditMinus', ${i}, this.value, this)" />
           <input type="text" class="dsm-minus-name" placeholder="Name / Detail" value="${escAttr(entry.name)}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateAdjName('creditMinusList', ${i}, this.value)" />
-          ${minusList.length > 1 ? `<button type="button" class="dsm-mini-del dsm-minus-del" title="Remove" onclick="removeAdjEntry('creditMinusList', 'creditMinus', ${i})">✕</button>` : ''}
+          <button type="button" class="dsm-mini-del dsm-minus-del" title="Remove this Credit Adjustment" aria-label="Remove this Credit Adjustment" onclick="event.preventDefault(); event.stopPropagation(); removeCreditAdjEntry(${i});">✕</button>
         </div>
       `;
       }).join('');
 
       const html = `
         <div class="card-box">
-          <div class="card-head">
-            <div class="card-head-title">💰 DSM Cash &amp; Settlement (DSM Report &amp; Party Deposit)</div>
-          </div>
           <div style="padding:12px;">
             ${subTabsHtml}
             <div class="card-box" style="margin-top:10px; margin-bottom:0;">
@@ -3349,7 +3498,7 @@
                 <div class="card-head">
                   <div class="card-head-title">👷 DSM Wise Sales &amp; Settlement Report</div>
                   <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                    <button type="button" class="btn btn-sm btn-light" onclick="addDsmRow()">+ Add DSM Row</button>
+                    <button type="button" class="btn btn-sm btn-light" onclick="addDsmRow()">+ Add Point / DSM</button>
                     <button type="button" class="btn btn-sm btn-light" style="color:#b91c1c; border-color:#fecaca;" onclick="clearDsmRows()">Clear All Rows</button>
                   </div>
                 </div>
@@ -3364,8 +3513,8 @@
                   <th class="col-dsm">DSM Name</th>
                   <th style="min-width:92px;">Expenses</th>
                   ${productHeadersHtml}
-                  <th>Net Cash (₹)</th>
-                  <th>Credit (₹)</th>
+                  <th style="min-width:88px;">Net Cash (₹)</th>
+                  <th style="min-width:82px;">Credit (₹)</th>
                   <th class="col-amt">Total (₹)</th>
                   <th class="col-del">Del</th>
                 </tr>
@@ -3375,43 +3524,53 @@
                 <tr>
                   <td colspan="4">Total</td>
                   ${productFootersHtml}
-                  <td class="dsm-col-center">
-                    <div id="dsmSumNetCash">₹ ${fmtINR(sumNetCash)}</div>
-                    <div class="dsm-calc-stack">
-                      <span class="pill-green" id="dsmPartyCashPill">पार्टी जमा (Cash): +₹ ${fmtINR(t.partyCash)}</span>
-                      <span class="${extraPillClass}" id="dsmJamaPill">समायोजन: ${extraSignStr}</span>
-                      <div class="dsm-entry-list" id="extraCashListWrap">${extraInputsHtml}</div>
-                      <div class="dsm-action-pair">
-                        <button type="button" class="dsm-mini-add plus-btn" onclick="addAdjEntry('extraCashList', 'extraCash', '+')">+ Add</button>
-                        <button type="button" class="dsm-mini-add minus-btn" onclick="addAdjEntry('extraCashList', 'extraCash', '-')">- Minus</button>
-                      </div>
-                      <div class="dsm-final-net" id="dsmFinalNet">कुल नेट: ₹ ${fmtINR(finalNetCash)}</div>
-                    </div>
+                  <td class="dsm-col-center dsm-net-adjust-cell"><div id="dsmSumNetCash">₹ ${fmtINR(Math.round(sumNetCash))}</div></td>
+                  <td class="dsm-col-center dsm-credit-adjust-cell"><div id="dsmSumCredit">₹ ${fmtINR(sumCredit)}</div></td>
+                  <td class="col-amt dsm-grand-total-cell" style="vertical-align:top; padding:7px 6px !important; color:#15803d; font-weight:900; text-align:center;">
+                    <span class="dsm-grand-total-text">₹ ${fmtINR(sumTotalRounded)}</span>
                   </td>
-                  <td class="dsm-col-center">
-                    <div id="dsmSumCredit">₹ ${fmtINR(sumCredit)}</div>
-                    <div class="dsm-calc-stack">
-                      <span class="${credPillClass}" id="dsmMinusPill">क्रेडिट समायोजन: ${credSignStr}</span>
-                      <div class="dsm-entry-list" id="creditMinusListWrap">${minusInputsHtml}</div>
-                      <div class="dsm-action-pair">
-                        <button type="button" class="dsm-mini-add plus-btn" onclick="addAdjEntry('creditMinusList', 'creditMinus', '+')">+ Add</button>
-                        <button type="button" class="dsm-mini-add minus-btn" onclick="addAdjEntry('creditMinusList', 'creditMinus', '-')">- Minus</button>
-                      </div>
-                      <div class="dsm-final-cred" id="dsmFinalCred">कुल क्रेडिट: ₹ ${fmtINR(finalCredit)}</div>
-                    </div>
-                  </td>
-                  <td class="col-amt">₹ ${fmtINR(sumTotal)}</td>
                   <td></td>
                 </tr>
               </tfoot>
             </table>
           </div>
-          <div style="display:flex; justify-content:flex-end; align-items:center; padding:8px 12px; background:#f8fafc; border-top:1px dashed #cbd5e1;">
+          <div class="dsm-adjustments-panel">
+            <div class="dsm-adjustment-box">
+              <div class="dsm-adjustment-heading">Net + Party Cash (₹ <span id="dsmNetRowsSubtotal">${fmtINR(Math.round(sumNetCash + t.partyCash))}</span>)</div>
+              <div class="dsm-calc-stack">
+                <div class="dsm-entry-list" id="extraCashListWrap" style="display:${window.__dsmExtraAdjOpen ? 'flex' : 'none'};">${extraInputsHtml}</div>
+                <div class="dsm-action-pair">
+                  <button type="button" class="dsm-mini-add plus-btn" onclick="openAdjEntry('extraCashList', 'extraCash', '+')">+ Add</button>
+                  <button type="button" class="dsm-mini-add minus-btn" onclick="openAdjEntry('extraCashList', 'extraCash', '-')">- Minus</button>
+                </div>
+                <span class="pill-green" id="dsmPartyCashPill">${getAppLang() === 'en' ? 'Party Deposit (Cash)' : 'Party Jama (Cash)'}: +₹ ${fmtINR(t.partyCash)}</span>
+                <span class="${extraPillClass}" id="dsmJamaPill" style="display:${Math.abs(extraCashSigned) >= 0.005 ? 'inline-block' : 'none'};">${getAppLang() === 'en' ? 'Adjustment' : 'Samayojan'}: ${extraSignStr}</span>
+              </div>
+            </div>
+            <div class="dsm-adjustment-box">
+              <div class="dsm-adjustment-heading">Credit (₹ <span id="dsmCreditRowsSubtotal">${fmtINR(sumCredit)}</span>)</div>
+              <div class="dsm-calc-stack">
+                <div class="dsm-entry-list" id="creditMinusListWrap" style="display:${window.__dsmCreditAdjOpen ? 'flex' : 'none'};">${minusInputsHtml}</div>
+                <div class="dsm-action-pair">
+                  <button type="button" class="dsm-mini-add plus-btn" onclick="openAdjEntry('creditMinusList', 'creditMinus', '+')">+ Add</button>
+                  <button type="button" class="dsm-mini-add minus-btn" onclick="openAdjEntry('creditMinusList', 'creditMinus', '-')">- Minus</button>
+                </div>
+                <span class="${credPillClass}" id="dsmMinusPill" style="display:${Math.abs(creditSigned) >= 0.005 ? 'inline-block' : 'none'};">${getAppLang() === 'en' ? 'Credit Adjustment' : 'Credit Samayojan'}: ${credSignStr}</span>
+              </div>
+            </div>
+          </div>
+          <div class="dsm-summary-total-strip" aria-live="polite">
+            <div class="dsm-summary-total-net" id="dsmFinalNet">${getAppLang() === 'en' ? 'Total Cash' : 'Total Cash'}: ₹ ${fmtINR(Math.round(finalNetCash))}</div>
+            <div class="dsm-summary-total-credit" id="dsmFinalCred">${getAppLang() === 'en' ? 'Total Credit' : 'Kul Credit'}: ₹ ${fmtINR(finalCredit)}</div>
+            <div class="dsm-summary-total-grand" id="dsmFinalGrand">Total: ₹ ${fmtINR(sumTotalRounded)}</div>
+          </div>
+          <div class="dsm-summary-actions-row">
+            <div id="dsmMatchingAmount">${getDsmMatchingLabel()}: ${(t.totalShiftSales - Math.round(sumTotal)) >= 0 ? '+' : '-'}₹ ${fmtINR(Math.abs(Math.round((t.totalShiftSales - Math.round(sumTotal)) * 100) / 100))}</div>
             <button type="button" class="btn btn-sm btn-new" onclick="openShiftParchaFlow()" title="Open Shift Summary Slip">🧾 Shift Slip</button>
           </div>
           <div style="padding:9px 12px; background:#f8fafc; border-top:1px solid #e5e7eb; font-size:12px;">
-            <div class="u-fw7">कुल पार्टी एंट्री: ₹ ${fmtINR(t.totalParty)} (Cash: ₹ ${fmtINR(t.partyCash)}, Credit: ₹ ${fmtINR(t.partyCredit)}, Digital/Other: ₹ ${fmtINR(t.partyOnline)})</div>
-            <div style="color:#15803d; font-weight:600; margin-top:2px;">नियम: केवल Party Cash (₹ ${fmtINR(t.partyCash)}) ही Net Cash के नीचे जुड़ा है—Credit या अन्य पेमेंट DSM Credit में नहीं जुड़ते।</div>
+            <div class="u-fw7">${getAppLang() === 'en' ? 'Total Party Entries' : 'Kul Party Entries'}: ₹ ${fmtINR(t.totalParty)} (Cash: ₹ ${fmtINR(t.partyCash)}, Credit: ₹ ${fmtINR(t.partyCredit)}, Digital/Other: ₹ ${fmtINR(t.partyOnline)})</div>
+            <div style="color:#15803d; font-weight:600; margin-top:2px;">${getAppLang() === 'en' ? `Rule: Only Party Cash (₹ ${fmtINR(t.partyCash)}) is added below Net Cash — Credit or other payment modes are not added to DSM Credit.` : `Niyam: Sirf Party Cash (₹ ${fmtINR(t.partyCash)}) hi Net Cash ke neeche judta hai — Credit ya anya payment DSM Credit mein nahi judte.`}</div>
           </div>
             </div>
           </div>
@@ -3420,52 +3579,97 @@
       document.getElementById('tabBody').innerHTML = html;
     }
 
+    function getDsmMatchingLabel() {
+      return getAppLang() === 'en' ? 'Total Matching Difference' : 'Total Matching Difference';
+    }
+
     function refreshDsmNumbersOnly() {
       const t = getTotals();
-      let sumNetCash = 0, sumCredit = 0;
+      let sumNetCash = 0, sumCredit = 0, sumTotal = 0;
       (state.dsmRows || []).forEach((row, idx) => {
-        const b = row.dsm && t.dsmBreakdown[row.dsm] ? t.dsmBreakdown[row.dsm] : { total: 0 };
-        const dsmTotalSales = Math.round(b.total || 0);
+        const b = getPointSalesBreakdown(row.point);
+        const dsmTotalSales = Number(b.total) || 0;
         const creditVal = parseFloat(row.credit) || 0;
-        const netCashVal = Math.round(dsmTotalSales - creditVal);
+        const netCashVal = dsmTotalSales - creditVal;
+        sumTotal += dsmTotalSales;
         sumNetCash += netCashVal;
         sumCredit += creditVal;
         const el = document.getElementById(`dsmNetCash-${idx}`);
-        if (el) el.textContent = '₹ ' + fmtINR(netCashVal);
+        if (el) el.textContent = '₹ ' + fmtINR(Math.round(netCashVal));
         updateDsmExpBtnBadge(row, idx);
       });
 
+      const combinedByDsm = new Map();
+      (state.dsmRows || []).forEach(row => {
+        const name = String(row.dsm || '').trim();
+        if (!name) return;
+        const b = getPointSalesBreakdown(row.point);
+        const item = combinedByDsm.get(name) || { sales: 0, credit: 0, points: 0 };
+        item.sales += Number(b.total) || 0;
+        item.credit += parseFloat(row.credit) || 0;
+        item.points += 1;
+        combinedByDsm.set(name, item);
+      });
+      Array.from(combinedByDsm.values()).filter(v => v.points > 1).forEach((v, i) => {
+        const netEl = document.getElementById(`dsmCombinedNet-${i}`);
+        const creditEl = document.getElementById(`dsmCombinedCredit-${i}`);
+        const totalEl = document.getElementById(`dsmCombinedTotal-${i}`);
+        if (netEl) netEl.textContent = '₹ ' + fmtINR(Math.round(v.sales - v.credit));
+        if (creditEl) creditEl.textContent = '₹ ' + fmtINR(Math.round(v.credit));
+        if (totalEl) totalEl.textContent = '₹ ' + fmtINR(Math.round(v.sales));
+      });
+
+      const unassigned = _dsmCollectUnassignedGroups().reduce((sum, g) => sum + (Number(g.total) || 0), 0);
+      sumNetCash += unassigned;
+      sumTotal += unassigned;
       const extraList = getAdjList('extraCashList', 'extraCash');
       const minusList = getAdjList('creditMinusList', 'creditMinus');
       const extraCashSigned = sumAdjList(extraList, '+');
-      const finalNetCash = Math.round(sumNetCash + t.partyCash + extraCashSigned);
+      const finalNetCash = sumNetCash + t.partyCash + extraCashSigned;
       const creditSigned = sumAdjList(minusList, '-');
       const finalCredit = Math.round(sumCredit + creditSigned);
 
       const extraSignStr = extraCashSigned >= 0 ? '+₹ ' + fmtINR(extraCashSigned) : '-₹ ' + fmtINR(Math.abs(extraCashSigned));
       const credSignStr = creditSigned <= 0 ? '-₹ ' + fmtINR(Math.abs(creditSigned)) : '+₹ ' + fmtINR(creditSigned);
 
+      const matching = document.getElementById('dsmMatchingAmount');
+      if (matching) {
+        const diff = Math.round((t.totalShiftSales - Math.round(sumTotal)) * 100) / 100;
+        const sign = diff >= 0 ? '+' : '-';
+        matching.textContent = getDsmMatchingLabel() + ': ' + sign + '₹ ' + fmtINR(Math.abs(diff));
+        matching.style.color = diff >= 0 ? '#15803d' : '#dc2626';
+        matching.style.fontWeight = '700';
+      }
+
       const sNet = document.getElementById('dsmSumNetCash');
+      const netRowsSubtotal = document.getElementById('dsmNetRowsSubtotal');
+      const creditRowsSubtotal = document.getElementById('dsmCreditRowsSubtotal');
       const pPill = document.getElementById('dsmPartyCashPill');
       const jPill = document.getElementById('dsmJamaPill');
       const fNet = document.getElementById('dsmFinalNet');
       const sCred = document.getElementById('dsmSumCredit');
       const mPill = document.getElementById('dsmMinusPill');
       const fCred = document.getElementById('dsmFinalCred');
+      const fGrand = document.getElementById('dsmFinalGrand');
 
-      if (sNet) sNet.textContent = '₹ ' + fmtINR(sumNetCash);
-      if (pPill) pPill.textContent = 'पार्टी जमा (Cash): +₹ ' + fmtINR(t.partyCash);
+      if (sNet) sNet.textContent = '₹ ' + fmtINR(Math.round(sumNetCash));
+      if (netRowsSubtotal) netRowsSubtotal.textContent = fmtINR(Math.round(sumNetCash + t.partyCash));
+      if (creditRowsSubtotal) creditRowsSubtotal.textContent = fmtINR(sumCredit);
+      if (pPill) pPill.textContent = (getAppLang() === 'en' ? 'Party Deposit (Cash): +₹ ' : 'Party Jama (Cash): +₹ ') + fmtINR(t.partyCash);
       if (jPill) {
-        jPill.textContent = 'समायोजन: ' + extraSignStr;
+        jPill.textContent = (getAppLang() === 'en' ? 'Adjustment: ' : 'Samayojan: ') + extraSignStr;
         jPill.className = extraCashSigned >= 0 ? 'pill-green' : 'pill-red';
+        jPill.style.display = Math.abs(extraCashSigned) >= 0.005 ? 'inline-block' : 'none';
       }
-      if (fNet) fNet.textContent = 'कुल नेट: ₹ ' + fmtINR(finalNetCash);
+      if (fNet) fNet.textContent = (getAppLang() === 'en' ? 'Total Cash: ₹ ' : 'Total Cash: ₹ ') + fmtINR(Math.round(finalNetCash));
       if (sCred) sCred.textContent = '₹ ' + fmtINR(sumCredit);
       if (mPill) {
-        mPill.textContent = 'क्रेडिट समायोजन: ' + credSignStr;
+        mPill.textContent = (getAppLang() === 'en' ? 'Credit Adjustment: ' : 'Credit Samayojan: ') + credSignStr;
         mPill.className = creditSigned <= 0 ? 'pill-red' : 'pill-green';
+        mPill.style.display = Math.abs(creditSigned) >= 0.005 ? 'inline-block' : 'none';
       }
-      if (fCred) fCred.textContent = 'कुल क्रेडिट: ₹ ' + fmtINR(finalCredit);
+      if (fCred) fCred.textContent = (getAppLang() === 'en' ? 'Total Credit: ₹ ' : 'Kul Credit: ₹ ') + fmtINR(finalCredit);
+      if (fGrand) fGrand.textContent = 'Total: ₹ ' + fmtINR(Math.round(sumTotal));
     }
 
     function renderPartyDepositCardHtml() {
@@ -3857,7 +4061,17 @@
     }
 
     /* In-place Updaters */
+    function setSalesNonWorking(type, idx, checked) {
+      if (!ensureWritable()) { renderAll(); return; }
+      const row = (state.nozzles[type] || [])[idx];
+      if (!row || row.masterOnly) return;
+      pushUndoSnapshot();
+      row.nonWorking = !checked;
+      persistOnly();
+      renderAll();
+    }
     function updateNozzle(type, idx, field, val) {
+      if (!ensureWritable()) return;
       state.nozzles[type][idx][field] = (field === 'name' || field === 'dsm') ? val : (parseFloat(val) || 0);
       if (field === 'dsm') {
         const pt = parseInt(state.nozzles[type][idx].point, 10);
@@ -3871,6 +4085,7 @@
       }
     }
     function updateRate(type, val, sourceInput) {
+      if (!ensureWritable()) return;
       const r = parseFloat(val) || 0;
       state.rates[type] = r;
       const ft = (state.fuelTypes || []).find(f => f.key === type);
@@ -3881,95 +4096,113 @@
       persistOnly();
       refreshSalesNumbersOnly();
     }
+    function renumberAutoNozzles(type) {
+      const rows = (state.nozzles && state.nozzles[type]) || [];
+      const prefix = String(type) + '-';
+      const auto = rows.filter(r => String(r.name || '').startsWith(prefix) && /^\d+$/.test(String(r.name).slice(prefix.length)));
+      auto.sort((a, b) => Number(String(a.name).slice(prefix.length)) - Number(String(b.name).slice(prefix.length)));
+      auto.forEach((r, i) => { r.name = prefix + (i + 1); });
+    }
     function getNextAutoNozzleName(type) {
       const existing = state.nozzles[type] || [];
-      let maxN = existing.length;
+      const used = new Set();
       existing.forEach(n => {
-        const m = String(n.name || '').match(/-(\d+)$/);
-        if (m) maxN = Math.max(maxN, parseInt(m[1], 10));
+        const name = String(n.name || '').trim();
+        const prefix = String(type).trim();
+        if (!name.toLowerCase().startsWith(prefix.toLowerCase())) return;
+        const suffix = name.slice(prefix.length).trim();
+        const m = suffix.match(/^-?\s*(\d+)$/);
+        if (m) used.add(parseInt(m[1], 10));
       });
-      return `${type}-${maxN + 1}`;
+      let next = 1;
+      while (used.has(next)) next++;
+      return `${type}-${next}`;
     }
     function addNozzle(type) {
       if (isPastReadOnly) { if (typeof showToast === 'function') showToast('🔒 View Only mode — बदलाव करने के लिए पहले ✏️ Edit दबाएँ।', true); return; }
       const mb = document.querySelector('#modalWrap .modal-bottom');
       if (mb) mb.style.display = 'none';
       const _hdrEx = document.getElementById('modalHeaderExtra');
-      if (_hdrEx) _hdrEx.innerHTML = '';
-      const autoName = getNextAutoNozzleName(type);
-      const pts = getAllPoints();
-      const ptOpts = pts.map(pt =>
-        `<option value="${pt.num}">${escAttr(pt.label)} — ${escAttr(pt.desc)}</option>`
-      ).join('');
+      if (_hdrEx) _hdrEx.innerHTML = `<button type="button" class="btn btn-sm btn-light" onclick="openMpdMasterFromNozzle()" title="Master Setup → MPD &amp; Points">⚙ MPD Edit / Delete</button>`;
+      const available = (state.nozzles[type] || []).map((r, i) => ({r, i}))
+        .filter(x => x.r.masterOnly && Number(x.r.masterPoint ?? x.r.point) > 0)
+        .sort((a, b) => Number(a.r.masterPoint ?? a.r.point) - Number(b.r.masterPoint ?? b.r.point) || a.i - b.i);
+      const ptOpts = available.length
+        ? available.map(({r, i}) => `<option value="${i}">${escAttr(r.name)} — P${Number(r.masterPoint ?? r.point)}</option>`).join('')
+        : '<option value="">-- No available nozzles --</option>';
       document.getElementById('modalHeading').textContent = `⛽ नया Nozzle जोड़ें (${type})`;
       document.getElementById('modalContent').innerHTML = `
         <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:6px; padding:10px 12px; font-size:12.5px; color:#1e3a8a; font-weight:700;">
-          नया नोज़ल अपने-आप <b>Master Setup</b> के चुने हुए MPD / Point से भी जुड़ जाएगा।
+          <b>Master Setup</b> में सेव नोज़ल में से Daily Sales के लिए चुनें।
         </div>
         <div style="display:flex; flex-direction:column; gap:10px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px;">
           <div>
             <label style="font-weight:800; font-size:12px; color:#334155; display:block; margin-bottom:4px;">नोज़ल का नाम (Auto-Assigned / लॉक):</label>
-            <input type="text" value="${escAttr(autoName)}" readonly style="width:100%; padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px; background:#e2e8f0; color:#0f172a; font-weight:800; font-size:13.5px; cursor:not-allowed;" />
+            <input id="addNozzleNamePreview" type="text" value="${escAttr(available.length ? available[0].r.name : '')}" readonly style="width:100%; padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px; background:#e2e8f0; color:#0f172a; font-weight:800; font-size:13.5px; cursor:not-allowed;" />
           </div>
           <div>
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; gap:6px;">
               <label style="font-weight:800; font-size:12px; color:#334155;">कौन-सा MPD / Point चुनें:</label>
               <button type="button" class="btn btn-sm btn-new" style="padding:3px 9px; font-size:11.5px;" onclick="addMpdFromNozzleModal()">+ New MPD</button>
             </div>
-            <select id="addNozzlePointSelect" style="width:100%; padding:7px 10px; border:1px solid #2563eb; border-radius:6px; background:#fff; color:#111827; font-weight:700; font-size:13px;">
+            <select id="addNozzlePointSelect" onchange="updateAddNozzlePreview('${escAttr(type).replace(/'/g, "\\'")}', this.value)" style="width:100%; padding:7px 10px; border:1px solid #2563eb; border-radius:6px; background:#fff; color:#111827; font-weight:700; font-size:13px;">
               ${ptOpts}
             </select>
           </div>
         </div>
         <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:4px; border-top:1px solid #e5e7eb;">
           <button type="button" class="btn btn-light" onclick="closeModal()">Cancel</button>
-          <button type="button" class="btn btn-save" onclick="confirmAddNozzle('${escAttr(type).replace(/'/g, "\\'")}', '${escAttr(autoName).replace(/'/g, "\\'")}')">✅ Add Nozzle</button>
+          <button type="button" class="btn btn-save" onclick="confirmAddNozzle('${escAttr(type).replace(/\'/g, "\\\'")}', \'\')">✅ Add Nozzle</button>
         </div>
       `;
       document.getElementById('modalWrap').classList.add('show'); applyLanguageToDom();
     }
+    function updateAddNozzlePreview(type, value) {
+      const preview = document.getElementById('addNozzleNamePreview');
+      const row = value === '' ? null : (state.nozzles[type] || [])[Number(value)];
+      if (preview) preview.value = row ? row.name : '';
+    }
+    function openMpdMasterFromNozzle() {
+      closeModal();
+      masterSetupSubTab = 'mpd';
+      openMasterFullPage();
+    }
     function addMpdFromNozzleModal() {
-      pushUndoSnapshot();
-      const next = (state.mpds || []).length + 1;
-      if (!Array.isArray(state.mpds)) state.mpds = [];
-      state.mpds.push({ id: 'mpd' + Date.now(), name: `MPD ${next}` });
-      persistOnly();
-      const sel = document.getElementById('addNozzlePointSelect');
-      if (sel) {
-        const pts = getAllPoints();
-        sel.innerHTML = pts.map(pt =>
-          `<option value="${pt.num}">${escAttr(pt.label)} — ${escAttr(pt.desc)}</option>`
-        ).join('');
-        const newSideAPt = (next - 1) * 2 + 1;
-        sel.value = String(newSideAPt);
-      }
-      showToast(`✅ MPD ${next} (Point ${(next - 1) * 2 + 1} & ${next * 2}) जुड़ गया!`);
+      // Use the same nozzle-count and side/fuel configuration as Master Setup.
+      // Saving this dialog creates the MPD and its configured nozzles once.
+      addMpd();
     }
     function confirmAddNozzle(type, autoName) {
+      if (!ensureWritable()) return;
       const sel = document.getElementById('addNozzlePointSelect');
-      const ptNum = parseInt(sel ? sel.value : '1', 10) || 1;
+      if (!sel || sel.value === '') { showToast('पहले Master Setup से नोज़ल चुनें।', true); return; }
+      const row = (state.nozzles[type] || [])[Number(sel.value)];
+      if (!row || !row.masterOnly) { showToast('नोज़ल उपलब्ध नहीं है।', true); return; }
       pushUndoSnapshot();
-      if (!state.nozzles[type]) state.nozzles[type] = [];
-      state.nozzles[type].push({
-        id: type + Date.now(),
-        name: autoName,
-        point: ptNum,
-        dsm: getDsmForPoint(ptNum),
-        open: 0,
-        close: 0,
-        test: 0
-      });
+      row.masterOnly = false;
+      if (row.masterPoint != null) row.point = Number(row.masterPoint);
+      row.open = 0; row.close = 0; row.test = 0;
+      row.dsm = getDsmForPoint(row.point) || '';
       persistOnly();
       closeModal();
-      showToast(`✅ ${autoName} को Point ${ptNum} में जोड़ दिया गया`);
+      renderAll();
+      showToast(`✅ ${row.name} Daily Sales में जुड़ गया`);
     }
+
     function deleteNozzle(type, idx) {
       if (isPastReadOnly) { if (typeof showToast === 'function') showToast('🔒 View Only mode — बदलाव करने के लिए पहले ✏️ Edit दबाएँ।', true); return; }
       const item = (state.nozzles[type] || [])[idx];
       if (!item) return;
       const doDelete = () => {
         pushUndoSnapshot();
-        state.nozzles[type].splice(idx, 1);
+        if (Number(item.masterPoint ?? item.point) > 0 && getAllPoints().some(p => Number(p.num) === Number(item.masterPoint ?? item.point))) {
+          item.masterOnly = true;
+          if (item.masterPoint != null) item.point = Number(item.masterPoint);
+          item.open = 0; item.close = 0; item.test = 0;
+          item.dsm = getDsmForPoint(item.point) || '';
+        } else {
+          state.nozzles[type].splice(idx, 1);
+        }
         persistOnly();
         renderAll();
       };
@@ -4177,12 +4410,105 @@
       showToast('✅ नए Fuel Rates अपडेट हो गए (Sales & Master Setup)');
     }
 
+    function toggleDsmPointDetails(groupKey) {
+      const rows = document.querySelectorAll(`tr.dsm-point-detail[data-dsm-group="${groupKey}"]`);
+      if (!rows.length) return;
+      const open = rows[0].style.display === 'none';
+      rows.forEach(r => { r.style.display = open ? 'table-row' : 'none'; });
+    }
+
+    function updateDsmGroupCredit(name, value, inputEl) {
+      const clean = String(name || '').trim();
+      const rows = (state.dsmRows || []).filter(r => String(r.dsm || '').trim().toLowerCase() === clean.toLowerCase());
+      if (!rows.length) return;
+      const rawAmount = value === '' ? 0 : (parseFloat(value) || 0);
+      const amount = Math.max(0, Math.round(rawAmount));
+      if (inputEl && value !== '') inputEl.value = String(amount);
+      rows.forEach((r, i) => { r.credit = i === 0 ? amount : 0; });
+      persistOnly();
+      const total = rows.reduce((sum, r) => sum + (Number(getPointSalesBreakdown(r.point).total) || 0), 0);
+      const net = total - amount;
+      // Locate the rendered DSM main row by its group index. This remains
+      // correct even when unassigned DSM rows appear before a named DSM.
+      const namesSeen = new Set();
+      let groupIndex = -1;
+      (state.dsmRows || []).forEach((r, idx) => {
+        const rowName = String(r.dsm || '').trim();
+        const key = rowName ? 'dsm:' + rowName.toLowerCase() : 'row:' + idx;
+        if (!namesSeen.has(key)) {
+          namesSeen.add(key);
+          if (rowName && rowName.toLowerCase() === clean.toLowerCase()) groupIndex = namesSeen.size - 1;
+        }
+      });
+      const main = document.querySelector(`.dsm-group-main[data-dsm-group-index="${groupIndex}"]`);
+      if (main) {
+        const netCell = main.querySelector('td:nth-last-child(4)');
+        if (netCell) netCell.textContent = '₹ ' + fmtINR(Math.round(net));
+      }
+      refreshDsmNumbersOnly();
+    }
+
+    function deleteDsmGroup(name) {
+      const clean = String(name || '').trim().toLowerCase();
+      const indexes = (state.dsmRows || []).map((r, i) => String(r.dsm || '').trim().toLowerCase() === clean ? i : -1).filter(i => i >= 0);
+      if (!indexes.length) return;
+      showConfirmModal('Are you sure you want to delete all Points assigned to this DSM?', () => {
+        pushUndoSnapshot();
+        indexes.reverse().forEach(i => deleteDsmRow(i));
+      }, 'Delete');
+    }
+
+    function unassignDsmPoint(idx) {
+      if (!ensureWritable()) return;
+      const row = (state.dsmRows || [])[idx];
+      if (!row) return;
+      const pointNum = parseInt(row.point, 10) || 0;
+      const oldName = String(row.dsm || '').trim();
+      if (!pointNum || !oldName) return;
+      showConfirmModal(`Remove Point ${pointNum} from ${oldName}? Its sales data will be kept and the Point will become available for another DSM.`, () => {
+        pushUndoSnapshot();
+        row.dsm = '';
+        syncPointDsmToSales(pointNum, '');
+        persistOnly();
+        renderAll();
+        showToast(`Point ${pointNum} removed from ${oldName}. Sales data kept.`);
+      }, 'Remove Point');
+    }
+
+    function updateDsmGroupAssignment(idx, dsmName) {
+      if (!ensureWritable()) return;
+      const target = (state.dsmRows || [])[idx];
+      if (!target) return;
+      const oldName = String(target.dsm || '').trim().toLowerCase();
+      const newName = String(dsmName || '').trim();
+      // Reassign every Point currently grouped under this DSM together.
+      const affected = oldName
+        ? (state.dsmRows || []).filter(r => String(r.dsm || '').trim().toLowerCase() === oldName)
+        : [target];
+      affected.forEach(r => {
+        r.dsm = newName;
+        if (r.point) syncPointDsmToSales(r.point, newName);
+      });
+      persistOnly();
+      renderAll();
+    }
+
     function updateDsmRow(idx, field, val) {
       if (field === 'point') {
         pushUndoSnapshot();
         const pt = parseInt(val, 10) || '';
+        if (pt && (state.dsmRows || []).some((r, j) => j !== idx && parseInt(r.point, 10) === pt)) {
+          showToast('यह Point पहले से दूसरे DSM को दिया गया है।', true);
+          renderAll();
+          return;
+        }
+        const oldPt = parseInt(state.dsmRows[idx].point, 10) || 0;
+        const dsmName = String(state.dsmRows[idx].dsm || '').trim();
         state.dsmRows[idx].point = pt;
-        if (pt && state.dsmRows[idx].dsm) syncPointDsmToSales(pt, state.dsmRows[idx].dsm);
+        if (oldPt && oldPt !== pt && !state.dsmRows.some((r, j) => j !== idx && Number(r.point) === oldPt)) {
+          syncPointDsmToSales(oldPt, '');
+        }
+        if (pt && dsmName) syncPointDsmToSales(pt, dsmName);
         persistOnly();
         renderAll();
       } else if (field === 'dsm') {
@@ -4227,6 +4553,19 @@
       if (!item) return;
       const doDelete = () => {
         pushUndoSnapshot();
+        const point = parseInt(item.point, 10) || 0;
+        // Clear the point's DSM assignment as well; otherwise reconciliation
+        // recreates the deleted row immediately from nozzle/oil assignments.
+        if (point > 0) {
+          (state.fuelTypes || []).forEach(ft => {
+            ((state.nozzles && state.nozzles[ft.key]) || []).forEach(nr => {
+              if ((parseInt(nr.point, 10) || 0) === point) nr.dsm = '';
+            });
+          });
+          (state.oils || []).forEach(o => {
+            if ((parseInt(o.point, 10) || 0) === point) o.dsm = '';
+          });
+        }
         state.dsmRows.splice(idx, 1);
         persistOnly();
         renderAll();
@@ -4256,22 +4595,61 @@
       getAdjList(listKey, legacyKey)[idx].name = val;
       persistOnly();
     }
+    function getDsmNetRowsSubtotalForAdjustmentLimit() {
+      let subtotal = 0;
+      (state.dsmRows || []).forEach(row => {
+        const b = getPointSalesBreakdown(row.point);
+        subtotal += (Number(b.total) || 0) - (parseFloat(row.credit) || 0);
+      });
+      subtotal += _dsmCollectUnassignedGroups().reduce((sum, g) => sum + (Number(g.total) || 0), 0);
+      subtotal += (state.partyRows || []).reduce((sum, p) => sum + (p.mode === 'Cash' ? (parseFloat(p.amount) || 0) : 0), 0);
+      return Math.max(0, subtotal);
+    }
+    function validateNetCashAdjustment(list, changedIndex, proposedEntry) {
+      const candidate = list.map((entry, i) => i === changedIndex ? proposedEntry : entry);
+      const proposedTotal = sumAdjList(candidate, '+');
+      const maxMinus = getDsmNetRowsSubtotalForAdjustmentLimit();
+      if (proposedTotal < -maxMinus - 0.000001) {
+        showToast(getAppLang() === 'en' ? 'You cannot subtract more than the available Net Cash (DSM Subtotal + Party Cash).' : 'DSM Subtotal + Party Cash से ज्यादा Net Cash Minus नहीं कर सकते।', true);
+        return false;
+      }
+      return true;
+    }
     function toggleAdjSign(listKey, legacyKey, idx) {
-      pushUndoSnapshot();
       const defaultSign = listKey === 'creditMinusList' ? '-' : '+';
       const list = getAdjList(listKey, legacyKey);
-      list[idx].sign = (list[idx].sign === '-') ? '+' : '-';
+      const nextEntry = { ...list[idx], sign: list[idx].sign === '-' ? '+' : '-' };
+      if (listKey === 'extraCashList' && !validateNetCashAdjustment(list, idx, nextEntry)) return;
+      pushUndoSnapshot();
+      list[idx].sign = nextEntry.sign;
       state[legacyKey] = sumAdjList(list, defaultSign);
       persistOnly();
       renderAll();
     }
-    function updateAdjEntry(listKey, legacyKey, idx, val) {
+    function updateAdjEntry(listKey, legacyKey, idx, val, inputEl = null) {
       const defaultSign = listKey === 'creditMinusList' ? '-' : '+';
       const list = getAdjList(listKey, legacyKey);
-      list[idx].amount = Math.abs(parseFloat(val) || 0);
+      const nextEntry = { ...list[idx], amount: Math.abs(parseFloat(val) || 0) };
+      if (listKey === 'extraCashList' && !validateNetCashAdjustment(list, idx, nextEntry)) {
+        if (inputEl) inputEl.value = list[idx].amount || '';
+        return;
+      }
+      list[idx].amount = nextEntry.amount;
       state[legacyKey] = sumAdjList(list, defaultSign);
       persistOnly();
       refreshDsmNumbersOnly();
+    }
+    function openAdjEntry(listKey, legacyKey, forcedSign = null) {
+      if (listKey === 'extraCashList') window.__dsmExtraAdjOpen = true;
+      if (listKey === 'creditMinusList') window.__dsmCreditAdjOpen = true;
+      const list = getAdjList(listKey, legacyKey);
+      const hasReusableBlank = list.some(item => (parseFloat(item.amount) || 0) === 0 && !(item.name || '').trim());
+      if (hasReusableBlank) {
+        persistOnly();
+        renderAll();
+        return;
+      }
+      addAdjEntry(listKey, legacyKey, forcedSign);
     }
     function addAdjEntry(listKey, legacyKey, forcedSign = null) {
       pushUndoSnapshot();
@@ -4282,11 +4660,22 @@
       persistOnly();
       renderAll();
     }
+    function removeCreditAdjEntry(idx) {
+      if (!ensureWritable()) return;
+      const list = getAdjList('creditMinusList', 'creditMinus');
+      if (!Array.isArray(list) || idx < 0 || idx >= list.length) return;
+      pushUndoSnapshot();
+      list.splice(idx, 1);
+      state.creditMinus = sumAdjList(list, '-');
+      persistOnly();
+      renderAll();
+    }
+
     function removeAdjEntry(listKey, legacyKey, idx) {
       if (!ensureWritable()) return;
       const defaultSign = listKey === 'creditMinusList' ? '-' : '+';
       const list = getAdjList(listKey, legacyKey);
-      if (list.length <= 1) return;
+      if (idx < 0 || idx >= list.length) return;
       const entry = list[idx] || {};
       const doDelete = () => {
         pushUndoSnapshot();
@@ -4606,8 +4995,8 @@
           nozzles: clearedNozzles,
           oils: clearedOils,
           dsmRows: (state.mpds || []).flatMap((m, i) => [
-            { id: 'dr_' + i + '_1', point: i * 2 + 1, dsm: '', credit: 0 },
-            { id: 'dr_' + i + '_2', point: i * 2 + 2, dsm: '', credit: 0 }
+            { id: 'dr_' + i + '_1', point: m.pointA || i * 2 + 1, dsm: '', credit: 0 },
+            { id: 'dr_' + i + '_2', point: m.pointB || i * 2 + 2, dsm: '', credit: 0 }
           ]),
           extraCash: 0,
           extraCashList: [{ name: '', amount: 0, sign: '+' }],
@@ -4628,6 +5017,7 @@
       document.getElementById('drawerOverlay').classList.toggle('show', open);
     }
     function closeModal() {
+      addMpdFromDsmReportFlag = false;
       const mb = document.querySelector('#modalWrap .modal-bottom');
       if (mb) mb.style.display = '';
       const extra = document.getElementById('modalHeaderExtra');
@@ -4662,6 +5052,7 @@
       );
     }
     function openMasterFullPage() {
+      if (!ensureWritable()) return;
       masterBackupSnapshot = JSON.stringify(state);
       masterViewOpen = true;
       updateSlimStickyBar();
@@ -4750,7 +5141,7 @@
       const allNozzles = [];
       (state.fuelTypes || []).forEach(ft => {
         (state.nozzles[ft.key] || []).forEach((n, nIdx) => {
-          allNozzles.push({ fuelKey: ft.key, nIdx, id: n.id, name: n.name, point: parseInt(n.point, 10) || 0 });
+          allNozzles.push({ fuelKey: ft.key, nIdx, id: n.id, name: n.name, point: parseInt(n.masterPoint ?? n.point, 10) || 0 });
         });
       });
 
@@ -4800,8 +5191,8 @@
       }
 
       const mpdCardsHtml = (state.mpds || []).map((mpd, mIdx) => {
-        const ptA = mIdx * 2 + 1;
-        const ptB = mIdx * 2 + 2;
+        const ptA = mpd.pointA || mIdx * 2 + 1;
+        const ptB = mpd.pointB || mIdx * 2 + 2;
         return `
           <div class="mpd-card">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
@@ -5079,7 +5470,58 @@
       showToast(`✅ नोज़ल अब ${newFuelKey} (${row.name}) में बदल गया`);
     }
 
+    // Allocate the lowest unused MPD name, independent of the historical counter.
+    function getAvailableMpdNumber() {
+      const used = new Set((state.mpds || []).map(m => {
+        const match = String(m.name || '').trim().match(/^MPD\s+(\d+)$/i);
+        return match ? Number(match[1]) : 0;
+      }));
+      let n = 1;
+      while (used.has(n)) n++;
+      return n;
+    }
+
+    // Keep automatically named MPDs in consecutive numeric order.
+    // Point numbers and nozzle mappings are deliberately not changed.
+    function compactMpdNames() {
+      if (!Array.isArray(state.mpds)) return;
+      const automatic = state.mpds.filter(m => /^MPD\s+\d+$/i.test(String(m.name || '').trim()));
+      automatic.sort((a,b) => Number(String(a.name).trim().match(/\d+/)[0]) - Number(String(b.name).trim().match(/\d+/)[0]));
+      automatic.forEach((m,i) => { m.name = `MPD ${i + 1}`; });
+      const custom = state.mpds.filter(m => !automatic.includes(m));
+      state.mpds = [...automatic, ...custom];
+      state.nextMpdNumber = automatic.length + 1;
+    }
+
+    // Reassign active point numbers in MPD order. Update all live references
+    // simultaneously so a moved point keeps its own nozzle and DSM data.
+    function compactMpdPoints() {
+      if (!Array.isArray(state.mpds)) return;
+      const mapping = new Map();
+      state.mpds.forEach((m, i) => {
+        const a = Number(m.pointA), b = Number(m.pointB);
+        if (a > 0) mapping.set(a, i * 2 + 1);
+        if (b > 0) mapping.set(b, i * 2 + 2);
+      });
+      const remap = value => {
+        const n = Number(value);
+        return mapping.has(n) ? mapping.get(n) : value;
+      };
+      (state.fuelTypes || []).forEach(ft => {
+        (state.nozzles[ft.key] || []).forEach(r => {
+          if (r.point != null) r.point = remap(r.point);
+          if (r.masterPoint != null) r.masterPoint = remap(r.masterPoint);
+        });
+      });
+      (state.oils || []).forEach(r => { if (r.point != null) r.point = remap(r.point); });
+      (state.dsmRows || []).forEach(r => { if (r.point != null) r.point = remap(r.point); });
+      (state.partyRows || []).forEach(r => { if (r.point != null) r.point = remap(r.point); });
+      state.mpds.forEach((m, i) => { m.pointA = i * 2 + 1; m.pointB = i * 2 + 2; });
+      state.nextPointNumber = state.mpds.length * 2 + 1;
+    }
+
     function addMpd() {
+      if (!ensureWritable()) return;
       const defFuel = (state.fuelTypes && state.fuelTypes[0] && state.fuelTypes[0].key) || 'MS';
       mpdAddConfig = {
         total: 4,
@@ -5128,18 +5570,19 @@
     }
 
     function openAddMpdModal() {
+      const tr = (en, hi) => getAppLang() === 'en' ? en : hi;
       const mb = document.querySelector('#modalWrap .modal-bottom');
       if (mb) mb.style.display = 'none';
       const _hdrEx = document.getElementById('modalHeaderExtra');
-      if (_hdrEx) _hdrEx.innerHTML = '';
+      if (_hdrEx) _hdrEx.innerHTML = `<button type="button" class="btn btn-sm btn-light" onclick="openMpdMasterFromNozzle()" title="${tr('Master Setup → MPD &amp; Points', 'मास्टर सेटअप → MPD और पॉइंट')}">⚙ ${tr('MPD Edit / Delete', 'MPD संपादित / हटाएँ')}</button>`;
 
-      const next = (state.mpds || []).length + 1;
-      const ptA = (next - 1) * 2 + 1;
-      const ptB = (next - 1) * 2 + 2;
+      const next = getAvailableMpdNumber();
+      const ptA = state.nextPointNumber || (state.mpds || []).length * 2 + 1;
+      const ptB = ptA + 1;
       const total = mpdAddConfig.total;
       const isOdd = total % 2 !== 0;
 
-      document.getElementById('modalHeading').textContent = `🏭 नया MPD ${next} जोड़ें (Point ${ptA} & Point ${ptB})`;
+      document.getElementById('modalHeading').textContent = tr(`🏭 Add New MPD ${next} (Point ${ptA} & Point ${ptB})`, `🏭 नया MPD ${next} जोड़ें (पॉइंट ${ptA} और पॉइंट ${ptB})`);
 
       const quickBtns = [2, 4, 6, 8, 10].map(q => {
         const active = total === q;
@@ -5152,24 +5595,24 @@
 
       const sideARows = Array.from({ length: mpdAddConfig.sideA }, (_, i) => `
         <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:5px;">
-          <span style="font-size:12px; font-weight:700; color:#334155;">Nozzle ${i + 1}:</span>
-          <select style="flex:1; padding:4px 6px; border:1px solid #cbd5e1; border-radius:5px; font-weight:700; font-size:12px;" onchange="mpdAddConfig.fuelsA[${i}] = this.value">${fuelOptsFor(mpdAddConfig.fuelsA[i])}</select>
+          <span style="font-size:12px; font-weight:700; color:#334155;">${tr('Nozzle', 'नोज़ल')} ${i + 1}:</span>
+          <select style="flex:1; padding:4px 6px; border:1px solid #cbd5e1; border-radius:5px; font-weight:700; font-size:12px;" onchange="mpdAddConfig.fuelsA[${i}] = this.value; updateMpdFuelSummary()">${fuelOptsFor(mpdAddConfig.fuelsA[i])}</select>
         </div>
-      `).join('') || `<div style="font-size:11.5px; color:#94a3b8;">0 Nozzles</div>`;
+      `).join('') || `<div style="font-size:11.5px; color:#94a3b8;">${tr('0 Nozzles', '0 नोज़ल')}</div>`;
 
       const sideBRows = Array.from({ length: mpdAddConfig.sideB }, (_, i) => `
         <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:5px;">
-          <span style="font-size:12px; font-weight:700; color:#334155;">Nozzle ${i + 1}:</span>
-          <select style="flex:1; padding:4px 6px; border:1px solid #cbd5e1; border-radius:5px; font-weight:700; font-size:12px;" onchange="mpdAddConfig.fuelsB[${i}] = this.value">${fuelOptsFor(mpdAddConfig.fuelsB[i])}</select>
+          <span style="font-size:12px; font-weight:700; color:#334155;">${tr('Nozzle', 'नोज़ल')} ${i + 1}:</span>
+          <select style="flex:1; padding:4px 6px; border:1px solid #cbd5e1; border-radius:5px; font-weight:700; font-size:12px;" onchange="mpdAddConfig.fuelsB[${i}] = this.value; updateMpdFuelSummary()">${fuelOptsFor(mpdAddConfig.fuelsB[i])}</select>
         </div>
-      `).join('') || `<div style="font-size:11.5px; color:#94a3b8;">0 Nozzles</div>`;
+      `).join('') || `<div style="font-size:11.5px; color:#94a3b8;">${tr('0 Nozzles', '0 नोज़ल')}</div>`;
 
       document.getElementById('modalContent').innerHTML = `
         <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:10px 12px;">
-          <div style="font-weight:800; font-size:13px; color:#1e3a8a; margin-bottom:6px;">इस MPD में कुल कितने नोज़ल हैं?</div>
+          <div style="font-weight:800; font-size:13px; color:#1e3a8a; margin-bottom:6px;">${tr('How many nozzles are in this MPD?', 'इस MPD में कुल कितने नोज़ल हैं?')}</div>
           <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
             ${quickBtns}
-            <span style="font-size:11.5px; font-weight:700; color:#475569; margin-left:4px;">Custom:</span>
+            <span style="font-size:11.5px; font-weight:700; color:#475569; margin-left:4px;">${tr('Custom:', 'अन्य संख्या:')}</span>
             <input type="number" min="1" step="1" value="${total}" style="width:68px; padding:4px 7px; border:1px solid #2563eb; border-radius:5px; font-weight:800; text-align:center;" onchange="setMpdTotalNozzles(this.value)" />
           </div>
         </div>
@@ -5177,44 +5620,70 @@
         <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px 12px;">
           <div style="font-size:12px; font-weight:800; color:${isOdd ? '#b45309' : '#15803d'}; margin-bottom:8px;">
             ${isOdd
-              ? `⚠️ कुल ${total} नोज़ल हैं — बताएं Side A और Side B में कितने-कितने नोज़ल रहेंगे:`
-              : `✅ कुल ${total} नोज़ल अपने-आप दोनों साइड बराबर (${mpdAddConfig.sideA} + ${mpdAddConfig.sideB}) बँट गए हैं:`}
+              ? tr(`⚠️ ${total} nozzles — specify the count for each side:`, `⚠️ कुल ${total} नोज़ल हैं — दोनों साइड की संख्या बताएं:`)
+              : tr(`✅ ${total} nozzles split equally (${mpdAddConfig.sideA} + ${mpdAddConfig.sideB}):`, `✅ कुल ${total} नोज़ल अपने-आप दोनों साइड बराबर (${mpdAddConfig.sideA} + ${mpdAddConfig.sideB}) बँट गए हैं:`)}
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+            <label style="font-weight:700;">${tr('Apply to all:', 'सभी पर लागू करें:')}</label>
+            <select id="mpdBulkFuel" style="padding:5px; border:1px solid #cbd5e1; border-radius:5px;">${fuelOptsFor(mpdAddConfig.fuelsA[0] || mpdAddConfig.fuelsB[0])}</select>
+            <button type="button" class="btn btn-sm btn-light" onclick="applyMpdBulkFuel()">${tr('Apply', 'लागू करें')}</button>
           </div>
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px;">
             <div style="background:#fff; border:1px solid #cbd5e1; border-radius:6px; padding:8px;">
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; border-bottom:1px solid #e2e8f0; padding-bottom:5px;">
-                <span style="font-weight:800; color:#1e3a8a;">Side A (Point ${ptA})</span>
-                <input type="number" min="0" max="${total}" value="${mpdAddConfig.sideA}" style="width:52px; padding:2px 5px; border:1px solid #cbd5e1; border-radius:4px; text-align:center; font-weight:800;" onchange="setMpdSideCount('A', this.value)" />
+                <span style="font-weight:800; color:#1e3a8a;">${tr('Side A', 'साइड A')} (${tr('Point', 'पॉइंट')} ${ptA})</span>
+                <label style="display:flex; align-items:center; gap:4px; font-size:11px; font-weight:700; color:#475569;">Nozzles <input type="number" min="0" max="${total}" value="${mpdAddConfig.sideA}" style="width:52px; padding:2px 5px; border:1px solid #cbd5e1; border-radius:4px; text-align:center; font-weight:800;" onchange="setMpdSideCount('A', this.value)" /></label>
               </div>
               ${sideARows}
             </div>
             <div style="background:#fff; border:1px solid #cbd5e1; border-radius:6px; padding:8px;">
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; border-bottom:1px solid #e2e8f0; padding-bottom:5px;">
-                <span style="font-weight:800; color:#1e3a8a;">Side B (Point ${ptB})</span>
-                <input type="number" min="0" max="${total}" value="${mpdAddConfig.sideB}" style="width:52px; padding:2px 5px; border:1px solid #cbd5e1; border-radius:4px; text-align:center; font-weight:800;" onchange="setMpdSideCount('B', this.value)" />
+                <span style="font-weight:800; color:#1e3a8a;">${tr('Side B', 'साइड B')} (${tr('Point', 'पॉइंट')} ${ptB})</span>
+                <label style="display:flex; align-items:center; gap:4px; font-size:11px; font-weight:700; color:#475569;">Nozzles <input type="number" min="0" max="${total}" value="${mpdAddConfig.sideB}" style="width:52px; padding:2px 5px; border:1px solid #cbd5e1; border-radius:4px; text-align:center; font-weight:800;" onchange="setMpdSideCount('B', this.value)" /></label>
               </div>
               ${sideBRows}
             </div>
           </div>
         </div>
 
+        <div id="mpdFuelSummary" style="font-size:12px; font-weight:700; color:#334155; padding:6px 0;"></div>
         <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:4px; border-top:1px solid #e5e7eb;">
-          <button type="button" class="btn btn-light" onclick="closeModal()">Cancel</button>
+          <button type="button" class="btn btn-light" onclick="closeModal()">${tr('Cancel', 'रद्द करें')}</button>
           <button type="button" class="btn btn-save" onclick="confirmAddMpdFromModal()">✅ Save MPD &amp; Nozzles</button>
         </div>
       `;
       document.getElementById('modalWrap').classList.add('show');
+      updateMpdFuelSummary();
       applyLanguageToDom();
     }
 
-    function confirmAddMpdFromModal() {
-      pushUndoSnapshot();
-      const next = (state.mpds || []).length + 1;
-      if (!Array.isArray(state.mpds)) state.mpds = [];
-      state.mpds.push({ id: 'mpd' + Date.now(), name: `MPD ${next}` });
+    function updateMpdFuelSummary() {
+      const el = document.getElementById('mpdFuelSummary');
+      if (!el) return;
+      const fuels = [...mpdAddConfig.fuelsA, ...mpdAddConfig.fuelsB];
+      const counts = new Map();
+      fuels.forEach(f => counts.set(f, (counts.get(f) || 0) + 1));
+      const en = getAppLang() === 'en';
+      el.textContent = (en ? 'Summary: ' : 'सारांश: ') + Array.from(counts, ([f,n]) => `${f}: ${n} ${en ? 'Nozzles' : 'नोज़ल'}`).join(' | ') + ` | ${en ? 'Total' : 'कुल'}: ${fuels.length}`;
+    }
+    function applyMpdBulkFuel() {
+      const fuel = document.getElementById('mpdBulkFuel')?.value;
+      if (!fuel) return;
+      mpdAddConfig.fuelsA = mpdAddConfig.fuelsA.map(() => fuel);
+      mpdAddConfig.fuelsB = mpdAddConfig.fuelsB.map(() => fuel);
+      openAddMpdModal();
+    }
 
-      const ptA = (next - 1) * 2 + 1;
-      const ptB = (next - 1) * 2 + 2;
+    function confirmAddMpdFromModal() {
+      if (!ensureWritable()) return;
+      pushUndoSnapshot();
+      const next = getAvailableMpdNumber();
+      if (!Array.isArray(state.mpds)) state.mpds = [];
+      const ptA = state.nextPointNumber || state.mpds.length * 2 + 1;
+      const ptB = ptA + 1;
+      state.mpds.push({ id: 'mpd' + Date.now(), name: `MPD ${next}`, pointA: ptA, pointB: ptB });
+      state.nextMpdNumber = next + 1;
+      state.nextPointNumber = ptB + 1;
       const createSideNozzles = (fuels, ptNum) => {
         const dsm = getDsmForPoint(ptNum) || '';
         (fuels || []).forEach((fuelKey, i) => {
@@ -5224,6 +5693,8 @@
             id: fuelKey.toLowerCase().replace(/[^a-z0-9]/g, '') + '_' + Date.now() + '_' + ptNum + '_' + i,
             name: autoName,
             point: ptNum,
+            masterPoint: ptNum,
+            masterOnly: true,
             dsm,
             open: 0,
             close: 0,
@@ -5246,6 +5717,7 @@
       }
       persistOnly();
       closeModal();
+      if (masterViewOpen) renderMasterFullPage();
       showToast(`✅ MPD ${next} (${mpdAddConfig.total} Nozzles) जुड़ गया!`);
     }
     function updateMpdName(idx, val) {
@@ -5255,17 +5727,26 @@
     }
     function deleteMpd(idx) {
       if ((state.mpds || []).length <= 1) { showToast('At least 1 MPD is required!', true); return; }
-      showConfirmModal('Remove this MPD?', () => {
+      showConfirmModal('इस MPD को हटाने पर इसके Points से जुड़े खाली Nozzles भी हट जाएँगे। रीडिंग वाले Nozzles की केवल लिंकिंग हटेगी। क्या आप आगे बढ़ना चाहते हैं?', () => {
         pushUndoSnapshot();
         const removed = state.mpds.splice(idx, 1)[0];
         if (removed) {
-          const deadPts = [removed.sideAPoint, removed.sideBPoint].filter(Boolean);
+          const deadPts = [removed.pointA || idx * 2 + 1, removed.pointB || idx * 2 + 2];
           (state.fuelTypes || []).forEach(ft => {
-            (state.nozzles && state.nozzles[ft.key] || []).forEach(nr => {
-              if (deadPts.includes(nr.point)) nr.point = 0;
-            });
+            if (state.nozzles && Array.isArray(state.nozzles[ft.key])) {
+              state.nozzles[ft.key] = state.nozzles[ft.key].filter(nr => {
+                if (!deadPts.includes(Number(nr.masterPoint ?? nr.point))) return true;
+                const hasData = (parseFloat(nr.open) || 0) !== 0 || (parseFloat(nr.close) || 0) !== 0 || (parseFloat(nr.test) || 0) !== 0;
+                if (hasData) { nr.point = 0; nr.masterPoint = 0; nr.dsm = ''; return true; }
+                return false;
+              });
+            }
           });
+          (state.oils || []).forEach(o => { if (deadPts.includes(Number(o.point))) { o.point = 0; o.dsm = ''; } });
+          (state.dsmRows || []).forEach(r => { if (deadPts.includes(Number(r.point))) r.point = 0; });
         }
+        compactMpdNames();
+        compactMpdPoints();
         persistOnly();
         renderMasterFullPage();
       }, 'Remove');
@@ -5273,18 +5754,31 @@
     function assignNozzleToPoint(fuelKey, nIdx, pointNum) {
       pushUndoSnapshot();
       const row = state.nozzles[fuelKey][nIdx];
+      row.masterPoint = pointNum;
       row.point = pointNum;
       const autoDsm = getDsmForPoint(pointNum);
-      if (autoDsm) row.dsm = autoDsm;
+      row.dsm = autoDsm || '';
       persistOnly();
       renderMasterFullPage();
     }
     function unassignNozzleFromPoint(fuelKey, nIdx) {
-      pushUndoSnapshot();
-      const row = state.nozzles[fuelKey][nIdx];
-      if (row) row.point = 0;
-      persistOnly();
-      renderMasterFullPage();
+      const list = state.nozzles[fuelKey] || [];
+      const row = list[nIdx];
+      if (!row) return;
+      const remove = () => {
+        const current = list.indexOf(row);
+        if (current < 0) return;
+        pushUndoSnapshot();
+        list.splice(current, 1);
+        persistOnly();
+        renderMasterFullPage();
+      };
+      const hasReadings = ['open', 'close', 'test'].some(k => (parseFloat(row[k]) || 0) !== 0);
+      if (hasReadings) {
+        showConfirmModal('इस नोज़ल की रीडिंग भी हट जाएगी। क्या आप इसे हटाना चाहते हैं?', remove, 'Delete');
+      } else {
+        remove();
+      }
     }
     function renameMpdNozzle(fuelKey, nIdx, newName) {
       const row = state.nozzles[fuelKey] && state.nozzles[fuelKey][nIdx];
@@ -5298,17 +5792,14 @@
       if (!fuelKey) return;
       pushUndoSnapshot();
       if (!state.nozzles[fuelKey]) state.nozzles[fuelKey] = [];
-      let _maxN = 0;
-      state.nozzles[fuelKey].forEach(r => {
-        const m = String(r.name || '').match(/(\d+)\s*$/);
-        if (m) { const n = parseInt(m[1], 10); if (n > _maxN) _maxN = n; }
-      });
-      const nextNum = _maxN + 1;
+      const nextNum = Number(getNextAutoNozzleName(fuelKey).slice(String(fuelKey).length + 1));
       const autoDsm = getDsmForPoint(pointNum) || '';
       state.nozzles[fuelKey].push({
         id: fuelKey.toLowerCase().replace(/[^a-z0-9]/g, '') + '_' + Date.now(),
         name: `${fuelKey}-${nextNum}`,
         point: pointNum,
+        masterPoint: pointNum,
+        masterOnly: true,
         dsm: autoDsm,
         open: 0,
         close: 0,
@@ -6028,7 +6519,7 @@
       const mgrInp = document.getElementById('shiftManager');
       if (mgrInp) mgrInp.disabled = isPastReadOnly;
       if (tabBody) {
-        tabBody.querySelectorAll('input, select, textarea, button.btn-del, button.dsm-sign-btn, button.dsm-mini-del, button.dsm-mini-add, .card-head button').forEach(el => {
+        tabBody.querySelectorAll('input, select, textarea, button.btn-del, button.dsm-sign-btn, button.dsm-mini-del, button.dsm-mini-add, .card-head button, .col-dsm button, .col-noz button, .col-pt button').forEach(el => {
           if (!viewingFullDay) el.disabled = isPastReadOnly;
         });
       }
@@ -6465,10 +6956,14 @@
         sumCredit += cr;
         sumNetCash += Math.round(rowTotal - cr);
       });
+      // Include sales without an assigned DSM, just as in the DSM report.
+      const unassignedTotal = _dsmCollectUnassignedGroups().reduce((sum, g) => sum + Math.round(g.total || 0), 0);
+      dsmGrandTotal += unassignedTotal;
+      sumNetCash += unassignedTotal;
       const creditSigned = sumAdjList(getAdjList('creditMinusList', 'creditMinus'), '-');
       const finalCreditExp = Math.round(sumCredit + creditSigned);
       const extraCashSigned = sumAdjList(getAdjList('extraCashList', 'extraCash'), '+');
-      const finalNetCash = Math.round(sumNetCash + t.partyCash + extraCashSigned);
+      const finalNetCash = sumNetCash + t.partyCash + extraCashSigned;
 
       const cleanStock = (isLast && Array.isArray(stockRows))
         ? stockRows.filter(s => s.name && s.qty !== '')
@@ -6994,12 +7489,12 @@
       const creditVal = Math.round(parseFloat(row && row.credit) || 0);
       const detSum = Math.round(getDsmDetailsSum(row));
       if (creditVal === 0 && detSum === 0) {
-        return { text: '📝 लिखें', style: 'padding:4px 8px; font-size:11.5px; white-space:nowrap;', title: 'Credit / Exp विवरण लिखें' };
+        return { text: '📝 Expenses', style: 'padding:4px 8px; font-size:11.5px; white-space:nowrap;', title: 'Credit / Exp विवरण लिखें' };
       }
       if (detSum === creditVal) {
-        return { text: '📝 ✅ OK', style: 'padding:4px 8px; font-size:11.5px; white-space:nowrap; background:#dcfce7; border-color:#86efac; color:#15803d;', title: 'Credit मिलान पूरा (OK)' };
+        return { text: '📝 ✅ Matched', style: 'padding:4px 8px; font-size:11.5px; white-space:nowrap; background:#dcfce7; border-color:#86efac; color:#15803d;', title: 'Credit मिलान पूरा (OK)' };
       }
-      return { text: '📝 ⚠️ बाकी', style: 'padding:4px 8px; font-size:11.5px; white-space:nowrap; background:#fef2f2; border-color:#fca5a5; color:#b91c1c;', title: `Credit बाकी/फर्क: ₹ ${fmtQtySlip(creditVal - detSum)}` };
+      return { text: '📝 ⚠️ Due', style: 'padding:4px 8px; font-size:11.5px; white-space:nowrap; background:#fef2f2; border-color:#fca5a5; color:#b91c1c;', title: `Credit बाकी/फर्क: ₹ ${fmtQtySlip(creditVal - detSum)}` };
     }
 
     function getDsmExpBtnHtml(row, idx) {
@@ -7037,7 +7532,7 @@
             <input type="text" id="dsmCdPartyInp_${i}" value="${escAttr(item.party)}" placeholder="Party / DSM / Online (चुनें या लिखें)" autocomplete="off" style="width:100%; padding:6px 26px 6px 8px; border:1px solid #cbd5e1; border-radius:5px; font-weight:700; font-size:13px;" onfocus="openExpSuggestPopover(${rowIdx}, ${i}, this)" oninput="updateDsmCreditItem(${rowIdx}, ${i}, 'party', this.value); filterExpSuggestPopover(this.value);" onblur="handleExpNameBlur(${rowIdx}, ${i}, this.value)" />
             <button type="button" tabindex="-1" title="Show List" style="position:absolute; right:4px; border:none; background:transparent; cursor:pointer; font-size:12px; color:#64748b; padding:2px 4px;" onmousedown="event.preventDefault(); toggleExpSuggestPopover(${rowIdx}, ${i})">▾</button>
           </div>
-          <input type="number" step="1" min="0" value="${escAttr(item.amount)}" placeholder="Amount ₹" style="padding:6px 8px; border:1px solid #cbd5e1; border-radius:5px; font-weight:700; font-size:13px; text-align:right;" oninput="updateDsmCreditItem(${rowIdx}, ${i}, 'amount', this.value)" />
+          <input type="number" step="1" min="0" value="${escAttr(item.amount)}" placeholder="Amount ₹" style="padding:6px 8px; border:1px solid #cbd5e1; border-radius:5px; font-weight:700; font-size:13px; text-align:right;" oninput="updateDsmCreditItem(${rowIdx}, ${i}, 'amount', this.value, this)" />
           <button type="button" class="btn-del" style="height:32px;" onclick="deleteDsmCreditItem(${rowIdx}, ${i})">🗑️</button>
         </div>
       `).join('');
@@ -7093,10 +7588,14 @@
       updateDsmExpBtnBadge(row, rowIdx);
     }
 
-    function updateDsmCreditItem(rowIdx, itemIdx, field, val) {
+    function updateDsmCreditItem(rowIdx, itemIdx, field, val, inputEl) {
       const row = (state.dsmRows || [])[rowIdx];
       if (!row || !row.creditDetails || !row.creditDetails[itemIdx]) return;
-      row.creditDetails[itemIdx][field] = field === 'amount' ? (val === '' ? '' : (parseFloat(val) || 0)) : val;
+      if (field === 'amount') {
+        const rounded = val === '' ? '' : Math.max(0, Math.round(parseFloat(val) || 0));
+        row.creditDetails[itemIdx][field] = rounded;
+        if (inputEl && val !== '') inputEl.value = String(rounded);
+      } else { row.creditDetails[itemIdx][field] = val; }
       persistOnly();
       refreshDsmCreditModalTotals(rowIdx);
     }
@@ -8804,12 +9303,13 @@
       const { mode, fuelKey, idx } = nozzleDsmPopState;
       const curDsm = mode === 'oil'
         ? ((state.oils && state.oils[idx] && state.oils[idx].dsm) || '')
-        : mode === 'dsmReport'
+        : (mode === 'dsmReport' || mode === 'dsmGroup')
           ? ((state.dsmRows && state.dsmRows[idx] && state.dsmRows[idx].dsm) || '')
           : ((state.nozzles[fuelKey] && state.nozzles[fuelKey][idx] && state.nozzles[fuelKey][idx].dsm) || '');
       wrap.innerHTML = renderDsmPopoverListItems(query, curDsm);
     }
     function openDsmPopoverShared(mode, fuelKey, idx, btnEl) {
+      if (!ensureWritable()) return;
       const pop = ensureNozzleDsmPopover();
       if (nozzleDsmPopState && nozzleDsmPopState.mode === mode && nozzleDsmPopState.fuelKey === fuelKey && nozzleDsmPopState.idx === idx && pop.classList.contains('show')) {
         hideNozzleDsmPopover();
@@ -8823,7 +9323,7 @@
 
       const curDsm = mode === 'oil'
         ? ((state.oils && state.oils[idx] && state.oils[idx].dsm) || '')
-        : mode === 'dsmReport'
+        : (mode === 'dsmReport' || mode === 'dsmGroup')
           ? ((state.dsmRows && state.dsmRows[idx] && state.dsmRows[idx].dsm) || '')
           : ((state.nozzles[fuelKey] && state.nozzles[fuelKey][idx] && state.nozzles[fuelKey][idx].dsm) || '');
 
@@ -8844,6 +9344,7 @@
       }, 20);
     }
     function pickDsmFromSharedPopover(dsmName) {
+      if (!ensureWritable()) return;
       if (!nozzleDsmPopState) return;
       const { mode, fuelKey, idx } = nozzleDsmPopState;
       hideNozzleDsmPopover();
@@ -8853,6 +9354,8 @@
       } else if (mode === 'oil') {
         updateOil(idx, 'dsm', dsmName);
         renderAll();
+      } else if (mode === 'dsmGroup') {
+        updateDsmGroupAssignment(idx, dsmName);
       } else if (mode === 'dsmReport') {
         updateDsmRow(idx, 'dsm', dsmName);
       } else {
@@ -8860,6 +9363,7 @@
       }
     }
     function quickAddNewDsmFromPopover() {
+      if (!ensureWritable()) return;
       if (!nozzleDsmPopState) return;
       const { mode, fuelKey, idx } = nozzleDsmPopState;
       const inp = document.getElementById('quickAddDsmInp');
@@ -8876,6 +9380,8 @@
       } else if (mode === 'oil') {
         updateOil(idx, 'dsm', chosen);
         renderAll();
+      } else if (mode === 'dsmGroup') {
+        updateDsmGroupAssignment(idx, chosen);
       } else if (mode === 'dsmReport') {
         updateDsmRow(idx, 'dsm', chosen);
       } else {
@@ -8907,22 +9413,36 @@
       if (pop) pop.classList.remove('show');
       nozzlePtPopState = null;
     }
+    // Only offer points configured for this fuel in Master Setup.
+    // Daily Sales rows and master-only rows both retain the fuel/point mapping.
+    function getNozzleSiblingPoints(curPt, fuelKey) {
+      const mapped = new Set((state.nozzles[fuelKey] || [])
+        .map(r => Number(r.masterPoint ?? r.point)).filter(n => n > 0));
+      const seen = new Set();
+      return getAllPoints().filter(pt => {
+        const n = Number(pt.num);
+        if (!mapped.has(n) || seen.has(n)) return false;
+        seen.add(n);
+        return true;
+      }).sort((a, b) => Number(a.num) - Number(b.num));
+    }
     function renderNozzlePointListItems(query, fuelKey, idx, curPt) {
       const q = String(query || '').trim().toLowerCase();
-      const pts = getAllPoints().filter(pt => {
-        if (!q) return true;
-        const txt = `p${pt.num} point ${pt.num} ${pt.desc}`.toLowerCase();
-        return txt.includes(q);
-      });
-      if (!pts.length) {
-        return `<div style="font-size:11.5px; color:#64748b; padding:6px 8px; font-weight:600;">कोई Point नहीं मिला</div>`;
-      }
-      return pts.map(pt => `
-        <button type="button" class="exp-suggest-item" style="${pt.num === curPt ? 'background:#eff6ff; color:#1d4ed8;' : ''}" onclick="updateNozzlePoint('${escAttr(fuelKey).replace(/'/g, "\\'")}', ${idx}, ${pt.num})">
-          <span><b>P${pt.num}</b> — ${escAttr(pt.desc)}</span>
-          ${pt.num === curPt ? '<span class="exp-suggest-tag" style="background:#dbeafe; color:#1d4ed8;">✓</span>' : ''}
-        </button>
-      `).join('');
+      const points = getAllPoints();
+      const rows = state.nozzles[fuelKey] || [];
+      const choices = rows.map((r, i) => ({r, i, n: Number(r.masterPoint ?? r.point)}))
+        .filter(x => x.i === idx || x.r.masterOnly)
+        .filter(x => x.n > 0 && points.some(p => Number(p.num) === x.n))
+        .sort((a,b) => a.n - b.n || a.i - b.i)
+        .filter(x => !q || (`p${x.n} point ${x.n} ${x.r.name} ${points.find(p => Number(p.num) === x.n)?.desc || ''}`).toLowerCase().includes(q));
+      if (!choices.length) return `<div style="font-size:11.5px; color:#64748b; padding:6px 8px;">कोई Point नहीं मिला</div>`;
+      return choices.map(({r,i,n}) => {
+        const pt = points.find(p => Number(p.num) === n);
+        return `<button type="button" class="exp-suggest-item" style="${i === idx ? 'background:#eff6ff; color:#1d4ed8;' : ''}" onclick="updateNozzlePoint('${escAttr(fuelKey).replace(/'/g, "\\'")}', ${idx}, ${n}, ${i})">
+          <span><b>P${n}</b> — ${escAttr(r.name)} — ${escAttr(pt ? pt.desc : '')}</span>
+          ${i === idx ? '<span class="exp-suggest-tag">✓</span>' : ''}
+        </button>`;
+      }).join('');
     }
     function filterNozzlePointPopover(query) {
       const wrap = document.getElementById('pointPopoverListWrap');
@@ -8932,6 +9452,7 @@
       wrap.innerHTML = renderNozzlePointListItems(query, fuelKey, idx, curPt);
     }
     function openNozzlePointPopover(fuelKey, idx, btnEl) {
+      if (!ensureWritable()) return;
       const pop = ensureNozzlePointPopover();
       if (nozzlePtPopState && nozzlePtPopState.fuelKey === fuelKey && nozzlePtPopState.idx === idx && pop.classList.contains('show')) {
         hideNozzlePointPopover();
@@ -8958,24 +9479,40 @@
       applyLanguageToDom();
       setTimeout(() => { document.getElementById('pointPopoverSearchInp')?.focus(); }, 20);
     }
-    function updateNozzlePoint(fuelKey, idx, ptNum) {
-      const row = state.nozzles[fuelKey] && state.nozzles[fuelKey][idx];
-      if (!row) return;
-      pushUndoSnapshot();
-      row.point = ptNum;
-      const autoDsm = getDsmForPoint(ptNum);
-      if (autoDsm) {
-        row.dsm = autoDsm;
-      } else if (row.dsm && String(row.dsm).trim()) {
-        syncSalesPointDsmToReport(ptNum, row.dsm);
+    function updateNozzlePoint(fuelKey, idx, ptNum, targetIdx) {
+      if (!ensureWritable()) return;
+      const list = state.nozzles[fuelKey] || [];
+      const row = list[idx];
+      if (!row || row.masterOnly) return;
+      ptNum = Number(ptNum);
+      if (Number(targetIdx) === idx) { hideNozzlePointPopover(); return; }
+      // Each master nozzle is a separate slot, even when several share a point.
+      const target = list[Number(targetIdx)];
+      if (!target || target === row || !target.masterOnly ||
+          Number(target.masterPoint ?? target.point) !== ptNum ||
+          !getAllPoints().some(p => Number(p.num) === ptNum)) {
+        showToast('This nozzle is not available for this fuel.', true); return;
       }
+      pushUndoSnapshot();
+      if (row.masterPoint == null) row.masterPoint = Number(row.point) || 0;
+      if (target.masterPoint == null) target.masterPoint = Number(target.point) || 0;
+      // Keep the daily readings on the selected row; restore the old nozzle
+      // to the master-only pool so it can be selected again.
+      target.open = row.open; target.close = row.close; target.test = row.test;
+      target.dsm = getDsmForPoint(ptNum) || '';
+      target.point = ptNum;
+      target.masterOnly = false;
+      row.masterOnly = true;
+      row.point = Number(row.masterPoint);
+      row.open = 0; row.close = 0; row.test = 0;
+      row.dsm = getDsmForPoint(row.point) || '';
       hideNozzlePointPopover();
       persistOnly();
       renderAll();
-      showToast(`✅ ${row.name} को Point ${ptNum} में सेट कर दिया गया`);
+      showToast(`${target.name} — P${ptNum}`);
     }
     document.addEventListener('click', (e) => {
-      if (nozzlePtPopState && !e.target.closest('#nozzlePointPopover') && !e.target.closest('.col-noz button')) {
+      if (nozzlePtPopState && !e.target.closest('#nozzlePointPopover') && !e.target.closest('.col-noz button') && !e.target.closest('.col-noz [role="button"]')) {
         hideNozzlePointPopover();
       }
     });
@@ -9134,13 +9671,13 @@
       }
     });
 
-    /* === Persistent Language Switcher (Hinglish default / English) === */
+    /* === Persistent Language Switcher (English default) === */
     const LANG_KEY = 'pump_ledger_lang_v1';
     function getAppLang() {
       try {
-        return localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'hi';
+        return localStorage.getItem(LANG_KEY) === 'hi' ? 'hi' : 'en';
       } catch (e) {
-        return 'hi';
+        return 'en';
       }
     }
     function setAppLang(lang) {
@@ -9149,11 +9686,14 @@
       if (masterViewOpen) renderMasterFullPage();
       else renderAll();
       applyLanguageToDom();
-      showToast(clean === 'en' ? '🌐 Language switched to English' : '🌐 भाषा: Hinglish');
+      showToast(clean === 'en' ? '🌐 Language switched to English' : '🌐 Language: Hinglish');
     }
 
     const EN_EXACT_MAP = {
       '📝 लिखें': '📝 Add/Edit',
+      '📝 Expenses': '📝 Expenses',
+      '📝 ✅ Matched': '📝 ✅ Matched',
+      '📝 ⚠️ Due': '📝 ⚠️ Due',
       '📝 ⚠️ बाकी': '📝 ⚠️ Due',
       '✅ मिलान पूरा (OK)': '✅ Matched (OK)',
       'पर्चियों का जोड़:': 'Slips Total:',
@@ -9227,6 +9767,7 @@
     function translateTextStr(txt) {
       if (!txt || typeof txt !== 'string') return txt;
       const trimmed = txt.trim();
+      if (trimmed === 'इस तारीख का कोई डेटा नहीं मिला। इस दिन कोई Shift सेव नहीं है।') return txt.replace(trimmed, 'No data found for this date. No shift is saved for this day.');
       if (EN_EXACT_MAP[trimmed]) return txt.replace(trimmed, EN_EXACT_MAP[trimmed]);
       let out = txt;
       for (let i = 0; i < EN_REPLACE_PAIRS.length; i++) {
@@ -9236,40 +9777,158 @@
       return out;
     }
 
+    // UI labels only: never translate editable values or stored business data.
+    const HI_UI = {
+      'No data found for this date. No shift is saved for this day.':'इस तारीख का कोई डेटा नहीं मिला। इस दिन कोई Shift सेव नहीं है।',
+      'Master Setup':'मास्टर सेटअप', 'Daily Sales':'दैनिक बिक्री', 'History':'इतिहास',
+      'Reports':'रिपोर्ट', 'DSM Wise Report':'DSM अनुसार रिपोर्ट', 'DSM-wise Report':'DSM अनुसार रिपोर्ट',
+      'Add New Nozzle':'नया नोज़ल जोड़ें', '+ New MPD':'+ नया MPD', 'MPD Edit / Delete':'MPD संपादित / हटाएँ',
+      'Nozzles':'नोज़ल', 'Nozzle':'नोज़ल',
+      'Add Point / DSM': 'Point / DSM जोड़ें',
+      'Expenses': 'खर्च लिखें', 'Matched': 'मिलान पूरा', 'Due': 'बाकी', 'Products':'उत्पाद', 'Product':'उत्पाद',
+      'Save':'सेव करें', 'Cancel':'रद्द करें', 'Edit':'संपादित करें', 'Delete':'हटाएँ',
+      'Add':'जोड़ें', 'Remove':'हटाएँ', 'Search':'खोजें', 'Total':'कुल', 'Rate':'दर',
+      'Reading':'रीडिंग', 'Opening':'ओपनिंग', 'Closing':'क्लोजिंग', 'Point':'पॉइंट',
+      'Shift':'शिफ्ट', 'Date':'तारीख', 'View Only':'केवल देखें', 'Apply to All':'सभी पर लागू करें',
+      'Summary':'सारांश', 'Save MPD & Nozzles':'MPD और नोज़ल सेव करें',
+      'Side A':'साइड A', 'Side B':'साइड B', 'Export':'एक्सपोर्ट', 'All':'सभी',
+      'Cash':'नकद', 'Credit':'उधार', 'Party':'पार्टी', 'DSM':'DSM',
+      'Pump Master Control Center':'पंप मास्टर कंट्रोल सेंटर', 'Nozzle Name':'नोज़ल का नाम'
+    };
+    // Fixed UI vocabulary. Never translate stored names, readings or input values.
+    Object.assign(HI_UI, {
+      'Undo':'वापस करें', 'Redo':'फिर से करें', 'End of Day':'दिन समाप्त', 'Reset All':'सब रीसेट करें',
+      'Daily Sales Sheet':'दैनिक बिक्री शीट', 'DSM Cash & Settlement':'DSM नकद और मिलान',
+      'DSM Credit Report':'DSM उधार रिपोर्ट', 'Party Deposit':'पार्टी जमा',
+      'Shift & Data Menu':'शिफ्ट और डेटा मेन्यू', 'Data & History':'डेटा और इतिहास',
+      'Reports & Ledgers':'रिपोर्ट और खाते', 'Files & Setup':'फाइल और सेटअप',
+      'Save Copy to History':'इतिहास में कॉपी सेव करें', 'Shifts History':'शिफ्ट इतिहास',
+      'Party Credit Ledger':'पार्टी उधार खाता', 'Monthly Report':'मासिक रिपोर्ट',
+      'Expense Heads':'खर्च के प्रकार', 'Open File':'फाइल खोलें', 'Save As':'इस नाम से सेव करें',
+      'Print Shift Sheet':'शिफ्ट शीट प्रिंट करें', 'Master Setup Settings':'मास्टर सेटअप सेटिंग्स',
+      'Keyboard Shortcuts':'कीबोर्ड शॉर्टकट', 'Offline Auto-Save Active':'ऑफलाइन ऑटो-सेव चालू है',
+      'Confirm Action':'कार्रवाई की पुष्टि करें', 'Done':'पूरा', 'OK':'ठीक है',
+      'Daily Sales':'दैनिक बिक्री', 'DSM Report':'DSM रिपोर्ट', 'Party Deposit':'पार्टी जमा',
+      'Credit Report':'उधार रिपोर्ट', 'Master List':'मास्टर सूची', 'Master Setup':'मास्टर सेटअप',
+      'Shift:':'शिफ्ट:', 'Viewing Date:':'देखी जा रही तारीख:', 'Editing':'संपादन',
+      'Back to History':'इतिहास पर वापस', 'Go to Today':'आज की तारीख पर जाएँ',
+      'Carry Forward':'आगे की रीडिंग अपडेट करें', 'Rate':'दर', 'Total':'कुल',
+      'Del':'हटाएँ', '+ Add':'+ जोड़ें', 'Qty':'मात्रा', 'Rate (₹)':'दर (₹)',
+      'Amount (₹)':'राशि (₹)', 'DSM Name':'DSM का नाम', '-- Select DSM --':'-- DSM चुनें --',
+      'Party / Detail Name':'पार्टी / विवरण का नाम', 'Party Name':'पार्टी का नाम',
+      'Payment Mode':'भुगतान का माध्यम', 'Oil Products':'ऑयल उत्पाद', 'Oil / Lubes':'ऑयल / लुब्रिकेंट',
+      'Product / Oil':'उत्पाद / ऑयल', 'Opening':'ओपनिंग', 'Open':'खोलें', 'Low':'कम',
+      'Net Sale (L)':'शुद्ध बिक्री (लीटर)', 'Month:':'महीना:', 'Shift':'शिफ्ट',
+      'Print':'प्रिंट', 'Export CSV':'CSV निर्यात करें', 'Save & Done':'सेव करें और पूरा करें',
+      'DSM Cash & Settlement (DSM Report & Party Deposit)':'DSM नकद और निपटान (DSM रिपोर्ट और पार्टी जमा)',
+      'Sub-Total (Oil & Lubricants)':'उप-योग (ऑयल और लुब्रिकेंट)',
+      'Full Day Report (24 Hr)':'पूरे दिन की रिपोर्ट (24 घंटे)', 'Full Day (24 Hr)':'पूरा दिन (24 घंटे)',
+      'Start Time':'शुरू होने का समय', 'End Time':'समाप्ति का समय', 'to':'से',
+      'Closing Reading Missing':'क्लोजिंग रीडिंग बाकी है', 'Switch Anyway':'फिर भी बदलें',
+      'Low Stock!':'स्टॉक कम है!', 'Add Stock & Sell':'स्टॉक जोड़कर बेचें',
+      'How much new stock to add?':'कितना नया स्टॉक जोड़ें?', 'Type unit...':'यूनिट लिखें...',
+      'New MPD':'नया MPD', 'New Nozzle':'नया नोज़ल', 'Add New MPD':'नया MPD जोड़ें',
+      'MPD & Points':'MPD और पॉइंट', 'Pump, Shifts & Rates':'पंप, शिफ्ट और दरें',
+      'Oil & Lubricants':'ऑयल और लुब्रिकेंट', 'Save Changes':'बदलाव सेव करें',
+      'History Date':'इतिहास की तारीख', 'Select Date':'तारीख चुनें', 'No data found':'डेटा नहीं मिला',
+      'Apply':'लागू करें', 'Close':'बंद करें', 'Settings':'सेटिंग्स', 'Actions':'कार्रवाई',
+      'Description':'विवरण', 'Date:':'तारीख:', 'Shift:':'शिफ्ट:', 'Total:':'कुल:',
+      'Saved!':'सेव हो गया!', 'Language switched to English':'भाषा अंग्रेजी में बदली गई',
+      'Switch Language':'भाषा बदलें', 'Scroll':'स्क्रॉल करें'
+    });
+    // Exact UI phrases in both directions, including common mixed-language messages.
+    Object.assign(EN_EXACT_MAP, {
+      'भाषा बदलें':'Switch Language', 'शिफ्ट बदलें':'Change Shift',
+      'इस शिफ़्ट की तारीख़ (क्लिक करके तारीख़ बदलें)':'Date of this shift (click to change date)',
+      'स्क्रॉल करें':'Scroll', 'MS / Speed / HSD / Oil पट्टी खोलें या बंद करें':'Expand or collapse MS / Speed / HSD / Oil bar',
+      'Master Setup → Pump, Shifts & Rates खोलें':'Open Master Setup → Pump, Shifts & Rates',
+      '🔒 View Only mode — बदलाव करने के लिए पहले ✏️ Edit दबाएँ।':'🔒 View Only mode — press ✏️ Edit to make changes.',
+      'कृपया पहले किसी एक Shift को चुनें।':'Please select a shift first.',
+      'कृपया 0 से ज़्यादा संख्या लिखें':'Please enter a number greater than 0',
+      'यह नाम पहले से लिस्ट में मौजूद है!':'This name already exists in the list!',
+      '⚠️ फ़ाइल पढ़ने में ग़लती — ख़राब या ग़लत JSON फ़ाइल':'⚠️ Could not read file — corrupt or invalid JSON file',
+      '⚠️ फ़ाइल खोलने में ग़लती — कृपया सही JSON फ़ाइल चुनें':'⚠️ Could not open file — please select a valid JSON file'
+    });
+    Object.assign(HI_UI, {
+      'Menu':'मेनू', 'Save':'सेव करें',
+      '+ Add Point / DSM': '+ Point / DSM जोड़ें', 'New Shift':'नई शिफ्ट', 'Load Opening':'ओपनिंग लोड करें',
+      'Undo':'वापस करें', 'Redo':'फिर से करें', 'Reset All':'सब रीसेट करें', 'EOD':'दिन समाप्त',
+      'DSM Credit Report':'DSM उधार रिपोर्ट', 'Save Copy to History':'इतिहास में कॉपी सेव करें',
+      'Shifts History':'शिफ्ट इतिहास', 'Monthly Report':'मासिक रिपोर्ट', 'Save As':'इस नाम से सेव करें',
+      'Load Shift':'शिफ्ट लोड करें', 'Open Today\'s Shift':'आज की शिफ्ट खोलें',
+      'Print Full Day Report':'पूरे दिन की रिपोर्ट प्रिंट करें', 'Full Day Report':'पूरे दिन की रिपोर्ट',
+      'DSM Wise Report':'DSM अनुसार रिपोर्ट', 'DSM-wise Report':'DSM अनुसार रिपोर्ट',
+      'History':'इतिहास', 'Export CSV':'CSV निर्यात करें', 'MPD Edit / Delete':'MPD संपादित / हटाएँ'
+    });
+    const uiOriginal = new WeakMap();
+    function translateUiLabel(value, lang) {
+      if (typeof value !== 'string') return value;
+      const t = value.trim();
+      if (!t) return value;
+      // Preserve emoji, punctuation and spacing around known interface labels.
+      const prefix = t.match(/^([\p{Extended_Pictographic}\uFE0F\s]+)\s*/u)?.[0] || '';
+      const core = t.slice(prefix.length);
+      let translated = core;
+      if (lang === 'en') {
+        const reverse = Object.entries(HI_UI).find(([en, hi]) => hi === core);
+        translated = reverse ? reverse[0] : translateTextStr(core);
+      } else {
+        const reverse = Object.entries(EN_EXACT_MAP).find(([hi, en]) => en === core);
+        translated = HI_UI[core] || (reverse ? reverse[0] : core);
+      }
+      return value.replace(t, prefix + translated);
+    }
     function applyLanguageToDom() {
       const lang = getAppLang();
       const sel = document.getElementById('langSelect');
       if (sel) sel.value = lang;
-      if (lang !== 'en') return;
-
-      const walk = (root) => {
+      document.documentElement.lang = lang;
+      const walk = root => {
         if (!root) return;
         const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
         let node;
         while ((node = walker.nextNode())) {
-          if (node.parentElement && (node.parentElement.tagName === 'SCRIPT' || node.parentElement.tagName === 'STYLE')) continue;
-          const orig = node.nodeValue;
-          const next = translateTextStr(orig);
-          if (next !== orig) node.nodeValue = next;
+          const el = node.parentElement;
+          if (!el || el.closest('script,style,textarea,input,select,option,[contenteditable],.user-data')) continue;
+          const current = node.nodeValue;
+          let entry = uiOriginal.get(node);
+          if (!entry || current !== entry.last) entry = {original: current, last: current};
+          const next = translateUiLabel(entry.original, lang);
+          if (next !== current) node.nodeValue = next;
+          entry.last = next; uiOriginal.set(node, entry);
         }
-        root.querySelectorAll('input[placeholder], button[title]').forEach(el => {
-          if (el.placeholder) {
-            const np = translateTextStr(el.placeholder);
-            if (np !== el.placeholder) el.placeholder = np;
-          }
-          if (el.title) {
-            const nt = translateTextStr(el.title);
-            if (nt !== el.title) el.title = nt;
+        root.querySelectorAll('[placeholder], [title]').forEach(el => {
+          for (const attr of ['placeholder','title']) {
+            if (!el.hasAttribute(attr)) continue;
+            const key = 'uiOriginal_' + attr;
+            const current = el.getAttribute(attr);
+            let entry = uiOriginal.get(el);
+            if (!entry || !entry.attrs) { entry = {attrs:{}}; uiOriginal.set(el,entry); }
+            let a = entry.attrs[key];
+            if (!a || a.last !== current) a = {original:current,last:current};
+            const next = translateUiLabel(a.original,lang);
+            el.setAttribute(attr,next); a.last=next; entry.attrs[key]=a;
           }
         });
       };
-      walk(document.getElementById('mainWrap'));
-      walk(document.getElementById('masterPageWrap'));
-      walk(document.getElementById('modalWrap'));
-      walk(document.getElementById('oilSuggestPopover'));
-      walk(document.getElementById('expSuggestPopover'));
-      walk(document.getElementById('nozzleDsmPopover'));
+      document.querySelectorAll('.topbar, .drawer').forEach(walk);
+      ['slimStickyBar','slimBreakupStrip','scrollDirFab','mainWrap','masterPageWrap','modalWrap','oilSuggestPopover','expSuggestPopover','nozzleDsmPopover','partyMetaPopover','oilUnitPopover','stockLimitOverlay','toastBanner'].forEach(id => walk(document.getElementById(id)));
     }
+
+    // Dynamic screens are rebuilt after many actions. Re-apply labels when new
+    // UI is inserted, without observing text changes made by the translator.
+    let languageRefreshQueued = false;
+    const languageObserver = new MutationObserver(records => {
+      if (!records.some(r => r.addedNodes.length)) return;
+      if (languageRefreshQueued) return;
+      languageRefreshQueued = true;
+      queueMicrotask(() => {
+        languageRefreshQueued = false;
+        applyLanguageToDom();
+      });
+    });
+    languageObserver.observe(document.body, {childList:true, subtree:true});
+    applyLanguageToDom();
 
     /* Party Deposit Search + + Add Popover (Party Name & Payment Mode) */
     let partyMetaPopState = null;
@@ -9485,7 +10144,14 @@
       const target = all[nextIdx];
       if (target) {
         target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        setTimeout(() => { target.focus(); target.select && target.select(); }, 40);
+        setTimeout(() => {
+          target.focus();
+          // Keep the reading intact; place the caret at the end without selecting all.
+          if (typeof target.setSelectionRange === 'function') {
+            const end = target.value.length;
+            target.setSelectionRange(end, end);
+          }
+        }, 40);
       }
     }
 
@@ -10120,7 +10786,7 @@ window.addEventListener('DOMContentLoaded', async () => {
       const fts = snap.fuelTypes || (state.fuelTypes || []);
       fts.forEach(ft => {
         if (!fuelTotals[ft.key]) fuelTotals[ft.key] = { name: ft.name || ft.key, saleL: 0, testL: 0, netL: 0, amt: 0 };
-        const rate = (snap.rates && Number(snap.rates[ft.key])) || Number(ft.rate) || 0;
+        const rate = snap.rates && snap.rates[ft.key] != null ? (Number(snap.rates[ft.key]) || 0) : (Number(ft.rate) || 0);
         ((snap.nozzles && snap.nozzles[ft.key]) || []).forEach(r => {
           const o = Number(r.open) || 0;
           const c = Number(r.close) || 0;
@@ -10141,8 +10807,14 @@ window.addEventListener('DOMContentLoaded', async () => {
         else if (m === 'cash') totalPartyCash += amt;
         else totalPartyDigital += amt;
       });
-      (snap.creditMinusList || []).forEach(e => { totalExpenses += Number(e.amount) || 0; });
-      (snap.extraCashList || []).forEach(e => { totalExtraCash += Number(e.amount) || 0; });
+      (snap.creditMinusList || []).forEach(e => {
+        const amt = Math.abs(Number(e.amount) || 0);
+        totalExpenses += e.sign === '+' ? -amt : amt;
+      });
+      (snap.extraCashList || []).forEach(e => {
+        const amt = Math.abs(Number(e.amount) || 0);
+        totalExtraCash += e.sign === '-' ? -amt : amt;
+      });
     });
 
     const fKeys = Object.keys(fuelTotals);
@@ -10184,7 +10856,7 @@ window.addEventListener('DOMContentLoaded', async () => {
           <tr><td>Party Cash Deposit (नकद वसूली)</td><td style="text-align:right; color:#15803d; font-weight:700;">${_fmtINR(totalPartyCash)}</td></tr>
           <tr><td>Party Digital / Bank / UPI / Cheque</td><td style="text-align:right; color:#0369a1; font-weight:700;">${_fmtINR(totalPartyDigital)}</td></tr>
           <tr><td>Extra Cash / Other Receipts</td><td class="u-tar">${_fmtINR(totalExtraCash)}</td></tr>
-          <tr><td>Total Expenses / Deductions (ख़र्च)</td><td style="text-align:right; color:#b91c1c; font-weight:700;">${_fmtINR(totalExpenses)}</td></tr>
+          <tr><td>Net Credit Deductions (−) / Additions (+)</td><td style="text-align:right; color:#b91c1c; font-weight:700;">${_fmtINR(totalExpenses)}</td></tr>
         </tbody>
       </table>`;
 
