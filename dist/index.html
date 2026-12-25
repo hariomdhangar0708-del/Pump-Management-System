@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pump Ledger — Petrol Pump Offline System</title>
   <style>
+
     :root {
       --bg: #f3f4f6;
       --card: #ffffff;
@@ -1553,6 +1554,42 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       align-self: center !important;
     }
 
+
+
+/* Global Oil DSM Breakdown Modal Styles */
+#oilDsmStatus{margin-top:9px;padding:9px 10px;border-radius:7px;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+          #oilDsmStatus.pending{background:#fff7ed;border:1px solid #fb923c;color:#9a3412}
+          #oilDsmStatus.matched{background:#f0fdf4;border:1px solid #22c55e;color:#166534}
+          #oilDsmStatus button{white-space:nowrap}
+          .oil-reg-total{background:transparent;color:inherit;border:0;border-radius:0;padding:0;font-weight:900;display:inline;white-space:nowrap}
+          #oilDsmPanel{display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);align-items:center;justify-content:center;z-index:9999;padding:12px;box-sizing:border-box;overscroll-behavior:contain}
+          #oilDsmPanel .oil-dsm-card{width:min(980px,96vw);max-width:980px;max-height:85vh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;background:#fff;border:1px solid #93c5fd;border-radius:12px;box-shadow:0 20px 55px rgba(15,23,42,.3)}
+          #oilDsmPanel .oil-dsm-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;background:linear-gradient(115deg,#0f172a,#1e40af);border-bottom:1px solid #1d4ed8;font-weight:800;color:#fff;position:sticky;top:0;z-index:1}
+          #oilDsmPanel .oil-dsm-table{width:100%;border-collapse:collapse;table-layout:auto}
+          #oilDsmPanel .oil-dsm-table th,#oilDsmPanel .oil-dsm-table td{padding:7px 5px;border-bottom:1px solid #e2e8f0;font-size:11px;text-align:center}
+          #oilDsmPanel .oil-dsm-table thead th{background:#0f172a;color:#fff;font-weight:800;white-space:nowrap;position:sticky;top:0;z-index:3}
+          #oilDsmPanel .oil-dsm-main-row{position:sticky;top:31px;background:#334155!important;color:#fff!important;box-shadow:0 2px 7px rgba(15,23,42,.16);font-weight:900;z-index:2}
+          #oilDsmPanel .oil-dsm-main-row td{background:#334155!important;color:#fff!important;border-bottom:1px solid #475569}
+          #oilDsmPanel .oil-dsm-num{width:48px;max-width:100%;box-sizing:border-box;padding:5px 2px;text-align:center;border:1px solid #cbd5e1;border-radius:5px;font-size:11px;background:#fff;color:#1e293b}
+          #oilDsmPanel .oil-dsm-qty{border-color:#86efac;background:#eff6ff;color:#1e3a8a}
+          #oilDsmPanel .oil-dsm-table tfoot{position:sticky;bottom:0;z-index:4}
+          #oilDsmPanel .oil-dsm-table tfoot tr{background:#f1f5f9;color:#1e293b;font-weight:900}
+          #oilDsmPanel .oil-dsm-table tfoot td{background:#f1f5f9;border-top:2px solid #94a3b8;border-bottom:1px solid #cbd5e1;white-space:nowrap;font-weight:900}
+          #oilDsmPanel #oilDsmWarning{display:none}
+          #oilDsmPanel #oilDsmStatus{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+          #oilDsmPanel #oilDsmStatus button{background:#1d4ed8;color:#fff;border:0;border-radius:6px;padding:7px 10px;font-weight:900;min-height:34px}
+          #oilDsmPanel .oil-dsm-total-row td{background:#dbeafe!important;color:#1e3a8a!important;border-top:2px solid #60a5fa!important;border-bottom:2px solid #60a5fa!important;font-weight:900}
+          #oilDsmPanel .oil-dsm-negative{color:#dc2626!important;background:#fee2e2!important;font-weight:900!important}
+          #oilDsmPanel .oil-dsm-table tbody tr:has(.oil-dsm-qty:not([value=""])){background:#f0fdf4}
+          #oilDsmPanel .oil-dsm-qty{width:52px;min-width:0;max-width:100%;box-sizing:border-box;padding:6px 2px;text-align:center;border:1px solid #86efac;border-radius:5px;font-size:12px;background:#eff6ff;color:#1e3a8a}
+          #oilDsmPanel .oil-dsm-stepper{display:flex;align-items:center;justify-content:center;gap:2px;white-space:nowrap}
+          #oilDsmPanel .oil-dsm-step{width:28px;height:32px;min-width:28px;padding:0;border:1px solid #94a3b8;border-radius:6px;background:#e2e8f0;color:#0f172a;font-size:18px;font-weight:900;line-height:1;touch-action:manipulation}
+          #oilDsmPanel .oil-dsm-negative{color:#dc2626!important;background:#fee2e2!important;font-weight:900!important;outline:2px solid #ef4444}
+          #oilDsmPanel #oilDsmStatus.pending:has(button){background:#fee2e2;border-color:#ef4444;color:#991b1b}
+
+          #oilDsmPanel .oil-dsm-close-x{border:0;background:transparent;color:#fff;font-size:25px;line-height:20px;cursor:pointer;padding:2px 5px}
+          @media(max-width:480px){#oilDsmPanel{padding:10px}#oilDsmPanel .oil-dsm-card{width:98vw;max-width:98vw;max-height:85vh}#oilDsmPanel .oil-dsm-table th,#oilDsmPanel .oil-dsm-table td{padding:6px 3px;font-size:10px}}
+        
 </style>
 </head>
 <body>
@@ -1728,6 +1765,7 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
   </div>
 
   <script>
+
     // Batch 1 Safe Helpers (zero UI impact)
     let _lastStorageWarnAt = 0;
     function safeSetStorage(key, value) {
@@ -2538,10 +2576,13 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       const readMode = isOilReadMode(o);
       let q = 0;
       if (readMode) {
-        const open = parseFloat(o.open) || 0;
-        const hasClose = o.close !== '' && o.close !== null && o.close !== undefined;
-        const close = hasClose ? (parseFloat(o.close) || 0) : 0;
-        q = hasClose ? Math.max(0, open - close) : 0;
+        if (o._oilQtyOverride !== undefined && o._oilQtyOverride !== null && o._oilQtyOverride !== '') q = Math.max(0, parseFloat(o._oilQtyOverride) || 0);
+        else {
+          const open = parseFloat(o.open) || 0;
+          const hasClose = o.close !== '' && o.close !== null && o.close !== undefined;
+          const close = hasClose ? (parseFloat(o.close) || 0) : 0;
+          q = hasClose ? Math.max(0, open - close) : 0;
+        }
       } else {
         q = Math.max(0, parseFloat(o.qty) || 0);
       }
@@ -3196,7 +3237,7 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
               <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                 <div class="card-head-title">${escAttr(sec.icon || '⛽')} ${escAttr(sec.name || key)} Nozzle Readings</div>
                 <button type="button" class="btn btn-sm btn-light" style="padding:1px 6px; font-size:11px;" title="ऊपर ले जाएं" onclick="moveFuelSection('${escAttr(key).replace(/'/g, "\\'")}', -1)" ${secIdx === 0 ? 'disabled' : ''}>⬆️</button>
-                <button type="button" class="btn btn-sm btn-light" style="padding:1px 6px; font-size:11px;" title="नीचे ले जाएं" onclick="moveFuelSection('${escAttr(key).replace(/'/g, "\\'")}', 1)" ${secIdx === fuelListAll.length - 1 ? 'disabled' : ''}>⬇️</button>
+                <button type="button" class="btn btn-sm btn-light" style="padding:1px 6px; font-size:11px;" title="नीचे ले जाएं" onclick="moveFuelSection('${escAttr(key).replace(/'/g, "\\'")}', 1)" ${secIdx === fuelListAll.length - 1 ? 'disabled' : ''}>⬇️</button>${secIdx === 0 ? `<button type="button" class="btn btn-sm" onclick="openQuickPointDsmModal()" style="margin-left:4px; padding:2px 8px; border:1px solid #2563eb; border-radius:5px; background:#eff6ff; color:#1d4ed8; font-size:11px; font-weight:800; cursor:pointer; white-space:nowrap;">👷 ${(typeof getAppLang==='function'&&getAppLang()==='en')?'Select DSM':'DSM चुनें'}</button>` : ''}
               </div>
               <button type="button" class="btn btn-sm btn-add-colorful" onclick="addNozzle('${escAttr(key).replace(/'/g, "\'")}')">+ Add Nozzle</button>
             </div>
@@ -3220,7 +3261,7 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
                 </thead>
                 <tbody>${rowsHtml}</tbody>
                 <tfoot>
-                  <tr>
+                  <tr class="fuel-subtotal-row">
                     <td colspan="6">Sub-Total (${escAttr(key)})</td>
                     <td class="col-net" id="subGrossL-${key}">${fmtQty(subGrossL)} L</td>
                     <td class="col-test" style="text-align:center; font-weight:700;" id="subTest-${key}">${fmtQty(subTest)} L</td>
@@ -3236,112 +3277,673 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
         `;
       });
 
-      // Oil & Lubricants Sales — Clean 1-Line Summary Table (Edit via Unified Pre-listed Popup)
-      let oilTotal = 0;
-      const oilMasterDatalist = (state.oilMaster || []).map(om =>
-        `<option value="${escAttr(om.name)}">${escAttr(om.name)} (${escAttr(om.packSize)}) — ₹${om.rate}</option>`
-      ).join('');
-
-      const activeOilGroups = buildSortedOilGroups().map(grp => {
-        const soldItems = grp.items.filter(({ o }) => isOilItemActive(o));
-        return soldItems.length ? { ...grp, items: soldItems } : null;
-      }).filter(Boolean);
-
-      const oilHtml = activeOilGroups.length ? activeOilGroups.map((grp, gIdx) => {
-        const sn = gIdx + 1;
-        const firstItem = grp.items[0].o;
-        const ptNum = parseInt(firstItem.point, 10) || 0;
-        const dsmLabel = String(grp.dsm || '').trim() || (ptNum ? getEffectiveDsmForPoint(ptNum) : '');
-        const isCounter = !ptNum && !dsmLabel;
-        let grpQty = 0, grpAmt = 0;
-        const oilParts = [];
-        grp.items.forEach(({ o }) => {
-          const calc = calcOilItem(o);
-          grpQty += calc.q;
-          grpAmt += calc.amt;
-          const nm = String(o.name || '').trim() || 'Oil';
-          oilParts.push(calc.q > 0 ? `${nm} (${fmtQty(calc.q)})` : nm);
-        });
-        oilTotal += grpAmt;
-
-        const ptLabel = ptNum
-          ? `Point ${ptNum}`
-          : (isCounter ? 'Counter' : '—');
-        const lockedBadge = grp.locked ? `<span title="Nozzle Oil से जुड़ा हुआ" style="font-size:10px; margin-left:4px;">🔒</span>` : '';
-        const countLabel = grp.items.length === 1 ? '1 Oil' : `${grp.items.length} Oils`;
-        const previewTxt = oilParts.slice(0, 3).join(', ') + (oilParts.length > 3 ? ` +${oilParts.length - 3}` : '');
-        const safeDsm = escAttr(dsmLabel).replace(/'/g, "\\'");
-        const editClick = isCounter
-          ? `openDsmOilModal('', 0, false, true)`
-          : `openDsmOilModal('${safeDsm}', ${ptNum}, ${grp.locked ? 'true' : 'false'}, false)`;
-        const viewClick = isCounter
-          ? `openPointOilViewModal('', 0, false, true)`
-          : `openPointOilViewModal('${safeDsm}', ${ptNum}, ${grp.locked ? 'true' : 'false'}, false)`;
-
-        return `
-          <tr>
-            <td class="col-sn">${sn}</td>
-            <td class="col-pt" style="font-weight:700; color:#1e293b; text-align:center; white-space:nowrap;">${ptLabel}${lockedBadge}</td>
-            <td class="col-dsm" style="font-weight:700; color:${dsmLabel ? '#111827' : '#64748b'};">${dsmLabel ? escAttr(dsmLabel) : (isCounter ? 'Direct Sale' : '—')}</td>
-            <td style="min-width:220px;">
-              <div style="display:flex; align-items:center; gap:6px; overflow:hidden;">
-                <button type="button" onclick="${viewClick}" title="सिर्फ़ बिके हुए ऑयल देखें" style="background:#dbeafe; color:#1e40af; border:1px solid #93c5fd; padding:2px 8px; border-radius:99px; font-size:11px; font-weight:800; flex-shrink:0; cursor:pointer; width:auto;">👁️ ${countLabel}</button>
-                <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#334155; font-weight:600; font-size:12.5px;" title="${escAttr(oilParts.join(', '))}">${escAttr(previewTxt)}</span>
-              </div>
-            </td>
-            <td class="col-net" style="font-weight:800; text-align:center;">${fmtQty(grpQty)}</td>
-            <td class="col-amt" style="font-weight:800; color:#0f172a; text-align:right;">₹ ${fmtINR(grpAmt)}</td>
-            <td style="text-align:center; width:76px; white-space:nowrap;">
-              <button type="button" class="btn btn-sm btn-light" style="padding:3px 9px; font-size:11.5px; font-weight:700;" onclick="${editClick}" title="इस Point के सभी Oils एडिट करें">✏️ Edit</button>
-            </td>
-          </tr>
-        `;
-      }).join('') : `
-        <tr>
-          <td colspan="7" style="text-align:center; padding:14px; color:#64748b; font-weight:600;">
-            अभी कोई Oil बिक्री दर्ज नहीं हुई है — ऊपर नोज़ल के <b>🛢️ Oil</b> या दाईं तरफ <b>+ Add Point Oil</b> पर क्लिक करें।
-          </td>
-        </tr>
-      `;
+      // Oil & Lubricants — stock register backed directly by state.oilMaster/state.oils.
+      const oilRegisterRows = buildOilRegisterRows();
+      const oilRegisterTotals = oilRegisterRows.reduce((a, r) => {
+        a.open += r.opening; a.close += r.closing; a.qty += r.sales; a.amount += r.amount; return a;
+      }, {open:0, close:0, qty:0, amount:0});
+      const oilRegisterHtml = oilRegisterRows.length ? oilRegisterRows.map((r, idx) => `
+        <tr data-oil-register-row="${idx}">
+          <td style="font-weight:700; min-width:150px;">${escAttr(r.name)}${r.packSize ? `<div style="font-size:10px;color:#64748b;font-weight:500;">${escAttr(r.packSize)}</div>` : ''}</td>
+          <td><input class="oil-reg-input" type="text" inputmode="decimal" value="${r.opening || ''}" placeholder="0" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOilRegister(${idx}, 'opening', this.value)" /></td>
+          <td><input class="oil-reg-input" type="text" inputmode="decimal" value="${r.closing || ''}" placeholder="0" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOilRegister(${idx}, 'closing', this.value)" /></td>
+          <td><div style="display:flex;align-items:center;justify-content:center;gap:5px;min-width:94px;"><input id="oilRegSales-${idx}" class="oil-reg-input" type="text" inputmode="decimal" value="${r.sales || ''}" placeholder="0" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOilRegister(${idx}, 'sales', this.value)" />${r.sales > 0 ? `<button type="button" id="oilRegInfo-${idx}" title="DSM Breakdown" onclick="openOilDsmPanel(${idx})" style="width:20px;height:20px;min-width:20px;border-radius:50%;border:1px solid #2563eb;background:#dbeafe;color:#1d4ed8;font-size:12px;font-weight:900;line-height:18px;padding:0;cursor:pointer;">i</button>` : `<span id="oilRegInfo-${idx}" style="display:inline-block;width:20px;height:20px;min-width:20px;visibility:hidden;"></span>`}</div></td>
+          <td><input class="oil-reg-input" type="text" inputmode="decimal" value="${r.rate || ''}" placeholder="0" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOilRegister(${idx}, 'rate', this.value)" /></td>
+          <td id="oilRegAmount-${idx}" style="text-align:right;font-weight:800;white-space:nowrap;">₹ ${fmtINR(r.amount)}</td>
+        </tr>`).join('') : `<tr><td colspan="6" style="text-align:center;padding:14px;color:#64748b;">Oil Master में कोई Product उपलब्ध नहीं है।</td></tr>`;
 
       html += `
-        <datalist id="oilMasterDatalist">${oilMasterDatalist}</datalist>
+        <style>
+          .oil-register-layout{display:block;width:100%;min-width:0}
+          .oil-register-layout>.table-wrap{display:block;width:100%;max-width:100%;min-width:0;overflow-x:auto}
+          .oil-register-table{width:100%;min-width:650px;border-collapse:collapse;table-layout:auto}
+          .oil-register-table th,.oil-register-table td{padding:7px 6px;border-bottom:1px solid #e2e8f0;font-size:12px;text-align:center}
+          .oil-register-table th{background:#0f172a;color:#fff;font-weight:800;white-space:nowrap;border-bottom:2px solid #2563eb}
+          .oil-register-table tbody tr:nth-child(even){background:#f8fafc}
+          .oil-register-table tfoot .oil-register-total-row,
+          .sales-fuel-card .nozzle-reading-table tfoot .fuel-subtotal-row{background:#f1f5f9;color:#1e293b;font-weight:900}
+          .oil-register-table tfoot .oil-register-total-row td,
+          .sales-fuel-card .nozzle-reading-table tfoot .fuel-subtotal-row td{background:#f1f5f9!important;color:#1e293b;border-top:2px solid #94a3b8;border-bottom:1px solid #cbd5e1;font-weight:900;white-space:nowrap;padding:8px 6px}
+          .oil-register-table tfoot .oil-register-total-row .oil-reg-total{background:transparent;color:#1e293b;border:0;border-radius:0;padding:0;font-weight:900;display:inline;white-space:nowrap}
+          .oil-register-table tfoot .oil-register-total-row td{background:#dcfce7!important;color:#166534!important;border-top:2px solid #4ade80!important;border-bottom:2px solid #4ade80!important}
+          .sales-fuel-card .nozzle-reading-table tfoot .fuel-subtotal-row td{background:#dbeafe!important;color:#1e3a8a!important;border-top:2px solid #60a5fa!important;border-bottom:2px solid #60a5fa!important}
+
+          .oil-reg-input{width:78px;max-width:100%;box-sizing:border-box;text-align:center;padding:6px 4px;border:1px solid #cbd5e1;border-radius:5px;font-size:13px;background:#fff;color:#111827}
+          .oil-register-table tbody tr td:nth-child(2) .oil-reg-input{background:#eff6ff;border-color:#93c5fd;color:#1e3a8a}
+          .oil-register-table tbody tr td:nth-child(3) .oil-reg-input{background:#fefce8;border-color:#fcd34d;color:#854d0e}
+          .oil-register-table tbody tr td:nth-child(4) .oil-reg-input{background:#f0fdf4;border-color:#86efac;color:#166534}
+          .oil-register-table tbody tr td:nth-child(4) .oil-reg-input.oil-sales-neutral{background:#fff!important;border:1px solid #cbd5e1!important;color:#111827!important;font-weight:400!important}
+          .oil-register-table tbody tr td:nth-child(4) .oil-reg-input.oil-sales-pending{background:#fef2f2!important;border:1.5px solid #ef4444!important;color:#b91c1c!important;font-weight:800!important}
+          .oil-register-table tbody tr td:nth-child(4) .oil-reg-input.oil-sales-matched{background:#f0fdf4!important;border:1.5px solid #22c55e!important;color:#166534!important;font-weight:800!important}
+          .oil-reg-info-pending{background:#ffedd5!important;color:#b91c1c!important;border:1px solid #ef4444!important}
+          #oilDsmStatus{margin-top:9px;padding:9px 10px;border-radius:7px;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+          #oilDsmStatus.pending{background:#fff7ed;border:1px solid #fb923c;color:#9a3412}
+          #oilDsmStatus.matched{background:#f0fdf4;border:1px solid #22c55e;color:#166534}
+          #oilDsmStatus button{white-space:nowrap}
+          .oil-reg-total{background:transparent;color:inherit;border:0;border-radius:0;padding:0;font-weight:900;display:inline;white-space:nowrap}
+          #oilDsmPanel{display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);align-items:center;justify-content:center;z-index:9999;padding:12px;box-sizing:border-box;overscroll-behavior:contain}
+          #oilDsmPanel .oil-dsm-card{width:min(980px,96vw);max-width:980px;max-height:85vh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;background:#fff;border:1px solid #93c5fd;border-radius:12px;box-shadow:0 20px 55px rgba(15,23,42,.3)}
+          #oilDsmPanel .oil-dsm-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;background:linear-gradient(115deg,#0f172a,#1e40af);border-bottom:1px solid #1d4ed8;font-weight:800;color:#fff;position:sticky;top:0;z-index:1}
+          #oilDsmPanel .oil-dsm-table{width:100%;border-collapse:collapse;table-layout:auto}
+          #oilDsmPanel .oil-dsm-table th,#oilDsmPanel .oil-dsm-table td{padding:7px 5px;border-bottom:1px solid #e2e8f0;font-size:11px;text-align:center}
+          #oilDsmPanel .oil-dsm-table thead th{background:#0f172a;color:#fff;font-weight:800;white-space:nowrap;position:sticky;top:0;z-index:3}
+          #oilDsmPanel .oil-dsm-main-row{position:sticky;top:31px;background:#334155!important;color:#fff!important;box-shadow:0 2px 7px rgba(15,23,42,.16);font-weight:900;z-index:2}
+          #oilDsmPanel .oil-dsm-main-row td{background:#334155!important;color:#fff!important;border-bottom:1px solid #475569}
+          #oilDsmPanel .oil-dsm-num{width:48px;max-width:100%;box-sizing:border-box;padding:5px 2px;text-align:center;border:1px solid #cbd5e1;border-radius:5px;font-size:11px;background:#fff;color:#1e293b}
+          #oilDsmPanel .oil-dsm-qty{border-color:#86efac;background:#eff6ff;color:#1e3a8a}
+          #oilDsmPanel .oil-dsm-table tfoot{position:sticky;bottom:0;z-index:4}
+          #oilDsmPanel .oil-dsm-table tfoot tr{background:#f1f5f9;color:#1e293b;font-weight:900}
+          #oilDsmPanel .oil-dsm-table tfoot td{background:#f1f5f9;border-top:2px solid #94a3b8;border-bottom:1px solid #cbd5e1;white-space:nowrap;font-weight:900}
+          #oilDsmPanel #oilDsmWarning{display:none}
+          #oilDsmPanel #oilDsmStatus{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+          #oilDsmPanel #oilDsmStatus button{background:#1d4ed8;color:#fff;border:0;border-radius:6px;padding:7px 10px;font-weight:900;min-height:34px}
+          #oilDsmPanel .oil-dsm-total-row td{background:#dbeafe!important;color:#1e3a8a!important;border-top:2px solid #60a5fa!important;border-bottom:2px solid #60a5fa!important;font-weight:900}
+          #oilDsmPanel .oil-dsm-negative{color:#dc2626!important;background:#fee2e2!important;font-weight:900!important}
+          #oilDsmPanel .oil-dsm-table tbody tr:has(.oil-dsm-qty:not([value=""])){background:#f0fdf4}
+          #oilDsmPanel .oil-dsm-qty{width:52px;min-width:0;max-width:100%;box-sizing:border-box;padding:6px 2px;text-align:center;border:1px solid #86efac;border-radius:5px;font-size:12px;background:#eff6ff;color:#1e3a8a}
+          #oilDsmPanel .oil-dsm-stepper{display:flex;align-items:center;justify-content:center;gap:2px;white-space:nowrap}
+          #oilDsmPanel .oil-dsm-step{width:28px;height:32px;min-width:28px;padding:0;border:1px solid #94a3b8;border-radius:6px;background:#e2e8f0;color:#0f172a;font-size:18px;font-weight:900;line-height:1;touch-action:manipulation}
+          #oilDsmPanel .oil-dsm-negative{color:#dc2626!important;background:#fee2e2!important;font-weight:900!important;outline:2px solid #ef4444}
+          #oilDsmPanel #oilDsmStatus.pending:has(button){background:#fee2e2;border-color:#ef4444;color:#991b1b}
+
+          #oilDsmPanel .oil-dsm-close-x{border:0;background:transparent;color:#fff;font-size:25px;line-height:20px;cursor:pointer;padding:2px 5px}
+          @media(max-width:480px){#oilDsmPanel{padding:10px}#oilDsmPanel .oil-dsm-card{width:98vw;max-width:98vw;max-height:85vh}#oilDsmPanel .oil-dsm-table th,#oilDsmPanel .oil-dsm-table td{padding:6px 3px;font-size:10px}}
+        </style>
         <div class="card-box">
-          <div class="card-head">
-            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-              <div class="card-head-title">🛢️ Oil &amp; Lubricants Sales</div>
-              <button type="button" class="btn btn-sm btn-oil-products" onclick="openOilMasterFullPage()" title="Master Setup → Oil &amp; Lubricants खोलें">🛢️ Oil Products</button>
+          <div class="card-head"><div class="card-head-title">🛢️ Oil &amp; Lubricants — Stock Register</div><button type="button" class="btn btn-sm btn-oil-products" onclick="openOilMasterFullPage()">🛢️ Oil Products</button></div>
+          <div class="oil-register-layout">
+            <div class="table-wrap" style="width:100%;max-width:100%;min-width:0;overflow-x:auto;">
+              <table class="oil-register-table">
+                <thead><tr><th>Product Name</th><th>Opening Stock</th><th>Closing Stock</th><th>Sales (Qty)</th><th>Rate (₹)</th><th>Amount (₹)</th></tr></thead>
+                <tbody>${oilRegisterHtml}</tbody>
+                <tfoot><tr class="oil-register-total-row"><td style="text-align:left;">Total</td><td><span class="oil-reg-total" id="oilRegTotalOpen">${fmtQty(oilRegisterTotals.open)}</span></td><td><span class="oil-reg-total" id="oilRegTotalClose">${fmtQty(oilRegisterTotals.close)}</span></td><td><span class="oil-reg-total" id="oilRegTotalSales">${fmtQty(oilRegisterTotals.qty)}</span></td><td></td><td><span class="oil-reg-total" id="oilRegTotalAmount">₹ ${fmtINR(oilRegisterTotals.amount)}</span></td></tr></tfoot>
+              </table>
             </div>
-            <button type="button" class="btn btn-sm btn-add-colorful" onclick="openAddPointOilModal()" title="किसी भी खाली Point या Counter पर Oil बिक्री जोड़ें">+ Add Point Oil</button>
-          </div>
-          <div class="table-wrap">
-            <table class="ledger-table sales-sticky-table">
-              <thead>
-                <tr>
-                  <th class="col-sn">S.N.</th>
-                  <th class="col-pt">Point</th>
-                  <th class="col-dsm">DSM Name</th>
-                  <th>Products / Oils Sold</th>
-                  <th class="col-net">Qty</th>
-                  <th class="col-amt">Amount (₹)</th>
-                  <th style="width:76px; text-align:center;">Action</th>
-                </tr>
-              </thead>
-              <tbody>${oilHtml}</tbody>
-              <tfoot>
-                <tr>
-                  <td colspan="5">Sub-Total (Oil &amp; Lubricants)</td>
-                  <td class="col-amt" id="oilSubAmt">₹ ${fmtINR(oilTotal)}</td>
-                  <td></td>
-                </tr>
-              </tfoot>
-            </table>
           </div>
         </div>
+        <div id="oilDsmPanel" aria-live="polite"></div>
       `;
 
       document.getElementById('tabBody').innerHTML = html;
     }
+
+    // Register grouping key deliberately includes rate: same product at different rates remains separate.
+    function oilRegisterKey(name, rate, packSize) {
+      return String(name || '').trim().toLowerCase() + '|' + String(packSize || '').trim().toLowerCase() + '|' + (parseFloat(rate) || 0).toFixed(2);
+    }
+    function _oilMasterProductKey(o) {
+      return `${String(o && o.name || '').trim().toLowerCase()}|${String(o && o.packSize || '').trim().toLowerCase()}|${(parseFloat(o && o.rate) || 0).toFixed(2)}`;
+    }
+    function oilPruneInactiveProducts() {
+      if (!Array.isArray(state.oilMaster)) state.oilMaster = [];
+      if (!Array.isArray(state.oils)) state.oils = [];
+      // Remove duplicate master products while preserving the first configured product.
+      const seenIds = new Set(), seenProducts = new Map(), idRedirect = new Map();
+      state.oilMaster = state.oilMaster.filter(m => {
+        if (!m || !String(m.name || '').trim()) return false;
+        const id = m.id == null ? '' : String(m.id), productKey = _oilMasterProductKey(m);
+        if (id && seenIds.has(id)) return false;
+        if (seenProducts.has(productKey)) {
+          const canonical = seenProducts.get(productKey);
+          if (id && canonical.id != null) idRedirect.set(id, String(canonical.id));
+          return false;
+        }
+        if (id) seenIds.add(id);
+        seenProducts.set(productKey, m); return true;
+      });
+      const masters = state.oilMaster;
+      state.oils.forEach(o => { if (idRedirect.has(String(o.masterProductId||''))) o.masterProductId = idRedirect.get(String(o.masterProductId)); });
+      state.oils = state.oils.filter(o => {
+        let match = null;
+        if (o.masterProductId != null && String(o.masterProductId).trim()) {
+          // Repair stale IDs only when the product identity has one exact, unambiguous master match.
+          match = masters.find(m => String(m.id) === String(o.masterProductId)) || null;
+          if (!match) {
+            const candidates = masters.filter(m =>
+              String(m.name || '').trim().toLowerCase() === String(o.name || '').trim().toLowerCase() &&
+              Math.abs((parseFloat(m.rate)||0)-(parseFloat(o.rate)||0)) < 0.01 &&
+              String(m.packSize || '').trim().toLowerCase() === String(o.packSize || '').trim().toLowerCase()
+            );
+            if (candidates.length !== 1) return false;
+            match = candidates[0];
+            if (match.id != null) o.masterProductId = String(match.id);
+          }
+        } else {
+          // Migrate legacy entries only when one unambiguous master match exists.
+          const candidates = masters.filter(m => String(m.name || '').trim().toLowerCase() === String(o.name || '').trim().toLowerCase() &&
+            Math.abs((parseFloat(m.rate)||0)-(parseFloat(o.rate)||0)) < 0.01 &&
+            (!String(o.packSize||'').trim() || !String(m.packSize||'').trim() || String(m.packSize).trim().toLowerCase() === String(o.packSize).trim().toLowerCase()));
+          if (candidates.length !== 1) return false;
+          match = candidates[0];
+          if (match.id != null) o.masterProductId = String(match.id);
+        }
+        o.name = String(match.name || '').trim(); o.rate = parseFloat(match.rate) || 0;
+        o.packSize = String(match.packSize || '');
+        return true;
+      });
+    }
+    function buildOilRegisterRows() {
+      oilPruneInactiveProducts();
+      const rows = [], byKey = new Map();
+      (state.oilMaster || []).forEach((om, masterIdx) => {
+        const name = String(om.name || '').trim(); if (!name) return;
+        const rate = parseFloat(om.rate) || 0, key = oilRegisterKey(name, rate, om.packSize);
+        if (!byKey.has(key)) {
+          const row = {key, name, packSize:String(om.packSize || ''), rate, opening:0, closing:0, sales:0, amount:0, masterIndexes:[], masterIds:[]};
+          byKey.set(key,row); rows.push(row);
+        }
+        const row = byKey.get(key); row.masterIndexes.push(masterIdx); row.masterIds.push(om.id);
+        row.closing += parseFloat(om.stock) || 0;
+        if (!row.packSize && om.packSize) row.packSize = String(om.packSize);
+      });
+      rows.forEach(row => {
+        row.entries = (state.oils || []).filter(o => oilRegisterKey(o.name, o.rate, o.packSize) === row.key);
+        const savedTargetEntry = row.entries.find(o => (Number(o.point)||0)===0 && o._oilSalesTarget !== undefined && o._oilSalesTarget !== null && o._oilSalesTarget !== '');
+        const calculatedSales = row.entries.reduce((sum,o) => sum + (calcOilItem(o).q || 0),0);
+        row.sales = savedTargetEntry ? Math.max(0,parseFloat(savedTargetEntry._oilSalesTarget)||0) : calculatedSales;
+        row.opening = row.closing + row.sales;
+        row.amount = row.sales * row.rate;
+      });
+      return rows;
+    }
+    function oilRowEntries(row) {
+      return (state.oils || []).filter(o => oilRegisterKey(o.name,o.rate,o.packSize) === row.key);
+    }
+    function oilEnsureEntry(row, point, dsm, qty) {
+      const p = Number(point) || 0, cleanDsm = String(dsm || '').trim();
+      const matches = (state.oils || []).filter(o => oilRegisterKey(o.name,o.rate,o.packSize) === row.key && (Number(o.point)||0) === p && String(o.dsm||'').trim() === cleanDsm);
+      let found = matches[0];
+      if (qty <= 0.000001) {
+        matches.forEach(o => state.oils.splice(state.oils.indexOf(o),1));
+        return;
+      }
+      matches.slice(1).forEach(o => state.oils.splice(state.oils.indexOf(o),1));
+      if (!found) {
+        found = {id:'oil_reg_'+Date.now()+'_'+Math.floor(Math.random()*100000),point:p || '',name:row.name,dsm:cleanDsm,open:'',close:'',qty:0,rate:row.rate,customAmount:null,packSize:row.packSize || ''};
+        state.oils.push(found);
+      }
+      found.name=row.name; found.masterProductId=String(row.masterIds&&row.masterIds[0]||found.masterProductId||''); found.rate=row.rate; found.packSize=row.packSize || found.packSize || ''; found.point=p || ''; found.dsm=cleanDsm; found.open=''; found.close=''; found.qty=qty; found.customAmount=null;
+    }
+    function oilSyncCounter(row, targetSales) {
+      const entries = oilRowEntries(row);
+      entries.filter(o => (Number(o.point)||0)===0).forEach(o => { delete o._oilSalesTarget; });
+      const assigned = entries.filter(o => (Number(o.point)||0)>0).reduce((s,o)=>s+(calcOilItem(o).q||0),0);
+      let remaining = Math.max(0,(parseFloat(targetSales)||0)-assigned);
+      // Keep legacy unassigned entries as the single Counter bucket.
+      const counters = entries.filter(o => (Number(o.point)||0)===0);
+      if (counters.length) {
+        const keep=counters[0]; keep.open='';keep.close='';keep.qty=remaining;keep.customAmount=null;
+        counters.slice(1).forEach(o=>state.oils.splice(state.oils.indexOf(o),1));
+        if (remaining <= 0.000001) state.oils.splice(state.oils.indexOf(keep),1);
+      } else if (remaining > 0.000001) oilEnsureEntry(row,0,'',remaining);
+    }
+    function oilPreserveDsmSalesTarget(row, targetSales) {
+      const entries = oilRowEntries(row);
+      const assigned = entries.filter(o => (Number(o.point)||0)>0).reduce((sum,o)=>sum+(calcOilItem(o).q||0),0);
+      const counters = entries.filter(o => (Number(o.point)||0)===0);
+      let counter = counters[0];
+      if (!counter) {
+        counter = {id:'oil_reg_counter_'+Date.now()+'_'+Math.floor(Math.random()*100000),point:'',name:row.name,dsm:'',open:'',close:'',qty:0,rate:row.rate,customAmount:null,packSize:row.packSize||''};
+        state.oils.push(counter);
+      }
+      counter.open=''; counter.close='';
+      counter.qty=Math.max(0,(parseFloat(targetSales)||0)-assigned);
+      counter.rate=row.rate; counter.customAmount=null;
+      counter._oilSalesTarget=Math.max(0,parseFloat(targetSales)||0);
+      counters.slice(1).forEach(o=>state.oils.splice(state.oils.indexOf(o),1));
+    }
+    function oilApplyDsmEnteredSales(row, entered) {
+      const target=Math.max(0,Math.min(parseFloat(entered)||0,Math.max(0,parseFloat(row.opening)||0)));
+      row.masterIndexes.forEach(i=>{if(state.oilMaster[i])state.oilMaster[i].stock=Math.max(0,(parseFloat(row.opening)||0)-target);});
+      const entries=oilRowEntries(row), counters=entries.filter(o=>(Number(o.point)||0)===0);
+      let counter=counters[0];
+      if(!counter){counter={id:'oil_reg_counter_'+Date.now()+'_'+Math.floor(Math.random()*100000),point:'',name:row.name,dsm:'',open:'',close:'',qty:0,rate:row.rate,customAmount:null,packSize:row.packSize||''};state.oils.push(counter);}
+      counter.open='';counter.close='';counter.qty=0;counter.rate=row.rate;counter.customAmount=null;counter._oilSalesTarget=target;
+      counters.slice(1).forEach(o=>state.oils.splice(state.oils.indexOf(o),1));
+    }
+    function oilSetRowSales(row, desired, opening) {
+      desired = Math.max(0,Math.min(parseFloat(desired)||0,Math.max(0,parseFloat(opening)||0)));
+      let remaining = desired;
+      const entries = oilRowEntries(row).filter(o => (Number(o.point)||0)>0);
+      entries.forEach(o => {
+        const old = calcOilItem(o).q || 0, next = Math.min(old,remaining); remaining -= next;
+        o.open='';o.close='';o.qty=next;o.customAmount=null;
+      });
+      state.oils = (state.oils || []).filter(o => !(oilRegisterKey(o.name,o.rate,o.packSize)===row.key && (Number(o.point)||0)>0 && (calcOilItem(o).q||0)<=0.000001));
+      oilSyncCounter(row,desired);
+      row.masterIndexes.forEach(i => { if (state.oilMaster[i]) state.oilMaster[i].stock = Math.max(0,(parseFloat(opening)||0)-desired); });
+    }
+    function updateOilRegister(idx, field, raw) {
+      const row = buildOilRegisterRows()[idx]; if (!row) return;
+      const val = raw === '' ? 0 : Math.max(0,parseFloat(raw) || 0);
+      const opening = field === 'opening' ? val : row.opening;
+      let sales = row.sales;
+      if (field === 'opening') { sales = Math.min(row.sales,opening); if (val < row.sales) showToast('Opening Stock cannot be below existing Sales; Sales was limited.',true); }
+      if (field === 'closing') {
+        const close = Math.min(val,opening); sales = Math.max(0,opening-close);
+        if (val > opening) showToast('Closing Stock cannot exceed Opening Stock.',true);
+      }
+      if (field === 'sales') {
+        sales = Math.min(val,row.opening);
+        if (val > row.opening) showToast('Sales cannot exceed Opening Stock; quantity was limited.',true);
+      }
+      if (field === 'rate') {
+        row.masterIndexes.forEach(i=>{if(state.oilMaster[i])state.oilMaster[i].rate=val;});
+        (state.oils||[]).forEach(o=>{if(oilRegisterKey(o.name,o.rate,o.packSize)===row.key)o.rate=val;});
+      } else {
+        oilSetRowSales(row,sales,opening);
+      }
+      persistOnly(); refreshOilRegisterDom(); renderCards();
+      // DSM Breakdown opens only from the explicit circular info button.
+    }
+    function oilAssignedDsmQty(row) {
+      return oilRowEntries(row).filter(o => (Number(o.point)||0)>0).reduce((sum,o)=>sum+(calcOilItem(o).q||0),0);
+    }
+    function updateOilRegisterSalesStatus(idx) {
+      const row=buildOilRegisterRows()[idx]; if(!row)return;
+      const input=document.getElementById(`oilRegSales-${idx}`);
+      const info=document.getElementById(`oilRegInfo-${idx}`);
+      if(!input)return;
+      const target=Math.max(0,parseFloat(row.sales)||0), assigned=oilAssignedDsmQty(row);
+      input.classList.remove('oil-sales-neutral','oil-sales-pending','oil-sales-matched');
+      if(target<=0.000001){input.classList.add('oil-sales-neutral');if(info)info.classList.remove('oil-reg-info-pending');}
+      else if(assigned+0.000001<target){input.classList.add('oil-sales-pending');if(info)info.classList.add('oil-reg-info-pending');}
+      else {input.classList.add('oil-sales-matched');if(info)info.classList.remove('oil-reg-info-pending');}
+    }
+    function refreshOilRegisterDom() {
+      const rows=buildOilRegisterRows(); let totals={open:0,close:0,qty:0,amount:0};
+      rows.forEach((r,i)=>{
+        totals.open+=r.opening;totals.close+=r.closing;totals.qty+=r.sales;totals.amount+=r.amount;
+        const tr=document.querySelector(`[data-oil-register-row="${i}"]`); if(!tr)return;
+        const inputs=tr.querySelectorAll('input');
+        if(inputs[0] && document.activeElement!==inputs[0])inputs[0].value=r.opening||'';
+        if(inputs[1] && document.activeElement!==inputs[1])inputs[1].value=r.closing||'';
+        if(inputs[2] && document.activeElement!==inputs[2])inputs[2].value=r.sales||'';
+        if(inputs[3] && document.activeElement!==inputs[3])inputs[3].value=r.rate||'';
+        const amount=document.getElementById(`oilRegAmount-${i}`);if(amount)amount.textContent='₹ '+fmtINR(r.amount);
+        const info=document.getElementById(`oilRegInfo-${i}`);
+        if(info){if(r.sales>0){info.style.visibility='visible';info.textContent='i';info.style.display='inline-block';info.style.background='#dbeafe';info.style.color='#1d4ed8';info.style.border='1px solid #2563eb';info.style.borderRadius='50%';info.style.width='20px';info.style.height='20px';info.style.minWidth='20px';info.style.padding='0';info.style.cursor='pointer';info.onclick=()=>openOilDsmPanel(i);}else{info.style.visibility='hidden';}}
+        updateOilRegisterSalesStatus(i);
+      });
+      const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
+      set('oilRegTotalOpen',fmtQty(totals.open));set('oilRegTotalClose',fmtQty(totals.close));set('oilRegTotalSales',fmtQty(totals.qty));set('oilRegTotalAmount','₹ '+fmtINR(totals.amount));
+      refreshAllNozzleOilButtons();
+    }
+    function openOilDsmPointDsmPicker(pointNum, btnEl) {
+      if (!ensureWritable()) return;
+      const point = parseInt(pointNum, 10) || 0;
+      if (!point) return;
+      if (!Array.isArray(state.dsmRows)) state.dsmRows = [];
+      let rowIdx = state.dsmRows.findIndex(r => Number(r.point) === point);
+      if (rowIdx < 0) {
+        state.dsmRows.push({ id: 'dr_' + point + '_' + Date.now(), point, dsm: '', credit: 0, creditDetails: [] });
+        rowIdx = state.dsmRows.length - 1;
+        persistOnly();
+      }
+      openDsmPopoverShared('oilDsmPanelPoint', String(point), rowIdx, btnEl);
+      const pop = document.getElementById('nozzleDsmPopover');
+      if (pop) pop.style.zIndex = '10001';
+    }
+
+    function openQuickPointDsmPicker(pointNum, btnEl) {
+      if (!ensureWritable()) return;
+      const point = parseInt(pointNum, 10) || 0;
+      if (!point) return;
+      if (!Array.isArray(state.dsmRows)) state.dsmRows = [];
+      let rowIdx = state.dsmRows.findIndex(r => Number(r.point) === point);
+      if (rowIdx < 0) {
+        state.dsmRows.push({ id: 'dr_' + point + '_' + Date.now(), point, dsm: '', credit: 0, creditDetails: [] });
+        rowIdx = state.dsmRows.length - 1;
+        persistOnly();
+      }
+      openDsmPopoverShared('quickPointDsm', String(point), rowIdx, btnEl);
+      const pop = document.getElementById('nozzleDsmPopover');
+      if (pop) pop.style.zIndex = '10060';
+    }
+
+    function openQuickPointDsmModal() {
+      if (!ensureWritable()) return;
+      reconcilePointDsmRows();
+      const old = document.getElementById('quickPointDsmOverlay');
+      if (old) old.remove();
+      const isEn = (typeof getAppLang === 'function' && getAppLang() === 'en');
+      const selectLabel = isEn ? 'Select DSM' : 'DSM चुनें';
+      const allPts = getAllPoints();
+      const ptLabelMap = new Map(allPts.map(p => [Number(p.num), p.label || ('Point ' + p.num)]));
+
+      // Show ONLY active rows currently in state.dsmRows (same as DSM Wise Report)
+      const activeRows = (state.dsmRows || [])
+        .map((dr, idx) => ({ dr, idx, ptNum: Number(dr.point) || 0 }))
+        .sort((a, b) => (a.ptNum || 9999) - (b.ptNum || 9999));
+
+      const overlay = document.createElement('div');
+      overlay.id = 'quickPointDsmOverlay';
+      overlay.style.cssText = 'position:fixed;inset:0;z-index:10050;background:rgba(15,23,42,.52);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;';
+      const ptColors = [
+        { bg: '#dbeafe', fg: '#1d4ed8', bd: '#93c5fd' },
+        { bg: '#dcfce7', fg: '#15803d', bd: '#86efac' },
+        { bg: '#fef3c7', fg: '#b45309', bd: '#fcd34d' },
+        { bg: '#f3e8ff', fg: '#7e22ce', bd: '#d8b4fe' },
+        { bg: '#ffedd5', fg: '#c2410c', bd: '#fdba74' },
+        { bg: '#e0f2fe', fg: '#0369a1', bd: '#7dd3fc' },
+        { bg: '#fce7f3', fg: '#be185d', bd: '#f9a8d4' },
+        { bg: '#ecfccb', fg: '#4d7c0f', bd: '#bef264' }
+      ];
+      const rowsHtml = activeRows.length ? activeRows.map((item, i) => {
+        const ptNum = item.ptNum;
+        const ptLabel = ptLabelMap.get(ptNum) || (ptNum > 0 ? 'Point ' + ptNum : '—');
+        const curDsm = String((item.dr && item.dr.dsm) || (ptNum > 0 ? getDsmForPoint(ptNum) : '') || '').trim();
+        const clr = ptColors[i % ptColors.length];
+        const btnStyle = curDsm
+          ? 'width:100%;padding:7px 10px;border:1.5px solid #93c5fd;border-radius:8px;background:#eff6ff;color:#1e3a8a;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer;text-align:left;box-shadow:0 1px 2px rgba(30,64,175,.08);'
+          : 'width:100%;padding:7px 10px;border:1.5px dashed #fca5a5;border-radius:8px;background:#fef2f2;color:#b91c1c;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer;text-align:left;';
+        return `<tr style="background:${i % 2 === 0 ? '#ffffff' : '#f8fafc'};border-bottom:1px solid #e2e8f0;">
+          <td style="padding:8px 6px;text-align:center;font-weight:800;color:#64748b;">${i + 1}</td>
+          <td style="padding:8px 6px;white-space:nowrap;">
+            <span style="display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;background:${clr.bg};color:${clr.fg};border:1px solid ${clr.bd};font-size:12px;font-weight:800;">
+              ${escAttr(ptLabel)}
+            </span>
+          </td>
+          <td style="padding:7px 8px;">
+            <button type="button" data-oil-dsm-picker="1" data-qpd-btn="${ptNum}" onclick="event.stopPropagation(); openQuickPointDsmPicker(${ptNum}, this)" style="${btnStyle}">
+              <span data-qpd-label="${ptNum}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escAttr(curDsm || ('-- ' + selectLabel + ' --'))}</span>
+              <span style="font-size:10px;opacity:.8;flex-shrink:0;">▾</span>
+            </button>
+          </td>
+          <td style="padding:7px 6px;text-align:center;width:44px;">
+            <button type="button" class="btn-del" onclick="event.stopPropagation(); removePointFromQuickDsmModal(${item.idx})" title="${isEn ? 'Remove Point' : 'पॉइंट हटाएँ'}">🗑️</button>
+          </td>
+        </tr>`;
+      }).join('') : `<tr><td colspan="4" style="padding:18px;text-align:center;color:#64748b;font-weight:600;">${isEn ? 'No active Points. Click + Add Point below.' : 'कोई एक्टिव पॉइंट नहीं है। नीचे + पॉइंट जोड़ें दबाएँ।'}</td></tr>`;
+
+      overlay.innerHTML = `<div style="width:min(510px,96vw);max-height:86vh;display:flex;flex-direction:column;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 24px 60px rgba(15,23,42,.36);border:1.5px solid #93c5fd;">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:13px 16px;background:linear-gradient(120deg,#0f172a 0%,#1d4ed8 60%,#0ea5e9 100%);color:#fff;">
+          <div style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:14.5px;">
+            <span>👷 ${isEn ? 'Point-wise Select DSM' : 'पॉइंट-वाइज़ DSM चुनें'}</span>
+            <span style="font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.35);">${activeRows.length} ${isEn ? 'Active' : 'एक्टिव'}</span>
+          </div>
+          <button type="button" onclick="closeQuickPointDsmModal()" aria-label="Close" style="border:0;background:rgba(255,255,255,.16);color:#fff;width:30px;height:30px;border-radius:8px;font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;">×</button>
+        </div>
+        <div style="overflow-y:auto;padding:10px 12px;background:#f8fafc;">
+          <div style="background:#fff;border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;box-shadow:0 1px 4px rgba(15,23,42,.05);">
+            <table style="width:100%;border-collapse:collapse;font-size:13px;">
+              <thead>
+                <tr style="background:#0f172a;color:#fff;">
+                  <th style="padding:8px 6px;width:44px;text-align:center;font-size:11.5px;letter-spacing:.3px;">S.N.</th>
+                  <th style="padding:8px 6px;text-align:left;font-size:11.5px;letter-spacing:.3px;">POINT</th>
+                  <th style="padding:8px 8px;text-align:left;font-size:11.5px;letter-spacing:.3px;">DSM NAME</th>
+                  <th style="padding:8px 6px;width:44px;text-align:center;font-size:11.5px;letter-spacing:.3px;">DEL</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;background:#fff;border-top:1px solid #e2e8f0;flex-wrap:wrap;">
+          <button type="button" onclick="addPointFromQuickDsmModal()" style="padding:7px 13px;border:1.5px solid #16a34a;border-radius:8px;background:#f0fdf4;color:#15803d;font-size:12.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:4px;">+ ${isEn ? 'Add Point' : 'पॉइंट जोड़ें'}</button>
+          <button type="button" onclick="closeQuickPointDsmModal()" style="padding:7px 18px;border:0;border-radius:8px;background:linear-gradient(120deg,#1d4ed8,#0284c7);color:#fff;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 2px 6px rgba(29,78,216,.28);">${isEn ? 'Done' : 'हो गया'}</button>
+        </div>
+      </div>`;
+      document.body.appendChild(overlay);
+    }
+
+    function applyQuickPointDsm(pointNum, dsmName) {
+      if (!ensureWritable()) return;
+      const point = parseInt(pointNum, 10) || 0;
+      const cleanDsm = String(dsmName || '').trim();
+      if (!point) return;
+      if (!Array.isArray(state.dsmRows)) state.dsmRows = [];
+      let row = state.dsmRows.find(r => Number(r.point) === point);
+      if (!row) {
+        row = { id: 'dr_' + point + '_' + Date.now(), point, dsm: cleanDsm, credit: 0, creditDetails: [] };
+        state.dsmRows.push(row);
+      } else {
+        row.dsm = cleanDsm;
+      }
+      syncSalesPointDsmToReport(point, cleanDsm);
+      persistOnly();
+      const lbl = document.querySelector(`#quickPointDsmOverlay [data-qpd-label="${point}"]`);
+      const btn = document.querySelector(`#quickPointDsmOverlay button[data-qpd-btn="${point}"]`);
+      const isEn = (typeof getAppLang === 'function' && getAppLang() === 'en');
+      if (lbl) lbl.textContent = cleanDsm || (isEn ? '-- Select DSM --' : '-- DSM चुनें --');
+      if (btn) {
+        if (cleanDsm) {
+          btn.style.border = '1.5px solid #93c5fd';
+          btn.style.background = '#eff6ff';
+          btn.style.color = '#1e3a8a';
+          btn.style.fontWeight = '800';
+        } else {
+          btn.style.border = '1.5px dashed #fca5a5';
+          btn.style.background = '#fef2f2';
+          btn.style.color = '#b91c1c';
+          btn.style.fontWeight = '700';
+        }
+      }
+      refreshSalesNumbersOnly();
+      refreshAllNozzleOilButtons();
+      renderCards();
+    }
+
+    function removePointFromQuickDsmModal(idx) {
+      if (!ensureWritable()) return;
+      hideNozzleDsmPopover();
+      const item = (state.dsmRows || [])[idx];
+      if (!item) return;
+      const doDelete = () => {
+        pushUndoSnapshot();
+        const point = parseInt(item.point, 10) || 0;
+        if (point > 0) {
+          (state.fuelTypes || []).forEach(ft => {
+            ((state.nozzles && state.nozzles[ft.key]) || []).forEach(nr => {
+              if ((parseInt(nr.point, 10) || 0) === point) nr.dsm = '';
+            });
+          });
+          (state.oils || []).forEach(o => {
+            if ((parseInt(o.point, 10) || 0) === point) o.dsm = '';
+          });
+        }
+        state.dsmRows.splice(idx, 1);
+        persistOnly();
+        renderAll();
+        openQuickPointDsmModal();
+      };
+      const hasDetails = Array.isArray(item.creditDetails) && item.creditDetails.some(c => (c.party && c.party.trim()) || (parseFloat(c.amount) || 0) !== 0);
+      const hasData = !!(item.dsm && item.dsm.trim()) || (parseFloat(item.credit) || 0) !== 0 || hasDetails;
+      if (!hasData) { doDelete(); return; }
+      const label = item.dsm ? item.dsm : ('Point ' + (item.point || (idx + 1)));
+      showConfirmModal('Are you sure you want to delete "' + label + '"?', doDelete, 'Delete');
+    }
+
+    function addPointFromQuickDsmModal() {
+      if (!ensureWritable()) return;
+      hideNozzleDsmPopover();
+      const pts = getAllPoints();
+      const usedPts = new Set((state.dsmRows || []).map(r => parseInt(r.point, 10)).filter(n => n > 0));
+      const missingPt = pts.find(pt => !usedPts.has(pt.num));
+      if (missingPt) {
+        pushUndoSnapshot();
+        if (!Array.isArray(state.dsmRows)) state.dsmRows = [];
+        state.dsmRows.push({ id: 'dr' + Date.now(), point: missingPt.num, dsm: '', credit: 0 });
+        persistOnly();
+        renderAll();
+        openQuickPointDsmModal();
+        return;
+      }
+      const el = document.getElementById('quickPointDsmOverlay');
+      if (el) el.remove();
+      addDsmRow();
+    }
+
+    function closeQuickPointDsmModal() {
+      hideNozzleDsmPopover();
+      const el = document.getElementById('quickPointDsmOverlay');
+      if (el) el.remove();
+      renderAll();
+    }
+
+    function openOilDsmPanel(idx) {
+      const row=buildOilRegisterRows()[idx];
+      if(!row)return;
+      let panel=document.getElementById('oilDsmPanel');
+      if(!panel){
+        panel=document.createElement('div');
+        panel.id='oilDsmPanel';
+        panel.setAttribute('aria-live','polite');
+        document.body.appendChild(panel);
+      }
+      if (window._activeOilDsmIndex !== idx || !Array.isArray(window._oilDsmOriginalOils)) window._oilDsmOriginalOils = JSON.parse(JSON.stringify(state.oils || []));
+      window._activeOilDsmIndex=idx;
+      window._oilDsmTargetSales=Math.max(0,parseFloat(row.sales)||0);
+      window._oilDsmOpeningStock=Math.max(0,parseFloat(row.opening)||0);
+      window._oilDsmClosingStock=Math.max(0,parseFloat(row.closing)||0);
+      const points=getAllPoints(), dsmRows=Array.isArray(state.dsmRows)?state.dsmRows:[];
+      const entries=oilRowEntries(row);
+      window._oilDsmCloseTouched = new Set(entries.filter(o => (Number(o.point)||0)>0 &&
+        ((parseFloat(o.close)||0)>0 || ((parseFloat(o.open)||0)>0 && (parseFloat(o.qty)||0)>0)))
+        .map(o => Number(o.point)));
+      let openTotal=0,closeTotal=0,qtyTotal=0,amtTotal=0;
+      const body=points.map((pt,i)=>{
+        const dr=dsmRows.find(x=>Number(x.point)===Number(pt.num));
+        const dsm=String((dr&&dr.dsm)||getDsmForPoint(pt.num)||'').trim();
+        const entry=entries.find(o=>(Number(o.point)||0)===Number(pt.num));
+        const qty=entry?calcOilItem(entry).q:0, op=entry?(parseFloat(entry.open)||0):0;
+        const cl=entry?(entry.close!==''&&entry.close!=null?(parseFloat(entry.close)||0):0):0;
+        openTotal+=op;closeTotal+=cl;qtyTotal+=qty;amtTotal+=qty*row.rate;
+        return `<tr data-oil-dsm-point="${Number(pt.num)}"><td>${i+1}</td><td>${escAttr(pt.label||('Point '+pt.num))}</td><td style="font-weight:700;min-width:155px;"><button type="button" data-oil-dsm-picker="1" onclick="event.stopPropagation(); openOilDsmPointDsmPicker(${Number(pt.num)}, this)" style="border:1px solid #cbd5e1;border-radius:5px;background:#fff;padding:4px 8px;font-size:11.5px;font-weight:800;cursor:pointer;min-width:125px;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escAttr(dsm||((typeof getAppLang==='function'&&getAppLang()==='en')?'Select DSM':'DSM चुनें'))} ▾</button></td><td><input class="oil-dsm-num oil-dsm-open" type="text" inputmode="decimal" placeholder="0" value="${op||''}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOilDsmField(${idx},${Number(pt.num)},'open',this.value,this)" /></td><td><input class="oil-dsm-num oil-dsm-close" type="text" inputmode="decimal" placeholder="0" value="${cl||''}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOilDsmField(${idx},${Number(pt.num)},'close',this.value,this)" /></td><td><div class="oil-dsm-stepper"><button type="button" class="oil-dsm-step" aria-label="Decrease Qty Sold" onclick="stepOilDsmQty(${idx},${Number(pt.num)},-1)">−</button><input class="oil-dsm-qty" type="text" inputmode="decimal" placeholder="0" value="${qty||''}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOilDsmField(${idx},${Number(pt.num)},'qty',this.value,this)" /><button type="button" class="oil-dsm-step" aria-label="Increase Qty Sold" onclick="stepOilDsmQty(${idx},${Number(pt.num)},1)">+</button></div></td><td id="oilDsmRate-${Number(pt.num)}">₹ ${fmtINR(row.rate)}</td><td id="oilDsmAmt-${Number(pt.num)}">₹ ${fmtINR(qty*row.rate)}</td></tr>`;
+      }).join('');
+      const title=`${row.name} (₹ ${fmtINR(row.rate)}) — DSM Breakdown`;
+      const mainStockRow=`<tr class="oil-dsm-main-row"><td></td><td colspan="2">Available Stock</td><td id="oilDsmMainOpen">${fmtQty(row.opening)}</td><td id="oilDsmMainClose">${fmtQty(row.closing)}</td><td id="oilDsmMainQty">${fmtQty(row.sales)}</td><td id="oilDsmMainRate">₹ ${fmtINR(row.rate)}</td><td id="oilDsmMainAmt">₹ ${fmtINR(row.amount)}</td></tr>`;
+      panel.innerHTML=`<div class="oil-dsm-card"><div class="oil-dsm-head"><span>${escAttr(title)}</span><button type="button" class="oil-dsm-close-x" aria-label="Close" onclick="cancelOilDsmPanel()">×</button></div>
+        <div style="padding:10px;overflow-x:auto;overscroll-behavior:contain;"><table class="oil-dsm-table" style="overscroll-behavior:contain;"><thead><tr><th>S.N.</th><th>Point</th><th>DSM Name</th><th>Open</th><th>Close</th><th>Qty Sold</th><th>Rate (₹)</th><th>Amount (₹)</th></tr></thead><tbody>${mainStockRow}${body||'<tr><td colspan="8">No active Points</td></tr>'}</tbody><tfoot><tr class="oil-dsm-total-row"><td colspan="3" style="text-align:left;">TOTAL</td><td id="oilDsmOpenTotal">0</td><td id="oilDsmCloseTotal">0</td><td id="oilDsmQtyTotal">0</td><td></td><td id="oilDsmAmtTotal">₹ 0.00</td></tr></tfoot></table>
+        <div id="oilDsmStatus" class="pending"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:9px;"><button type="button" class="btn btn-sm btn-light" onclick="cancelOilDsmPanel()">Cancel</button><button type="button" class="btn btn-sm btn-primary" onclick="saveCloseOilDsmPanel()">Save &amp; Close</button></div></div></div>`;
+      if (!window._oilDsmScrollLockActive) { window._oilDsmScrollRestore=[document.documentElement,document.body].map(el=>({el,overflow:el.style.getPropertyValue('overflow'),overflowPriority:el.style.getPropertyPriority('overflow'),overscroll:el.style.getPropertyValue('overscroll-behavior'),overscrollPriority:el.style.getPropertyPriority('overscroll-behavior')})); window._oilDsmScrollLockActive=true; }
+      [document.documentElement,document.body].forEach(el=>{el.style.setProperty('overflow','hidden','important');el.style.setProperty('overscroll-behavior','none','important');});
+      panel.style.display='flex'; updateOilDsmStatus(idx); updateOilRegisterSalesStatus(idx); updateOilDsmLiveTotals(idx);
+    }
+    function oilDsmNumbers(idx){
+      const row=buildOilRegisterRows()[idx];if(!row)return null;
+      const entries=oilRowEntries(row).filter(o=>(Number(o.point)||0)>0);
+      let dsmOpen=0,dsmClose=0,dsmQty=0,dsmAmount=0;
+      entries.forEach(o=>{const op=Math.max(0,parseFloat(o.open)||0),cl=Math.max(0,parseFloat(o.close)||0),q=calcOilItem(o).q;dsmOpen+=op;dsmClose+=cl;dsmQty+=q;dsmAmount+=q*row.rate;});
+      const mainOpen=(parseFloat(window._oilDsmOpeningStock)||0)-dsmOpen;
+      const mainClose=(parseFloat(window._oilDsmClosingStock)||0)-dsmClose;
+      const mainQty=Math.max(0,(parseFloat(window._oilDsmTargetSales)||0)-dsmQty),mainAmount=mainQty*row.rate;
+      return {row,dsmOpen,dsmClose,dsmQty,dsmAmount,mainOpen,mainClose,mainQty,mainAmount,totalOpen:mainOpen+dsmOpen,totalClose:mainClose+dsmClose,totalQty:dsmQty,totalAmount:dsmAmount};
+    }
+    function updateOilDsmLiveTotals(idx){
+      const n=oilDsmNumbers(idx);if(!n)return;
+      const vals={oilDsmMainOpen:fmtQty(n.mainOpen),oilDsmMainClose:fmtQty(n.mainClose),oilDsmMainQty:fmtQty(n.mainQty),oilDsmMainAmt:'₹ '+fmtINR(n.mainAmount),oilDsmMainRate:'₹ '+fmtINR(n.row.rate),oilDsmOpenTotal:fmtQty(n.totalOpen),oilDsmCloseTotal:fmtQty(n.totalClose),oilDsmQtyTotal:fmtQty(n.totalQty),oilDsmAmtTotal:'₹ '+fmtINR(n.totalAmount)};
+      Object.keys(vals).forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=vals[id];});
+      const mainOpenEl=document.getElementById('oilDsmMainOpen'),mainCloseEl=document.getElementById('oilDsmMainClose');
+      if(mainOpenEl)mainOpenEl.classList.toggle('oil-dsm-negative',n.mainOpen < -0.000001);
+      if(mainCloseEl)mainCloseEl.classList.toggle('oil-dsm-negative',n.mainClose < -0.000001);
+      updateOilDsmStatus(idx);
+    }
+    function stepOilDsmQty(rowIdx,point,delta){
+      const tr=document.querySelector(`#oilDsmPanel tr[data-oil-dsm-point="${Number(point)}"]`),input=tr&&tr.querySelector('.oil-dsm-qty');
+      if(!input)return;
+      const current=Math.max(0,parseFloat(input.value)||0),next=Math.max(0,current+delta);
+      updateOilDsmField(rowIdx,point,'qty',String(next),input);
+    }
+    function increaseOilDsmMainStock(field,amount){
+      const idx=window._activeOilDsmIndex,row=buildOilRegisterRows()[idx];if(!row||!['open','close'].includes(field))return;
+      const deficit=Math.max(0,parseFloat(amount)||0);if(deficit<=0)return;
+      row.masterIndexes.forEach(i=>{if(state.oilMaster[i])state.oilMaster[i].stock=(parseFloat(state.oilMaster[i].stock)||0)+deficit;});
+      window._oilDsmOpeningStock=(parseFloat(window._oilDsmOpeningStock)||0)+deficit;
+      window._oilDsmClosingStock=(parseFloat(window._oilDsmClosingStock)||0)+deficit;
+      persistOnly();refreshOilRegisterDom();renderCards();updateOilDsmLiveTotals(idx);updateOilDsmStatus(idx);
+    }
+    function updateOilDsmMainRow(idx){updateOilDsmLiveTotals(idx);}
+    function updateOilDsmField(rowIdx,point,field,raw,input){
+      const row=buildOilRegisterRows()[rowIdx];if(!row)return;
+      const val=raw===''?0:Math.max(0,parseFloat(raw)||0),dr=(state.dsmRows||[]).find(x=>Number(x.point)===Number(point));
+      const dsm=dr&&dr.dsm||getDsmForPoint(point);const rowEntries=oilRowEntries(row);
+      let entry=rowEntries.find(o=>(Number(o.point)||0)===Number(point)&&String(o.dsm||'').trim()===String(dsm||'').trim());
+      if(!entry) entry=rowEntries.find(o=>(Number(o.point)||0)===Number(point)&&!String(o.dsm||'').trim());
+      if(!entry){entry={id:'oil_reg_'+Date.now()+'_'+point,masterProductId:String(row.masterIds&&row.masterIds[0]||''),point,name:row.name,dsm:dsm||'',open:0,close:0,qty:0,rate:row.rate,customAmount:null,packSize:row.packSize||''};state.oils.push(entry);} else if(dsm) entry.dsm=dsm;
+      const target=Math.max(0,parseFloat(window._oilDsmTargetSales)||0);
+      let op=Math.max(0,parseFloat(entry.open)||0),cl=Math.max(0,parseFloat(entry.close)||0),qty=calcOilItem(entry).q;
+      if(!window._oilDsmCloseTouched)window._oilDsmCloseTouched=new Set();
+      const closeTouched=window._oilDsmCloseTouched.has(Number(point));
+      if(field==='open'){
+        delete entry._oilQtyOverride;
+        op=val;
+        if(closeTouched){cl=Math.min(op,Math.max(0,parseFloat(entry.close)||0));qty=Math.max(0,op-cl);}
+        else{cl='';qty=0;}
+      }else if(field==='close'){
+        delete entry._oilQtyOverride;
+        if(raw===''){window._oilDsmCloseTouched.delete(Number(point));cl='';qty=0;}
+        else{window._oilDsmCloseTouched.add(Number(point));cl=op>0?Math.min(val,op):val;qty=op>0?Math.max(0,op-cl):0;}
+      }else{
+        qty=val;
+        if(op>0){window._oilDsmCloseTouched.add(Number(point));cl=Math.max(0,op-qty);}
+        entry._oilQtyOverride=qty;
+      }
+      entry.masterProductId=String(row.masterIds&&row.masterIds[0]||entry.masterProductId||'');entry.name=row.name;entry.packSize=row.packSize||entry.packSize||'';entry.open=op;entry.close=cl;entry.qty=qty;entry.rate=row.rate;entry.customAmount=null;
+      oilPreserveDsmSalesTarget(row,target);persistOnly();
+      const tr=document.querySelector(`#oilDsmPanel tr[data-oil-dsm-point="${Number(point)}"]`);
+      if(tr){const oi=tr.querySelector('.oil-dsm-open'),ci=tr.querySelector('.oil-dsm-close'),qi=tr.querySelector('.oil-dsm-qty');
+        if(oi&&document.activeElement!==oi)oi.value=op||'';if(ci&&document.activeElement!==ci)ci.value=cl===''?'':(cl||'');if(qi&&document.activeElement!==qi)qi.value=qty||'';
+        const rateEl=document.getElementById(`oilDsmRate-${point}`);if(rateEl)rateEl.textContent='₹ '+fmtINR(row.rate);const amount=document.getElementById(`oilDsmAmt-${point}`);if(amount)amount.textContent='₹ '+fmtINR(qty*row.rate);}
+      updateOilDsmLiveTotals(rowIdx);updateOilDsmStatus(rowIdx);refreshOilRegisterDom();updateOilRegisterSalesStatus(rowIdx);renderCards();
+    }
+    function updateOilDsmStatus(idx){
+      const row=buildOilRegisterRows()[idx],box=document.getElementById('oilDsmStatus');if(!row||!box)return;
+      const target=Math.max(0,parseFloat(window._oilDsmTargetSales)||0),entered=oilAssignedDsmQty(row),pending=Math.max(0,target-entered);
+      const n=oilDsmNumbers(idx), actions=[];
+      if(n && n.mainOpen < -0.000001) actions.push(`<button type="button" onclick="increaseOilDsmMainStock('open',${Math.abs(n.mainOpen)})">+${fmtQty(Math.abs(n.mainOpen))} स्टॉक बढ़ाएं (Open)</button>`);
+      if(n && n.mainClose < -0.000001) actions.push(`<button type="button" onclick="increaseOilDsmMainStock('close',${Math.abs(n.mainClose)})">+${fmtQty(Math.abs(n.mainClose))} स्टॉक बढ़ाएं (Close)</button>`);
+      if(entered>target+0.000001) actions.push(`<button type="button" onclick="applyOilDsmEnteredSales()">Sales = ${fmtQty(entered)} करें</button>`);
+      box.className=(actions.length?'pending':(entered+0.000001>=target?'matched':'pending'));
+      let status = entered>target+0.000001 ? `⚠ DSM Qty Sold ${fmtQty(entered)} / Main Sales ${fmtQty(target)}` : `Available: Open ${fmtQty(n?n.mainOpen:0)} | Close ${fmtQty(n?n.mainClose:0)} | Qty Sold ${fmtQty(n?n.mainQty:0)} | Amount ₹ ${fmtINR(n?n.mainAmount:0)}`;
+      if(entered<=target+0.000001 && pending>0.000001) status += ` | DSM Pending ${fmtQty(pending)}`;
+      box.innerHTML=`<span>${status}</span>${actions.join('')}`;
+    }
+    function applyOilDsmEnteredSales(){
+      const idx=window._activeOilDsmIndex,row=buildOilRegisterRows()[idx];if(!row)return;
+      const entered=oilAssignedDsmQty(row),target=Math.max(0,Math.min(entered,window._oilDsmOpeningStock||row.opening));
+      oilApplyDsmEnteredSales(row,target);window._oilDsmTargetSales=target;
+      persistOnly();refreshOilRegisterDom();renderCards();updateOilDsmLiveTotals(idx);updateOilDsmStatus(idx);
+    }
+    function finishOilDsmPanel(){
+      const p=document.getElementById('oilDsmPanel');
+      if(p)p.style.display='none';
+      window._oilDsmOriginalOils = null;
+      if(window._oilDsmScrollLockActive && Array.isArray(window._oilDsmScrollRestore)) {
+        window._oilDsmScrollRestore.forEach(item => {
+          if(item.overflow) item.el.style.setProperty('overflow', item.overflow, item.overflowPriority);
+          else item.el.style.removeProperty('overflow');
+          if(item.overscroll) item.el.style.setProperty('overscroll-behavior', item.overscroll, item.overscrollPriority);
+          else item.el.style.removeProperty('overscroll-behavior');
+        });
+        window._oilDsmScrollRestore = null;
+        window._oilDsmScrollLockActive = false;
+      }
+      window._activeOilDsmIndex=-1;
+      window._oilDsmTargetSales=null;window._oilDsmOpeningStock=null;window._oilDsmClosingStock=null;
+    }
+    function saveCloseOilDsmPanel(){
+      // Keep the edited DSM quantities and immediately refresh every shared oil view.
+      persistOnly();
+      finishOilDsmPanel();
+      renderAll();
+      refreshSalesNumbersOnly();
+      refreshAllNozzleOilButtons();
+    }
+    function cancelOilDsmPanel(){
+      // Restore the exact oil entries that existed when this popup was opened.
+      if(Array.isArray(window._oilDsmOriginalOils)){
+        state.oils = JSON.parse(JSON.stringify(window._oilDsmOriginalOils));
+        persistOnly();
+        refreshOilRegisterDom();
+        renderCards();
+      }
+      finishOilDsmPanel();
+    }
+    function closeOilDsmPanel(){ cancelOilDsmPanel(); }
+
+    function updateOilDsmQty(rowIdx, point, raw, input) { updateOilDsmField(rowIdx,point,'qty',raw,input); }
 
     function refreshSalesNumbersOnly() {
       (state.fuelTypes || []).forEach(ft => {
@@ -3414,6 +4016,7 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       const oilSubEl = document.getElementById('oilSubAmt');
       if (oilSubEl) oilSubEl.textContent = '₹ ' + fmtINR(oilTotal);
       refreshAllNozzleOilButtons();
+      if (document.getElementById('oilRegTotalOpen')) refreshOilRegisterDom();
       renderCards();
     }
 
@@ -3515,11 +4118,34 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       return Object.values(map).sort((a, b) => (a.point || 999) - (b.point || 999));
     }
 
+    function _findActivePointForDsm(dsmName) {
+      const clean = String(dsmName || '').trim().toLowerCase();
+      if (!clean) return 0;
+      const dr = (state.dsmRows || []).find(r =>
+        String(r.dsm || '').trim().toLowerCase() === clean && (parseInt(r.point, 10) || 0) > 0
+      );
+      if (dr) return parseInt(dr.point, 10) || 0;
+      for (const ft of (state.fuelTypes || [])) {
+        const found = ((state.nozzles && state.nozzles[ft.key]) || []).find(nr =>
+          String(nr.dsm || '').trim().toLowerCase() === clean && (parseInt(nr.point, 10) || 0) > 0
+        );
+        if (found) return parseInt(found.point, 10) || 0;
+      }
+      return 0;
+    }
+
     function assignDsmToUnassignedPoint(ptNum, dsmName) {
       if (!ensureWritable()) return;
       const cleanDsm = String(dsmName || '').trim();
       if (!cleanDsm) return;
       const targetPt = parseInt(ptNum, 10) || 0;
+      const dsmPoint = targetPt > 0 ? targetPt : _findActivePointForDsm(cleanDsm);
+      if (dsmPoint <= 0) {
+        showToast('इस DSM का Active Point नहीं मिला। पहले DSM को Point assign करें।', true);
+        return;
+      }
+      if (!Array.isArray(state.dsmList)) state.dsmList = [];
+      if (!state.dsmList.some(x => String(x).toLowerCase() === cleanDsm.toLowerCase())) state.dsmList.push(cleanDsm);
       const updatedLabels = [];
       (state.fuelTypes || []).forEach(ft => {
         const r = _salesGetFuelRate(ft);
@@ -3537,15 +4163,21 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
         const oPt = parseInt(o.point, 10) || 0;
         if (amt > 0 && !String(o.dsm || '').trim() && oPt === targetPt) {
           o.dsm = cleanDsm;
+          if (oPt <= 0) {
+            o.point = dsmPoint;
+            delete o._oilSalesTarget;
+          }
           updatedLabels.push(o.name || 'Oil');
         }
       });
-      if (targetPt > 0) {
-        syncSalesPointDsmToReport(targetPt, cleanDsm);
-      }
+      syncSalesPointDsmToReport(dsmPoint, cleanDsm);
+      // state.oils is the shared source for Daily Sales, DSM Wise Report and Oil Breakdown.
+      // Preserve each oil entry's exact qty/custom amount while assigning its DSM and Point.
       persistOnly();
       renderAll();
-      showToast(`✅ Unassigned (${updatedLabels.join(', ') || 'Sales'}) → ${cleanDsm} में असाइन हो गया`);
+      refreshSalesNumbersOnly();
+      refreshAllNozzleOilButtons();
+      showToast(`✅ Unassigned (${updatedLabels.join(', ') || 'Sales'}) → ${cleanDsm} (Point ${dsmPoint}) में असाइन हो गया`);
     }
 
     function renderDsmTab() {
@@ -3604,6 +4236,15 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
           });
           group.oil += Number(b.Oil_A) || 0;
         }
+      });
+
+      dsmGroups.forEach(g => {
+        g.rows.sort((a, b) => (parseInt(a.row.point, 10) || 9999) - (parseInt(b.row.point, 10) || 9999));
+      });
+      dsmGroups.sort((a, b) => {
+        const pa = Math.min(...a.rows.map(x => parseInt(x.row.point, 10) || 9999));
+        const pb = Math.min(...b.rows.map(x => parseInt(x.row.point, 10) || 9999));
+        return pa - pb;
       });
 
       const rowsHtml = dsmGroups.map((group, groupIdx) => {
@@ -3683,12 +4324,12 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
             <td class="col-sn" style="color:#b91c1c; font-weight:800;">⚠️</td>
             <td class="col-pt" style="text-align:center; color:#b91c1c; font-weight:800; font-size:12px;">${ptLabel}</td>
             <td class="col-dsm">
-              <button type="button" onclick="openDsmPopoverShared('unassigned', ${g.point}, 0, this)" style="width:100%; padding:5px 6px; border:1px solid #ef4444; border-radius:4px; font-size:12.5px; font-weight:800; color:#b91c1c; background:#fee2e2; display:flex; align-items:center; justify-content:space-between; gap:4px; text-align:left; cursor:pointer;" title="क्लिक करके Unassigned DSM (${escAttr(shortLabels)}) को किसी DSM में असाइन करें">
+              <button type="button" onclick="openUnassignedDsmAction(${g.point}, this)" style="width:100%; padding:5px 6px; border:1px solid #ef4444; border-radius:4px; font-size:12.5px; font-weight:800; color:#b91c1c; background:#fee2e2; display:flex; align-items:center; justify-content:space-between; gap:4px; text-align:left; cursor:pointer;" title="क्लिक करके Unassigned DSM (${escAttr(shortLabels)}) को किसी DSM में असाइन करें">
                 <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Unassigned DSM (${escAttr(shortLabels)})</span>
                 <span style="font-size:10px; color:#b91c1c; flex-shrink:0;">▾</span>
               </button>
             </td>
-            <td style="text-align:center; color:#b91c1c; font-size:11.5px; font-weight:700;">DSM चुनें</td>
+            <td style="text-align:center; color:#b91c1c; font-size:11.5px; font-weight:700; cursor:pointer;" onclick="openUnassignedDsmAction(${g.point}, this)">${(typeof getAppLang==='function'&&getAppLang()==='en')?'Select DSM':'DSM चुनें'}</td>
             ${gProdCols}
             <td style="text-align:center; font-weight:800; color:#b91c1c;">₹ ${fmtINR(gTotal)}</td>
             <td style="text-align:center; color:#9ca3af; font-size:12px;">₹ 0.00</td>
@@ -4787,19 +5428,28 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       persistOnly();
       const total = rows.reduce((sum, r) => sum + (Number(getPointSalesBreakdown(r.point).total) || 0), 0);
       const net = total - amount;
-      // Locate the rendered DSM main row by its group index. This remains
-      // correct even when unassigned DSM rows appear before a named DSM.
-      const namesSeen = new Set();
-      let groupIndex = -1;
-      (state.dsmRows || []).forEach((r, idx) => {
-        const rowName = String(r.dsm || '').trim();
-        const key = rowName ? 'dsm:' + rowName.toLowerCase() : 'row:' + idx;
-        if (!namesSeen.has(key)) {
-          namesSeen.add(key);
-          if (rowName && rowName.toLowerCase() === clean.toLowerCase()) groupIndex = namesSeen.size - 1;
-        }
-      });
-      const main = document.querySelector(`.dsm-group-main[data-dsm-group-index="${groupIndex}"]`);
+      // Locate the rendered DSM main row directly from the input element, or fall back to sorted group index.
+      let main = (inputEl && inputEl.closest) ? inputEl.closest('.dsm-group-main') : null;
+      if (!main) {
+        const groupsTmp = [];
+        const groupsMapTmp = new Map();
+        (state.dsmRows || []).forEach((r, idx) => {
+          const rowName = String(r.dsm || '').trim();
+          const key = rowName ? 'dsm:' + rowName.toLowerCase() : 'row:' + idx;
+          let g = groupsMapTmp.get(key);
+          if (!g) {
+            g = { name: rowName, minPt: parseInt(r.point, 10) || 9999 };
+            groupsMapTmp.set(key, g);
+            groupsTmp.push(g);
+          } else {
+            const p = parseInt(r.point, 10) || 9999;
+            if (p < g.minPt) g.minPt = p;
+          }
+        });
+        groupsTmp.sort((a, b) => a.minPt - b.minPt);
+        const groupIndex = groupsTmp.findIndex(g => g.name && g.name.toLowerCase() === clean.toLowerCase());
+        main = document.querySelector(`.dsm-group-main[data-dsm-group-index="${groupIndex}"]`);
+      }
       if (main) {
         const netCell = main.querySelector('td:nth-last-child(4)');
         if (netCell) netCell.textContent = '₹ ' + fmtINR(Math.round(net));
@@ -6238,9 +6888,11 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       return { val: num, unit };
     }
     function combinePackSize(val, unit) {
-      const v = String(val || '').trim();
-      const u = String(unit || '').trim();
-      if (!v && !u) return '';
+      let n = parseFloat(String(val || '').trim()), u = String(unit || '').trim();
+      if (!Number.isFinite(n) || n <= 0) return (!String(val||'').trim() && !u) ? '' : `${String(val||'').trim()}${u==='ml'||u==='gm'?'':' '}${u}`.trim();
+      if (u.toLowerCase() === 'ml' && Math.abs(n/1000-Math.round(n/1000)) < 1e-9) { n /= 1000; u = 'Litre'; }
+      else if (u.toLowerCase() === 'gm' && Math.abs(n/1000-Math.round(n/1000)) < 1e-9) { n /= 1000; u = 'kg'; }
+      const v = Number.isInteger(n) ? String(n) : String(Number(n.toFixed(3)));
       if (!u) return v;
       if (u === 'ml' || u === 'gm' || u === 'kg') return `${v}${u}`;
       return `${v} ${u}`.trim();
@@ -6248,13 +6900,23 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
     function updateOilMasterPackPart(idx, part, rawVal) {
       const om = state.oilMaster && state.oilMaster[idx];
       if (!om) return;
+      const oldName=String(om.name||'').trim().toLowerCase(),oldRate=parseFloat(om.rate)||0,oldPack=String(om.packSize||'').trim().toLowerCase();
       const cur = splitPackSize(om);
       if (part === 'val') cur.val = String(rawVal || '').replace(/[^0-9.]/g, '');
       if (part === 'unit') cur.unit = String(rawVal || '').trim();
-      om.packValue = cur.val;
-      om.packUnit = cur.unit;
-      om.packSize = combinePackSize(cur.val, cur.unit);
-      persistOnly();
+      const combined = combinePackSize(cur.val, cur.unit);
+      const normalizedPack = splitPackSize({packSize:combined});
+      om.packValue = normalizedPack.val;
+      om.packUnit = normalizedPack.unit;
+      om.packSize = combined;
+      (state.oils||[]).forEach(o=>{
+        const same=String(o.name||'').trim().toLowerCase()===oldName &&
+          Math.abs((parseFloat(o.rate)||0)-oldRate)<0.01 &&
+          (!String(o.packSize||'').trim() || !oldPack || String(o.packSize).trim().toLowerCase()===oldPack);
+        if(same){o.packSize=om.packSize||'';o.masterProductId=String(om.id||'');}
+      });
+      oilPruneInactiveProducts();
+      persistOnly(); refreshOilRegisterDom(); refreshAllNozzleOilButtons();
     }
     let _dragOilMasterIdx = -1;
     function onOilMasterDragStart(e, idx) {
@@ -6303,8 +6965,25 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       renderMasterFullPage();
     }
     function updateOilMaster(idx, field, val) {
-      state.oilMaster[idx][field] = (field === 'stock' || field === 'rate') ? (parseFloat(val) || 0) : val;
+      const om=state.oilMaster && state.oilMaster[idx]; if(!om)return;
+      const oldName=String(om.name||'').trim().toLowerCase(),oldRate=parseFloat(om.rate)||0,oldPack=String(om.packSize||'').trim().toLowerCase();
+      if (field === 'packSize') { const parsed = splitPackSize({packSize:String(val||'')}); om.packSize = combinePackSize(parsed.val, parsed.unit); const normalized = splitPackSize({packSize:om.packSize}); om.packValue=normalized.val; om.packUnit=normalized.unit; }
+      else om[field] = (field === 'stock' || field === 'rate') ? (parseFloat(val) || 0) : val;
+      if(field==='name'||field==='rate'||field==='packSize'){
+        (state.oils||[]).forEach(o=>{
+          const sameName=String(o.name||'').trim().toLowerCase()===oldName;
+          const sameRate=Math.abs((parseFloat(o.rate)||0)-oldRate)<0.01;
+          const op=String(o.packSize||'').trim().toLowerCase();
+          if(sameName&&sameRate&&(!op||!oldPack||op===oldPack)){
+            o.name=String(om.name||'').trim();o.rate=parseFloat(om.rate)||0;o.packSize=om.packSize||'';o.masterProductId=String(om.id||'');
+          }
+        });
+      }
+      oilPruneInactiveProducts();
       persistOnly();
+      refreshOilRegisterDom();
+      refreshAllNozzleOilButtons();
+      if (document.getElementById('tabBody')) renderCards();
     }
     function closeOilUnitPopover() {
       const pop = document.getElementById('oilUnitPopover');
@@ -6428,8 +7107,11 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
         showConfirmModal(`Delete "${om.name || 'Oil'}" from Master?`, () => {
           pushUndoSnapshot();
           state.oilMaster.splice(idx, 1);
+          oilPruneInactiveProducts();
           persistOnly();
           renderMasterFullPage();
+          refreshOilRegisterDom();
+          refreshAllNozzleOilButtons();
         }, 'Delete');
         return;
       }
@@ -6452,16 +7134,20 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       pushUndoSnapshot();
       const mName = String(om.name || '').trim().toLowerCase();
       const mRate = parseFloat(om.rate) || 0;
-      if (removeFromSales && mName) {
+      if (mName) {
         state.oils = (state.oils || []).filter(o =>
-          !(String(o.name || '').trim().toLowerCase() === mName && Math.abs((parseFloat(o.rate) || 0) - mRate) < 0.01)
+          !(String(o.masterProductId||'')===String(om.id||'') ||
+            (String(o.name || '').trim().toLowerCase() === mName && Math.abs((parseFloat(o.rate) || 0) - mRate) < 0.01))
         );
       }
       state.oilMaster.splice(idx, 1);
+      oilPruneInactiveProducts();
       persistOnly();
       closeModal();
       renderMasterFullPage();
-      showToast(removeFromSales ? '✅ Master और आज की एंट्रीज़ दोनों से हट गया' : '✅ सिर्फ़ Master से हट गया');
+      refreshOilRegisterDom();
+      refreshAllNozzleOilButtons();
+      showToast('✅ Master और उससे जुड़ी Oil एंट्रीज़ अपडेट हो गईं');
     }
 
     function updateShiftTiming(shiftName, field, val) {
@@ -7352,10 +8038,10 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       const t = getTotals();
       let dsmGrandTotal = 0, sumCredit = 0, sumNetCash = 0;
       (state.dsmRows || []).forEach(row => {
-        const b = row.dsm && t.dsmBreakdown[row.dsm] ? t.dsmBreakdown[row.dsm] : { total: 0 };
-        const rowTotal = Math.round(b.total || 0);
+        const b = getPointSalesBreakdown(row.point);
+        const rowTotal = Number(b.total) || 0;
         const cr = parseFloat(row.credit) || 0;
-        dsmGrandTotal += rowTotal;
+        dsmGrandTotal += Math.round(rowTotal);
         sumCredit += cr;
         sumNetCash += Math.round(rowTotal - cr);
       });
@@ -8599,6 +9285,7 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
     }
 
     function _buildOilPopupRows(ctx) {
+      oilPruneInactiveProducts();
       const rows = [];
       const usedRealIdxs = new Set();
       const masterList = Array.isArray(state.oilMaster) ? state.oilMaster : [];
@@ -8608,11 +9295,15 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       });
 
       // 1. All oils from Master Setup pre-listed in order
+      const seenMasterProducts = new Set();
       masterList.forEach((om, mIdx) => {
         const mName = String(om.name || '').trim();
         if (!mName) return;
         const mPack = String(om.packSize || '').trim();
         const mRate = parseFloat(om.rate) || 0;
+        const masterProductKey = _oilMasterProductKey(om);
+        if (seenMasterProducts.has(masterProductKey)) return;
+        seenMasterProducts.add(masterProductKey);
         const found = existing.find(ex => !usedRealIdxs.has(ex.realIdx) &&
           String(ex.o.name || '').trim().toLowerCase() === mName.toLowerCase() &&
           ((ex.o.packSize && String(ex.o.packSize).trim().toLowerCase() === mPack.toLowerCase() && Math.abs((parseFloat(ex.o.rate) || 0) - mRate) < 0.01) ||
@@ -8650,27 +9341,6 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
             isCustom: false
           });
         }
-      });
-
-      // 2. Any extra/custom oil entries already saved for this point/DSM
-      existing.forEach(ex => {
-        if (usedRealIdxs.has(ex.realIdx)) return;
-        const qCur = isOilReadMode(ex.o) ? calcOilItem(ex.o).q : (parseFloat(ex.o.qty) || 0);
-        const mIdx = _findMatchingOilMasterIdx(ex.o.name, ex.o.packSize || '', ex.o.rate);
-        rows.push({
-          realIdx: ex.realIdx,
-          masterIdx: mIdx,
-          name: ex.o.name || '',
-          packSize: String(ex.o.packSize || '').trim(),
-          stock: (mIdx >= 0 && state.oilMaster[mIdx]) ? (parseFloat(state.oilMaster[mIdx].stock) || 0) : null,
-          open: isOilReadMode(ex.o) ? (parseFloat(ex.o.open) || 0) : '',
-          close: isOilReadMode(ex.o) ? ex.o.close : '',
-          qty: qCur,
-          prevQty: qCur,
-          rate: parseFloat(ex.o.rate) || 0,
-          customAmount: ex.o.customAmount !== undefined ? ex.o.customAmount : null,
-          isCustom: true
-        });
       });
 
       // Point #6: Sort active/sold items to the TOP when popup opens (never jumps while typing!)
@@ -8714,6 +9384,8 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
         } else {
           const item = state.oils[r.realIdx];
           item.name = r.name;
+          if(state.oilMaster[r.masterIdx])item.masterProductId=String(state.oilMaster[r.masterIdx].id);
+          item.packSize = r.packSize || item.packSize || '';
           item.open = readMode ? (hasOpen ? (parseFloat(r.open) || 0) : 0) : '';
           item.close = readMode ? (hasClose ? (parseFloat(r.close) || 0) : '') : '';
           item.qty = qtyVal;
@@ -8725,11 +9397,13 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
           id: 'oil' + Date.now() + '_' + Math.floor(Math.random() * 1000),
           point: ctx.isCounter ? '' : (ctx.point || ''),
           name: String(r.name).trim(),
+          masterProductId: (state.oilMaster[r.masterIdx] && state.oilMaster[r.masterIdx].id!==undefined) ? String(state.oilMaster[r.masterIdx].id) : '',
           dsm: ctx.isCounter ? '' : (ctx.dsm || ''),
           open: readMode ? (hasOpen ? (parseFloat(r.open) || 0) : 0) : '',
           close: readMode ? (hasClose ? (parseFloat(r.close) || 0) : '') : '',
           qty: qtyVal,
           rate: parseFloat(r.rate) || 0,
+          packSize: r.packSize || '',
           customAmount: r.customAmount,
           fromNozzle: !!ctx.fromNozzle
         };
@@ -9711,8 +10385,91 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
           : ((state.nozzles[fuelKey] && state.nozzles[fuelKey][idx] && state.nozzles[fuelKey][idx].dsm) || '');
       wrap.innerHTML = renderDsmPopoverListItems(query, curDsm);
     }
+    // Route unassigned oil by its actual pending quantity:
+    // 2+ units must be split in the Oil Breakdown; a single unit can be assigned directly.
+    function handleUnassignedOilDsmChoice(pointNum, dsmName) {
+      const targetPt = parseInt(pointNum, 10) || 0;
+      const pending = (state.oils || []).filter(o =>
+        (parseInt(o.point, 10) || 0) === targetPt &&
+        !String(o.dsm || '').trim() &&
+        calcOilItem(o).amt > 0 &&
+        calcOilItem(o).q > 0
+      );
+      const multi = pending.find(o => calcOilItem(o).q >= 2);
+      if (multi) {
+        const targetKey = oilRegisterKey(multi.name, multi.rate, multi.packSize);
+        const oilIdx = buildOilRegisterRows().findIndex(r => r.key === targetKey);
+        if (oilIdx >= 0) {
+          openOilDsmPanel(oilIdx);
+          return true;
+        }
+      }
+      // For exactly one pending unit, assign that exact shared oil entry.
+      const single = pending.find(o => calcOilItem(o).q === 1);
+      if (single && pending.length === 1) {
+        single.dsm = String(dsmName || '').trim();
+        if (targetPt > 0) syncSalesPointDsmToReport(targetPt, single.dsm);
+        persistOnly();
+        renderAll();
+        refreshSalesNumbersOnly();
+        refreshAllNozzleOilButtons();
+        showToast(`✅ ${single.name || 'Oil'} (Qty 1) → ${single.dsm} में असाइन हो गया`);
+        return true;
+      }
+      return false;
+    }
+
+    function findOilRegisterRowIndexForEntry(entry) {
+      if (!entry) return -1;
+      const rows = buildOilRegisterRows();
+      let idx = rows.findIndex(r => entry.masterProductId != null && (r.masterIds || []).some(id => String(id) === String(entry.masterProductId)));
+      if (idx < 0) idx = rows.findIndex(r => r.key === oilRegisterKey(entry.name, entry.rate, entry.packSize));
+      if (idx < 0) idx = rows.findIndex(r => String(r.name || '').trim().toLowerCase() === String(entry.name || '').trim().toLowerCase() && Math.abs((parseFloat(r.rate)||0)-(parseFloat(entry.rate)||0)) < 0.01 && (!String(entry.packSize || '').trim() || String(r.packSize || '').trim().toLowerCase() === String(entry.packSize || '').trim().toLowerCase()));
+      return idx;
+    }
+
+    function openUnassignedDsmAction(pointNum, btnEl) {
+      if (!ensureWritable()) return;
+      const point = parseInt(pointNum, 10) || 0;
+      const pending = (state.oils || []).filter(o =>
+        (parseInt(o.point, 10) || 0) === point &&
+        !String(o.dsm || '').trim() &&
+        calcOilItem(o).amt > 0 &&
+        calcOilItem(o).q > 0
+      );
+      const multi = pending.find(o => calcOilItem(o).q >= 2);
+      if (multi) {
+        // Resolve by master product ID first, then by the canonical product key.
+        const oilIdx = findOilRegisterRowIndexForEntry(multi);
+        if (oilIdx >= 0) {
+          hideNozzleDsmPopover();
+          openOilDsmPanel(oilIdx);
+          return;
+        }
+      }
+      // Qty 1 (or no multi-qty oil row): show the normal one-DSM selector.
+      openDsmPopoverShared('unassigned', point, 0, btnEl);
+    }
+
     function openDsmPopoverShared(mode, fuelKey, idx, btnEl) {
       if (!ensureWritable()) return;
+      if (mode === 'unassigned') {
+        const targetPt = parseInt(fuelKey, 10) || 0;
+        const pendingOil = (state.oils || []).find(o =>
+          (parseInt(o.point, 10) || 0) === targetPt &&
+          !String(o.dsm || '').trim() &&
+          calcOilItem(o).amt > 0 &&
+          calcOilItem(o).q >= 2
+        );
+        if (pendingOil) {
+          const oilIdx = findOilRegisterRowIndexForEntry(pendingOil);
+          if (oilIdx >= 0) {
+            hideNozzleDsmPopover();
+            openOilDsmPanel(oilIdx);
+            return;
+          }
+        }
+      }
       const pop = ensureNozzleDsmPopover();
       if (nozzleDsmPopState && nozzleDsmPopState.mode === mode && nozzleDsmPopState.fuelKey === fuelKey && nozzleDsmPopState.idx === idx && pop.classList.contains('show')) {
         hideNozzleDsmPopover();
@@ -9753,12 +10510,57 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       hideNozzleDsmPopover();
       pushUndoSnapshot();
       if (mode === 'unassigned') {
-        assignDsmToUnassignedPoint(fuelKey, dsmName);
+        const point = parseInt(fuelKey, 10) || 0;
+        const chosen = String(dsmName || '').trim();
+        const pendingOil = (state.oils || []).filter(o =>
+          (parseInt(o.point, 10) || 0) === point &&
+          !String(o.dsm || '').trim() &&
+          calcOilItem(o).amt > 0 &&
+          calcOilItem(o).q > 0
+        );
+        const pendingQty = pendingOil.reduce((sum, o) => sum + (calcOilItem(o).q || 0), 0);
+        if (chosen && pendingQty === 1 && pendingOil.length === 1) {
+          const dsmPoint = point > 0 ? point : _findActivePointForDsm(chosen);
+          if (dsmPoint <= 0) {
+            showToast('इस DSM का Active Point नहीं मिला। पहले DSM को Point assign करें।', true);
+            return;
+          }
+          const oil = pendingOil[0];
+          oil.dsm = chosen;
+          if ((parseInt(oil.point, 10) || 0) <= 0) {
+            oil.point = dsmPoint;
+            delete oil._oilSalesTarget;
+          }
+          if (!Array.isArray(state.dsmList)) state.dsmList = [];
+          if (!state.dsmList.some(x => String(x).toLowerCase() === chosen.toLowerCase())) state.dsmList.push(chosen);
+          syncSalesPointDsmToReport(dsmPoint, chosen);
+          persistOnly();
+          renderAll();
+          refreshSalesNumbersOnly();
+          refreshAllNozzleOilButtons();
+          showToast(`✅ ${oil.name || 'Oil'} Qty 1 → ${chosen} (Point ${dsmPoint}) में असाइन हो गया`);
+        } else {
+          assignDsmToUnassignedPoint(point, chosen);
+        }
       } else if (mode === 'oil') {
         updateOil(idx, 'dsm', dsmName);
         renderAll();
       } else if (mode === 'dsmGroup') {
         updateDsmGroupAssignment(idx, dsmName);
+      } else if (mode === 'quickPointDsm') {
+        const point = parseInt(fuelKey, 10) || 0;
+        applyQuickPointDsm(point, dsmName);
+      } else if (mode === 'oilDsmPanelPoint') {
+        const point = parseInt(fuelKey, 10) || 0;
+        const chosen = String(dsmName || '').trim();
+        if (state.dsmRows && state.dsmRows[idx]) state.dsmRows[idx].dsm = chosen;
+        if (point > 0) syncSalesPointDsmToReport(point, chosen);
+        persistOnly();
+        const btn = document.querySelector(`#oilDsmPanel tr[data-oil-dsm-point="${point}"] button[data-oil-dsm-picker="1"]`);
+        if (btn) btn.textContent = (chosen || ((typeof getAppLang==='function'&&getAppLang()==='en')?'Select DSM':'DSM चुनें')) + ' ▾';
+        refreshSalesNumbersOnly();
+        refreshAllNozzleOilButtons();
+        renderCards();
       } else if (mode === 'dsmReport') {
         updateDsmRow(idx, 'dsm', dsmName);
       } else {
@@ -9779,12 +10581,47 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       if (!existing) state.dsmList.push(chosen);
       hideNozzleDsmPopover();
       if (mode === 'unassigned') {
-        assignDsmToUnassignedPoint(fuelKey, chosen);
+        const point = parseInt(fuelKey, 10) || 0;
+        const pendingOil = (state.oils || []).filter(o =>
+          (parseInt(o.point, 10) || 0) === point &&
+          !String(o.dsm || '').trim() &&
+          calcOilItem(o).amt > 0 &&
+          calcOilItem(o).q > 0
+        );
+        const pendingQty = pendingOil.reduce((sum, o) => sum + (calcOilItem(o).q || 0), 0);
+        if (pendingQty === 1 && pendingOil.length === 1) {
+          const dsmPoint = point > 0 ? point : _findActivePointForDsm(chosen);
+          if (dsmPoint <= 0) {
+            showToast('इस DSM का Active Point नहीं मिला। पहले DSM को Point assign करें।', true);
+            return;
+          }
+          pendingOil[0].dsm = chosen;
+          if ((parseInt(pendingOil[0].point, 10) || 0) <= 0) {
+            pendingOil[0].point = dsmPoint;
+            delete pendingOil[0]._oilSalesTarget;
+          }
+          syncSalesPointDsmToReport(dsmPoint, chosen);
+          persistOnly(); renderAll(); refreshSalesNumbersOnly(); refreshAllNozzleOilButtons();
+          showToast(`✅ ${pendingOil[0].name || 'Oil'} Qty 1 → ${chosen} में असाइन हो गया`);
+        } else assignDsmToUnassignedPoint(point, chosen);
       } else if (mode === 'oil') {
         updateOil(idx, 'dsm', chosen);
         renderAll();
       } else if (mode === 'dsmGroup') {
         updateDsmGroupAssignment(idx, chosen);
+      } else if (mode === 'quickPointDsm') {
+        const point = parseInt(fuelKey, 10) || 0;
+        applyQuickPointDsm(point, chosen);
+      } else if (mode === 'oilDsmPanelPoint') {
+        const point = parseInt(fuelKey, 10) || 0;
+        if (state.dsmRows && state.dsmRows[idx]) state.dsmRows[idx].dsm = chosen;
+        if (point > 0) syncSalesPointDsmToReport(point, chosen);
+        persistOnly();
+        const btn = document.querySelector(`#oilDsmPanel tr[data-oil-dsm-point="${point}"] button[data-oil-dsm-picker="1"]`);
+        if (btn) btn.textContent = (chosen || ((typeof getAppLang==='function'&&getAppLang()==='en')?'Select DSM':'DSM चुनें')) + ' ▾';
+        refreshSalesNumbersOnly();
+        refreshAllNozzleOilButtons();
+        renderCards();
       } else if (mode === 'dsmReport') {
         updateDsmRow(idx, 'dsm', chosen);
       } else {
@@ -9793,7 +10630,7 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       showToast(existing ? `✅ "${chosen}" सिलेक्ट हो गया` : `✅ नया DSM "${chosen}" जुड़ गया और सिलेक्ट हो गया`);
     }
     document.addEventListener('click', (e) => {
-      if (nozzleDsmPopState && !e.target.closest('#nozzleDsmPopover') && !e.target.closest('.col-dsm button')) {
+      if (nozzleDsmPopState && !e.target.closest('#nozzleDsmPopover') && !e.target.closest('.col-dsm button') && !e.target.closest('[data-oil-dsm-picker="1"]')) {
         hideNozzleDsmPopover();
       }
     });
@@ -10029,8 +10866,9 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       om.name = newNm;
       om.rate = newRt;
       (state.oils || []).forEach(o => {
-        if (o.name === oldNm) { o.name = newNm; o.rate = newRt; o.customAmount = null; }
+        if (String(o.masterProductId||'') === String(om.id||'')) { o.name = newNm; o.rate = newRt; o.customAmount = null; }
       });
+      oilPruneInactiveProducts();
       persistOnly();
       const form = document.getElementById('oilPopoverFormBox');
       if (form) form.style.display = 'none';
@@ -10615,6 +11453,7 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       // 2. Escape closes all floating popovers
       if (e.key === 'Escape') {
         hideExpSuggestPopover(); hideOilSuggestPopover(); hideNozzlePointPopover(); hideNozzleDsmPopover(); hidePartyMetaPopover();
+        // DSM Breakdown remains open on Escape; use its explicit Cancel / Save & Close controls.
         return;
       }
       const el = e.target;
@@ -10766,9 +11605,10 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
     updateRealTimeHeader();
     setInterval(updateRealTimeHeader, 1000);
     renderAll();
+  
   </script>
+  <script>
 
-<script>
 // Optional Tauri Desktop Auto-Updater (runs only inside Windows Desktop App)
 window.addEventListener('DOMContentLoaded', async () => {
   try {
@@ -10825,9 +11665,10 @@ window.addEventListener('DOMContentLoaded', async () => {
     console.log('Auto-update check skipped:', err);
   }
 });
-</script>
 
-<script>
+  </script>
+  <script>
+
 // Optional Tauri Desktop File-System Storage (Documents/PumpLedgerData/*.json)
 // Runs ONLY inside Tauri Desktop App when tauri-plugin-fs is enabled; browser falls back to localStorage unchanged.
 (function () {
@@ -10978,9 +11819,10 @@ window.addEventListener('DOMContentLoaded', async () => {
     };
   });
 })();
-</script>
 
-<script>
+  </script>
+  <script>
+
 // Accountant Reports & Ledgers (Party Credit Ledger, Monthly Consolidated Report, Expense Heads)
 // Strictly read-only aggregation from existing HISTORY_KEY + current live shift; zero changes to existing schemas.
 (function () {
@@ -11474,6 +12316,7 @@ window.addEventListener('DOMContentLoaded', async () => {
       `<button type="button" class="btn btn-sm btn-light" onclick="window._lastExpPrint()">🖨️ Print</button>`);
   };
 })();
-</script>
+
+  </script>
 </body>
 </html>
