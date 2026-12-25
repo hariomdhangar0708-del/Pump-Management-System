@@ -267,6 +267,8 @@
     #slim-tab-sales.active { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
     #slim-tab-dsm { background: #ecfdf5; color: #065f46; border-color: #6ee7b7; }
     #slim-tab-dsm.active { background: #059669; color: #fff; border-color: #059669; }
+    #slim-tab-partydeposit { background: #fff7ed; color: #9a3412; border-color: #fdba74; }
+    #slim-tab-partydeposit.active { background: #ea580c; color: #fff; border-color: #ea580c; }
     #slim-tab-party { background: #fffbeb; color: #92400e; border-color: #fcd34d; }
     #slim-tab-party.active { background: #d97706; color: #fff; border-color: #d97706; }
     #slim-tab-masterlist { background: #f5f3ff; color: #5b21b6; border-color: #c4b5fd; }
@@ -528,6 +530,8 @@
     #tab-sales.active { background: #1d4ed8; color: #fff; border-color: #1d4ed8; box-shadow: 0 2px 6px rgba(29,78,216,0.28); }
     #tab-dsm { background: #ecfdf5; color: #065f46; border-color: #6ee7b7; }
     #tab-dsm.active { background: #059669; color: #fff; border-color: #059669; box-shadow: 0 2px 6px rgba(5,150,105,0.28); }
+    #tab-partydeposit { background: #fff7ed; color: #9a3412; border-color: #fdba74; }
+    #tab-partydeposit.active { background: #ea580c; color: #fff; border-color: #ea580c; box-shadow: 0 2px 6px rgba(234,88,12,0.28); }
     #tab-party { background: #fffbeb; color: #92400e; border-color: #fcd34d; }
     #tab-party.active { background: #d97706; color: #fff; border-color: #d97706; box-shadow: 0 2px 6px rgba(217,119,6,0.28); }
     #tab-masterlist { background: #f5f3ff; color: #5b21b6; border-color: #c4b5fd; }
@@ -769,12 +773,22 @@
     .dsm-sign-btn.minus { border-color: #fecaca; background: #fee2e2; color: #b91c1c; }
     /* Adjustment entries live in a separate panel below the table, independent of table columns. */
     .dsm-net-adjust-cell, .dsm-credit-adjust-cell { overflow: visible !important; }
-    .dsm-adjustments-panel { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; width:74%; max-width:650px; box-sizing:border-box; padding:10px; margin:8px 0 8px auto; border:1px solid #dbe3ec; border-radius:8px; background:#f8fafc; }
+    .dsm-adjustments-panel { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; width:74%; max-width:650px; justify-self:end; box-sizing:border-box; padding:10px; margin:8px 0 8px auto; border:1px solid #dbe3ec; border-radius:8px; background:#f8fafc; }
+    .dsm-adjustment-area { display:grid; grid-template-columns:minmax(360px, 0.82fr) minmax(0, 1.18fr); gap:12px; align-items:start; width:100%; box-sizing:border-box; margin:8px 0; }
+    .dsm-party-launch { display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start; padding:10px 4px; min-width:0; width:100%; box-sizing:border-box; }
+    .dsm-party-launch-btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:7px 10px; border:1px solid #cbd5e1; border-radius:7px; background:#fff; color:#1e3a8a; font-size:12px; font-weight:800; cursor:pointer; white-space:nowrap; box-shadow:0 1px 2px rgba(15,23,42,.06); flex:0 0 auto; width:auto; max-width:100%; }
+    .dsm-party-inline-panel { display:block; width:100%; min-width:0; max-width:100%; max-height:360px; overflow-y:auto; overflow-x:auto; box-sizing:border-box; margin:8px 0 0; border:1px solid #dbe3ec; border-radius:7px; background:#fff; }
+    .dsm-party-inline-panel .card-box { width:100%; max-width:100%; box-sizing:border-box; margin:0 !important; }
+    .dsm-party-inline-panel .card-box > div { max-width:100%; box-sizing:border-box; }
+    .dsm-party-inline-panel .ledger-table { width:100%; min-width:0 !important; table-layout:fixed; }
+    .dsm-party-inline-panel .ledger-table th, .dsm-party-inline-panel .ledger-table td { padding:4px 3px !important; font-size:10px !important; overflow-wrap:anywhere; }
+    .dsm-party-inline-panel .ledger-table td[style*="min-width:165px"] { min-width:0 !important; width:22%; }
+    .dsm-party-inline-panel .ledger-table input, .dsm-party-inline-panel .ledger-table button { max-width:100%; min-width:0; box-sizing:border-box; font-size:10px !important; }
+    .dsm-adjustment-area .dsm-adjustments-panel { width:74%; max-width:650px; margin:8px 0 8px auto; }
     .dsm-adjustment-box { min-width:0; padding:9px; border:1px solid #e2e8f0; border-radius:6px; background:#fff; box-sizing:border-box; }
     .dsm-adjustment-heading { font-size:12px; font-weight:800; margin-bottom:7px; color:#334155; }
     .dsm-adjustment-box .dsm-calc-stack { width:100%; max-width:none; margin:0; align-items:stretch; }
-    .dsm-adjustment-box .dsm-entry-list { width:100%; min-width:0; display:flex; flex-direction:column; align-items:stretch; gap:6px; }
-    .dsm-adjustment-box .dsm-entry-row { width:100%; min-width:0; }
+    .dsm-adjustment-box .dsm-entry-list { width:100%; min-width:0; max-height:112px; overflow-y:auto; overflow-x:hidden; display:flex; flex-direction:column; align-items:stretch; gap:6px; padding-right:3px; box-sizing:border-box; scrollbar-gutter:stable; }
     .dsm-adjustment-box .dsm-mini-name, .dsm-adjustment-box .dsm-minus-name { width:auto !important; min-width:0 !important; flex:1 1 auto; }
     .dsm-adjustment-box .dsm-mini-inp { width:76px !important; min-width:76px; flex:0 0 76px; }
     .dsm-adjustment-box .dsm-mini-del, .dsm-adjustment-box .dsm-minus-del { flex:0 0 27px !important; min-width:27px; }
@@ -838,57 +852,16 @@
       .dsm-mini-inp { width: 60px !important; min-width:54px; flex-basis:60px; }
       .dsm-sign-btn { min-width:21px; padding:3px 4px; margin:0; }
       .dsm-mini-del { flex-basis:20px; padding:2px 3px; }
-      .dsm-adjustments-panel { grid-template-columns:1fr; width:100%; max-width:none; margin:8px 0; gap:8px; padding:8px; }
+      .dsm-adjustments-panel { grid-template-columns:1fr; width:100%; max-width:none; justify-self:stretch; margin:4px 0 8px; gap:8px; padding:8px; }
+      .dsm-adjustment-area { grid-template-columns:minmax(0, 1fr); gap:4px; }
+      .dsm-party-launch { padding:2px 0; }
+      .dsm-party-inline-panel { max-height:300px; overflow-x:auto; }
+      .dsm-party-inline-panel .ledger-table { min-width:520px !important; table-layout:auto; }
       .dsm-adjustment-box .dsm-mini-name, .dsm-adjustment-box .dsm-minus-name { min-width:0 !important; }
       .dsm-adjustment-box .dsm-mini-inp { width:70px !important; min-width:70px; flex-basis:70px; }
     }
 
     /* Adjustment entry sizing: compact detail field, wider amount, remove button stays inline. */
-    .dsm-adjustment-box .dsm-entry-row {
-      display:flex !important;
-      flex-flow:row nowrap !important;
-      align-items:center !important;
-      justify-content:flex-start !important;
-      gap:5px !important;
-      box-sizing:border-box !important;
-      overflow:visible !important;
-    }
-    .dsm-adjustment-box .dsm-entry-row .dsm-mini-name,
-    .dsm-adjustment-box .dsm-entry-row .dsm-minus-name {
-      flex:1 1 92px !important;
-      width:92px !important;
-      min-width:72px !important;
-      max-width:118px !important;
-      box-sizing:border-box !important;
-    }
-    .dsm-adjustment-box .dsm-entry-row .dsm-mini-inp {
-      flex:0 0 88px !important;
-      width:88px !important;
-      min-width:88px !important;
-      box-sizing:border-box !important;
-    }
-    .dsm-adjustment-box .dsm-entry-row .dsm-sign-btn {
-      flex:0 0 24px !important;
-      width:24px !important;
-      min-width:24px !important;
-      margin:0 !important;
-      box-sizing:border-box !important;
-    }
-    .dsm-adjustment-box .dsm-entry-row .dsm-mini-del,
-    .dsm-adjustment-box .dsm-entry-row .dsm-minus-del {
-      position:static !important;
-      display:inline-flex !important;
-      align-items:center !important;
-      justify-content:center !important;
-      flex:0 0 27px !important;
-      width:27px !important;
-      min-width:27px !important;
-      height:28px !important;
-      margin:0 !important;
-      padding:2px !important;
-      box-sizing:border-box !important;
-      align-self:center !important;
-    }
     /* Side Drawer */
     .overlay {
       position: fixed;
@@ -1318,6 +1291,268 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
     table.nozzle-reading-table .col-dsm { width: 142px; min-width: 135px; }
     table.nozzle-reading-table .col-amt { width: 105px; text-align: right; }
 
+
+    /* DSM report: Party Deposit occupies the full left column; adjustments stay grouped on the right. */
+    @media (min-width: 901px) {
+      .dsm-adjustment-area {
+        display:grid !important;
+        grid-template-columns:minmax(0, 0.95fr) minmax(0, 1.25fr) !important;
+        gap:12px !important;
+        align-items:stretch !important;
+        width:100% !important;
+      }
+      .dsm-adjustment-area .dsm-party-launch {
+        width:100% !important;
+        min-width:0 !important;
+        padding:8px !important;
+        align-self:stretch !important;
+        box-sizing:border-box !important;
+      }
+      .dsm-adjustment-area .dsm-party-launch-btn {
+        align-self:flex-start !important;
+        width:auto !important;
+        max-width:100% !important;
+        min-height:32px !important;
+        box-sizing:border-box !important;
+      }
+      .dsm-adjustment-area .dsm-party-inline-panel {
+        width:100% !important;
+        max-width:100% !important;
+        min-width:0 !important;
+        max-height:430px !important;
+        overflow:auto !important;
+        margin-top:8px !important;
+        box-sizing:border-box !important;
+      }
+      .dsm-adjustment-area .dsm-adjustments-panel {
+        display:grid !important;
+        grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+        width:100% !important;
+        max-width:none !important;
+        min-width:0 !important;
+        margin:0 !important;
+        justify-self:stretch !important;
+        align-self:stretch !important;
+        gap:8px !important;
+        padding:8px !important;
+        box-sizing:border-box !important;
+      }
+      .dsm-adjustment-area .dsm-adjustment-box { min-width:0 !important; width:100% !important; }
+    }
+    .dsm-party-inline-panel .card-head {
+      display:flex !important;
+      flex-wrap:wrap !important;
+      align-items:center !important;
+      justify-content:space-between !important;
+      gap:6px !important;
+      min-width:0 !important;
+      height:auto !important;
+      padding:7px !important;
+      box-sizing:border-box !important;
+    }
+    .dsm-party-inline-panel .card-head-title {
+      min-width:0 !important;
+      flex:1 1 140px !important;
+      white-space:normal !important;
+      overflow-wrap:anywhere !important;
+      line-height:1.25 !important;
+    }
+    .dsm-party-inline-panel .card-head .btn {
+      flex:0 0 auto !important;
+      max-width:100% !important;
+      white-space:normal !important;
+      margin:0 !important;
+    }
+    .dsm-party-inline-panel .table-wrap {
+      width:100% !important;
+      max-width:100% !important;
+      overflow-x:auto !important;
+      box-sizing:border-box !important;
+    }
+    @media (max-width:900px) {
+      .dsm-adjustment-area {
+        display:flex !important;
+        flex-direction:column !important;
+        align-items:stretch !important;
+        gap:8px !important;
+        width:100% !important;
+      }
+      .dsm-adjustment-area .dsm-party-launch,
+      .dsm-adjustment-area .dsm-adjustments-panel {
+        width:100% !important;
+        max-width:none !important;
+        margin:0 !important;
+        box-sizing:border-box !important;
+      }
+      .dsm-adjustment-area .dsm-adjustments-panel {
+        display:grid !important;
+        grid-template-columns:minmax(0,1fr) !important;
+        gap:8px !important;
+      }
+      .dsm-adjustment-area .dsm-party-inline-panel {
+        width:100% !important;
+        max-width:100% !important;
+        max-height:360px !important;
+        overflow:auto !important;
+      }
+      .dsm-party-inline-panel .ledger-table { min-width:520px !important; }
+    }
+
+    /* Final DSM layout: fixed-height Party Deposit list, right-aligned adjustments, collision-proof controls. */
+    .dsm-adjustment-area {
+      display:grid !important; grid-template-columns:minmax(0,1.10fr) minmax(0,1.25fr) !important;
+      gap:12px !important; align-items:stretch !important; width:100% !important; box-sizing:border-box !important;
+    }
+    .dsm-party-live-list { min-width:0 !important; width:100% !important; padding:8px !important; box-sizing:border-box !important; border:1px solid #dbe3ec; border-radius:8px; background:#fff; }
+    .dsm-party-live-title { font-size:12px; font-weight:800; color:#334155; margin:0 0 7px; }
+    .dsm-party-live-scroll { height:156px; max-height:156px; overflow-y:auto; overflow-x:hidden; border:1px solid #e2e8f0; border-radius:6px; background:#fff; scrollbar-gutter:stable; }
+    .dsm-party-live-table { width:100% !important; min-width:100% !important; table-layout:fixed !important; border-collapse:collapse !important; }
+    .dsm-party-live-table th, .dsm-party-live-table td { box-sizing:border-box; padding:6px 7px; font-size:10px; }
+    .dsm-party-live-table th { position:sticky; top:0; z-index:2; background:#20252b; color:#fff; font-weight:800; text-align:left; }
+    .dsm-party-live-table th:first-child, .dsm-party-live-table td:first-child { width:54%; }
+    .dsm-party-live-table th:nth-child(2), .dsm-party-live-table td:nth-child(2) { width:21%; }
+    .dsm-party-live-table th:last-child, .dsm-party-live-table td:last-child { width:25%; text-align:right; white-space:nowrap; }
+    .dsm-party-live-table td { border-bottom:1px solid #edf1f5; color:#334155; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .dsm-party-live-table th:first-child, .dsm-party-live-table td:first-child { width:43%; }
+    .dsm-party-live-table th:nth-child(2), .dsm-party-live-table td:nth-child(2) { width:20%; }
+    .dsm-party-live-table th:nth-child(3), .dsm-party-live-table td:nth-child(3) { width:27%; text-align:right; white-space:nowrap; }
+    .dsm-party-live-table th:nth-child(4), .dsm-party-live-table td:nth-child(4) { width:10%; text-align:center; }
+    .dsm-party-live-table td:nth-child(3) { color:#15803d; font-weight:800; }
+    .dsm-party-live-delete { border:1px solid #fecaca; background:#fff1f2; color:#b91c1c; border-radius:4px; padding:1px 5px; min-width:22px; line-height:16px; font-size:11px; font-weight:800; cursor:pointer; }
+    .dsm-party-live-delete:hover { background:#fee2e2; }
+    .dsm-party-live-empty { padding:18px 8px; text-align:center; color:#64748b; font-size:11px; }
+    .dsm-adjustments-panel { width:78% !important; max-width:700px !important; margin:8px 0 8px auto !important; justify-self:end !important; min-width:0 !important; }
+    .dsm-adjustment-box { min-width:0 !important; overflow:hidden; }
+    .dsm-adjustment-box .dsm-entry-list { max-height:112px !important; overflow-y:auto !important; overflow-x:hidden !important; }
+    .dsm-adjustment-box .dsm-action-pair { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:6px !important; width:100% !important; max-width:none !important; }
+    .dsm-adjustment-box .dsm-mini-add { min-width:0 !important; width:100% !important; }
+    @media (max-width:900px) {
+      .dsm-adjustment-area { grid-template-columns:minmax(0,1fr) !important; gap:8px !important; }
+      .dsm-party-live-scroll { height:145px; max-height:145px; }
+      .dsm-adjustments-panel { width:100% !important; max-width:none !important; margin:0 !important; justify-self:stretch !important; grid-template-columns:minmax(0,1fr) !important; }
+    }
+    @media (max-width:420px) {
+      .dsm-party-live-head, .dsm-party-live-row { grid-template-columns:minmax(0,1.35fr) minmax(0,.9fr) minmax(76px,.9fr); gap:3px; padding:6px 4px; font-size:9px; }
+    }
+
+
+    /* DSM bottom three-column layout and scroll containers. */
+    #extraCashListWrap,
+    #creditMinusListWrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 140px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-right: 4px;
+      box-sizing: border-box;
+      min-height: 0;
+      scrollbar-gutter: stable;
+    }
+    @media (min-width: 901px) {
+      .dsm-adjustment-area {
+        grid-template-columns: minmax(280px, .78fr) minmax(560px, 1.22fr) !important;
+        gap: 8px !important;
+      }
+      .dsm-adjustment-area .dsm-adjustments-panel {
+        width: 100% !important;
+        max-width: none !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+        padding: 6px !important;
+        margin: 0 !important;
+      }
+    }
+    @media (max-width: 900px) {
+      .dsm-adjustment-area { grid-template-columns: minmax(0, 1fr) !important; gap: 8px !important; }
+      .dsm-adjustment-area .dsm-adjustments-panel {
+        width: 100% !important;
+        max-width: none !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+      }
+    }
+    .dsm-party-live-table { width: 100% !important; min-width: 100% !important; table-layout: fixed !important; }
+    .dsm-party-live-table th, .dsm-party-live-table td { padding: 5px 4px !important; }
+    .dsm-party-live-table th:nth-child(1), .dsm-party-live-table td:nth-child(1) { width: 8% !important; text-align: center !important; }
+    .dsm-party-live-table th:nth-child(2), .dsm-party-live-table td:nth-child(2) { width: 37% !important; text-align: left !important; }
+    .dsm-party-live-table th:nth-child(3), .dsm-party-live-table td:nth-child(3) { width: 20% !important; text-align: left !important; }
+    .dsm-party-live-table th:nth-child(4), .dsm-party-live-table td:nth-child(4) { width: 25% !important; text-align: right !important; white-space: nowrap !important; }
+    .dsm-party-live-table th:nth-child(5), .dsm-party-live-table td:nth-child(5) { width: 10% !important; text-align: center !important; }
+    .dsm-party-live-table td:nth-child(4) { color: #15803d; font-weight: 800; }
+    .dsm-party-live-sn { color: #64748b !important; font-weight: 700; }
+
+    /* Single authoritative Flex layout for DSM adjustment rows (desktop + mobile). */
+    #extraCashListWrap .dsm-entry-row,
+    #creditMinusListWrap .dsm-entry-row {
+      display: flex !important;
+      flex-direction: row !important;
+      flex-wrap: nowrap !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      gap: 6px !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      min-height: 30px !important;
+      flex-shrink: 0 !important;
+      box-sizing: border-box !important;
+      overflow: hidden !important;
+    }
+    #extraCashListWrap .dsm-entry-row input,
+    #extraCashListWrap .dsm-entry-row button,
+    #creditMinusListWrap .dsm-entry-row input,
+    #creditMinusListWrap .dsm-entry-row button {
+      position: static !important;
+      left: auto !important;
+      right: auto !important;
+      top: auto !important;
+      bottom: auto !important;
+    }
+    #extraCashListWrap .dsm-entry-row .dsm-mini-name,
+    #extraCashListWrap .dsm-entry-row .dsm-minus-name,
+    #creditMinusListWrap .dsm-entry-row .dsm-mini-name,
+    #creditMinusListWrap .dsm-entry-row .dsm-minus-name {
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+      width: auto !important;
+      max-width: none !important;
+      box-sizing: border-box !important;
+    }
+    #extraCashListWrap .dsm-entry-row .dsm-sign-btn,
+    #creditMinusListWrap .dsm-entry-row .dsm-sign-btn {
+      flex: 0 0 24px !important;
+      width: 24px !important;
+      min-width: 24px !important;
+      max-width: 24px !important;
+      margin: 0 !important;
+      box-sizing: border-box !important;
+    }
+    #extraCashListWrap .dsm-entry-row .dsm-mini-inp,
+    #creditMinusListWrap .dsm-entry-row .dsm-mini-inp {
+      flex: 0 0 70px !important;
+      width: 70px !important;
+      min-width: 70px !important;
+      max-width: 70px !important;
+      box-sizing: border-box !important;
+    }
+    #extraCashListWrap .dsm-entry-row .dsm-mini-del,
+    #extraCashListWrap .dsm-entry-row .dsm-minus-del,
+    #creditMinusListWrap .dsm-entry-row .dsm-mini-del,
+    #creditMinusListWrap .dsm-entry-row .dsm-minus-del {
+      flex: 0 0 26px !important;
+      width: 26px !important;
+      min-width: 26px !important;
+      max-width: 26px !important;
+      height: 28px !important;
+      margin: 0 !important;
+      padding: 2px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      box-sizing: border-box !important;
+      align-self: center !important;
+    }
+
 </style>
 </head>
 <body>
@@ -1355,8 +1590,8 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
   <div class="slim-sticky-bar show" id="slimStickyBar">
     <div class="slim-tabs">
       <button type="button" class="slim-tab active" id="slim-tab-sales" onclick="switchTab('sales')">⛽ Daily Sales</button>
-      <button type="button" class="slim-tab" id="slim-tab-dsm" onclick="dsmSubTab='report'; switchTab('dsm')">👷 DSM Report</button>
-      <button type="button" class="slim-tab" id="slim-tab-partydep" onclick="dsmSubTab='party'; switchTab('dsm')">🏦 Party Deposit</button>
+      <button type="button" class="slim-tab" id="slim-tab-dsm" onclick="dsmSubTab='dsm'; switchTab('dsm')">👷 DSM Report</button>
+      <button type="button" class="slim-tab" id="slim-tab-partydeposit" onclick="dsmSubTab='party'; switchTab('dsm')">📒 Party Deposit</button>
       <button type="button" class="slim-tab" id="slim-tab-party" onclick="switchTab('party')">📋 Credit Report</button>
       <button type="button" class="slim-tab" id="slim-tab-masterlist" onclick="switchTab('masterlist')">🗂️ Master List</button>
     </div>
@@ -1415,7 +1650,8 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
     <!-- Navigation Tabs (Icons without 1, 2, 3) -->
     <div class="nav-tabs" id="navTabsBar">
       <button type="button" class="nav-tab active" id="tab-sales" onclick="switchTab('sales')">⛽ Daily Sales Sheet</button>
-      <button type="button" class="nav-tab" id="tab-dsm" onclick="switchTab('dsm')">💰 DSM Cash &amp; Settlement</button>
+      <button type="button" class="nav-tab" id="tab-dsm" onclick="dsmSubTab='dsm'; switchTab('dsm')">💰 DSM Cash &amp; Settlement</button>
+      <button type="button" class="nav-tab" id="tab-partydeposit" onclick="dsmSubTab='party'; switchTab('dsm')">📒 Party Deposit</button>
       <button type="button" class="nav-tab" id="tab-party" onclick="switchTab('party')">📋 DSM Credit Report</button>
       <button type="button" class="nav-tab" id="tab-masterlist" onclick="switchTab('masterlist')">📋 Master List</button>
     </div>
@@ -1556,7 +1792,7 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       const hiDays = ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'];
       const enDays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
       const dayName = isEn ? enDays[dt.getDay()] : hiDays[dt.getDay()];
-      return `${dayName} ${parts[2]}/${parts[1]}/${parts[0].slice(-2)}`;
+      return `${dayName}, ${d} ${isEn ? ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m] : ['जनवरी','फरवरी','मार्च','अप्रैल','मई','जून','जुलाई','अगस्त','सितंबर','अक्टूबर','नवंबर','दिसंबर'][m]} ${y}`;
     }
     function getWorkingDate() {
       return (typeof viewingDate !== 'undefined' && viewingDate)
@@ -1960,6 +2196,10 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       s.oils = s.oils.map(o => ({ point: 1, customAmount: null, ...o }));
       if (!Array.isArray(s.dsmRows)) s.dsmRows = [];
       s.dsmRows = s.dsmRows.map((r, i) => ({ point: r.point || (i + 1), creditDetails: Array.isArray(r.creditDetails) ? r.creditDetails : [], ...r }));
+      if (!Array.isArray(s.extraCashList)) s.extraCashList = [{ name: '', amount: parseFloat(s.extraCash) || 0, sign: '+' }];
+      else s.extraCashList = s.extraCashList.map(e => (e && typeof e === 'object') ? { name: String(e.name || ''), amount: parseFloat(e.amount) || 0, sign: e.sign === '-' ? '-' : '+' } : { name: '', amount: parseFloat(e) || 0, sign: '+' });
+      if (!Array.isArray(s.creditMinusList)) s.creditMinusList = [{ name: '', amount: parseFloat(s.creditMinus) || 0, sign: '-' }];
+      else s.creditMinusList = s.creditMinusList.map(e => (e && typeof e === 'object') ? { name: String(e.name || ''), amount: parseFloat(e.amount) || 0, sign: e.sign === '+' ? '+' : '-' } : { name: '', amount: parseFloat(e) || 0, sign: '-' });
       if (!Array.isArray(s.partyRows)) s.partyRows = [];
       s.partyRows = s.partyRows.map(p => ({
         customMode: '',
@@ -2397,6 +2637,23 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       return { fuelStats, oilQty, oilAmount, totalShiftSales, dsmBreakdown, partyCash, partyCredit, partyOnline, totalParty, modeTotals };
     }
 
+    function syncTabActiveStates() {
+      const isPartyDeposit = activeTab === 'dsm' && dsmSubTab === 'party';
+      const activeById = {
+        sales: activeTab === 'sales',
+        dsm: activeTab === 'dsm' && !isPartyDeposit,
+        partydeposit: isPartyDeposit,
+        party: activeTab === 'party',
+        masterlist: activeTab === 'masterlist'
+      };
+      Object.entries(activeById).forEach(([key, isActive]) => {
+        ['tab-' + key, 'slim-tab-' + key].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle('active', !!isActive);
+        });
+      });
+    }
+
     function switchTab(tab) {
       activeTab = tab;
       viewingFullDay = false;
@@ -2411,12 +2668,7 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
         slimSel.value = _curShift;
         if (typeof applyShiftSelectHighlight === 'function') applyShiftSelectHighlight(slimSel);
       }
-      ['sales', 'dsm', 'party', 'masterlist'].forEach(t => {
-        const el = document.getElementById('tab-' + t);
-        if (el) el.classList.toggle('active', t === tab);
-        const slimEl = document.getElementById('slim-tab-' + t);
-        if (slimEl) slimEl.classList.toggle('active', t === tab);
-      });
+      syncTabActiveStates();
       renderTab();
       updateSlimStickyBar();
     }
@@ -3465,6 +3717,9 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       const credSignStr = creditSigned <= 0 ? '-₹ ' + fmtINR(Math.abs(creditSigned)) : '+₹ ' + fmtINR(creditSigned);
       const credPillClass = creditSigned <= 0 ? 'pill-red' : 'pill-green';
 
+      const showExtraAdjList = !!window.__dsmExtraAdjOpen || extraList.some(entry => (entry && (String(entry.name || '').trim() || (parseFloat(entry.amount) || 0) !== 0)));
+      const showCreditAdjList = !!window.__dsmCreditAdjOpen || minusList.some(entry => (entry && (String(entry.name || '').trim() || (parseFloat(entry.amount) || 0) !== 0)));
+
       const extraInputsHtml = extraList.map((entry, i) => {
         const s = entry.sign === '-' ? '-' : '+';
         return `
@@ -3481,9 +3736,9 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
         const s = entry.sign === '+' ? '+' : '-';
         return `
         <div class="dsm-entry-row">
+          <input type="text" class="dsm-minus-name" placeholder="Name / Detail" value="${escAttr(entry.name)}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateAdjName('creditMinusList', ${i}, this.value)" />
           <button type="button" class="dsm-sign-btn ${s === '-' ? 'minus' : ''}" title="Click to switch - / +" onclick="toggleAdjSign('creditMinusList', 'creditMinus', ${i})">${s}</button>
           <input type="number" step="0.01" class="dsm-mini-inp" placeholder="${s === '-' ? '- Minus' : '+ Add'}" value="${entry.amount || ''}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateAdjEntry('creditMinusList', 'creditMinus', ${i}, this.value, this)" />
-          <input type="text" class="dsm-minus-name" placeholder="Name / Detail" value="${escAttr(entry.name)}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateAdjName('creditMinusList', ${i}, this.value)" />
           <button type="button" class="dsm-mini-del dsm-minus-del" title="Remove this Credit Adjustment" aria-label="Remove this Credit Adjustment" onclick="event.preventDefault(); event.stopPropagation(); removeCreditAdjEntry(${i});">✕</button>
         </div>
       `;
@@ -3534,11 +3789,27 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
               </tfoot>
             </table>
           </div>
-          <div class="dsm-adjustments-panel">
+          <div class="dsm-adjustment-area">
+            <div class="dsm-party-launch dsm-party-live-list">
+              <div class="dsm-party-live-title" style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                <span>Party Deposit Entries</span>
+                <button type="button" class="dsm-mini-add plus-btn" style="padding:3px 10px; min-height:25px; white-space:nowrap;" onclick="openQuickPartyDepositModal()">+ Add</button>
+              </div>
+              <div class="dsm-party-live-scroll" id="dsmPartyLiveScroll">
+                <table class="dsm-party-live-table">
+                  <thead><tr><th class="dsm-party-live-sn-head">S.N.</th><th>Party Name</th><th>Mode</th><th>Amount</th><th class="dsm-party-live-del-head">Del</th></tr></thead>
+                  <tbody>${(state.partyRows || []).map((r, i) => {
+                    const mode = (r.mode === 'Other' && r.customMode) ? r.customMode : (r.mode || '—');
+                    return `<tr key="${escAttr(r.id || i)}"><td class="dsm-party-live-sn">${i + 1}</td><td title="${escAttr(r.party || '—')}">${escAttr(r.party || '—')}</td><td title="${escAttr(mode)}">${escAttr(mode)}</td><td>₹ ${fmtINR(parseFloat(r.amount) || 0)}</td><td class="dsm-party-live-del"><button type="button" class="dsm-party-live-delete" title="Delete this party entry" aria-label="Delete this party entry" onclick="deletePartyRow(${i})">✕</button></td></tr>`;
+                  }).join('') || '<tr><td colspan="5" class="dsm-party-live-empty">No Party Deposit Entries</td></tr>'}</tbody>
+                </table>
+              </div>
+            </div>
+            <div class="dsm-adjustments-panel">
             <div class="dsm-adjustment-box">
               <div class="dsm-adjustment-heading">Net + Party Cash (₹ <span id="dsmNetRowsSubtotal">${fmtINR(Math.round(sumNetCash + t.partyCash))}</span>)</div>
               <div class="dsm-calc-stack">
-                <div class="dsm-entry-list" id="extraCashListWrap" style="display:${window.__dsmExtraAdjOpen ? 'flex' : 'none'};">${extraInputsHtml}</div>
+                <div class="dsm-entry-list" id="extraCashListWrap" style="display:${showExtraAdjList ? 'flex' : 'none'};">${extraInputsHtml}</div>
                 <div class="dsm-action-pair">
                   <button type="button" class="dsm-mini-add plus-btn" onclick="openAdjEntry('extraCashList', 'extraCash', '+')">+ Add</button>
                   <button type="button" class="dsm-mini-add minus-btn" onclick="openAdjEntry('extraCashList', 'extraCash', '-')">- Minus</button>
@@ -3550,13 +3821,14 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
             <div class="dsm-adjustment-box">
               <div class="dsm-adjustment-heading">Credit (₹ <span id="dsmCreditRowsSubtotal">${fmtINR(sumCredit)}</span>)</div>
               <div class="dsm-calc-stack">
-                <div class="dsm-entry-list" id="creditMinusListWrap" style="display:${window.__dsmCreditAdjOpen ? 'flex' : 'none'};">${minusInputsHtml}</div>
+                <div class="dsm-entry-list" id="creditMinusListWrap" style="display:${showCreditAdjList ? 'flex' : 'none'};">${minusInputsHtml}</div>
                 <div class="dsm-action-pair">
                   <button type="button" class="dsm-mini-add plus-btn" onclick="openAdjEntry('creditMinusList', 'creditMinus', '+')">+ Add</button>
                   <button type="button" class="dsm-mini-add minus-btn" onclick="openAdjEntry('creditMinusList', 'creditMinus', '-')">- Minus</button>
                 </div>
                 <span class="${credPillClass}" id="dsmMinusPill" style="display:${Math.abs(creditSigned) >= 0.005 ? 'inline-block' : 'none'};">${getAppLang() === 'en' ? 'Credit Adjustment' : 'Credit Samayojan'}: ${credSignStr}</span>
               </div>
+            </div>
             </div>
           </div>
           <div class="dsm-summary-total-strip" aria-live="polite">
@@ -3577,6 +3849,61 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
         </div>
       `;
       document.getElementById('tabBody').innerHTML = html;
+    }
+
+    // Side-by-side Payment Mode Summary detail panel.
+    function closePaymentModeEntriesPanel() {
+      const panel = document.getElementById('paymentModeEntriesPanel');
+      if (panel) { panel.style.display = 'none'; panel.setAttribute('aria-hidden', 'true'); }
+    }
+
+    window.showPaymentModeEntriesModal = function (mode) {
+      const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      const selectedMode = String(mode == null ? '' : mode).trim();
+      const rows = (state.partyRows || []).filter(r => String((r.mode === 'Other' && r.customMode) ? r.customMode : (r.mode || 'Cash')).trim() === selectedMode);
+      const total = rows.reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
+      const money = n => (Number(n) || 0).toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2});
+      const panel = document.getElementById('paymentModeEntriesPanel');
+      if (!panel) return;
+      panel.querySelector('#paymentModeEntriesTitle').textContent = selectedMode + ' Deposit Entries Breakdown';
+      panel.querySelector('#paymentModeEntriesContent').innerHTML = `<div style="overflow-x:auto;border:1px solid #e2e8f0;border-radius:8px;">
+        <table style="width:100%;min-width:470px;border-collapse:collapse;font-size:12.5px;">
+          <thead><tr style="position:sticky;top:0;background:#1e293b;color:#fff;text-align:left;"><th style="padding:9px;">S.N.</th><th style="padding:9px;">Party Name</th><th style="padding:9px;text-align:right;">Amount (₹)</th><th style="padding:9px;">Remark / Slip No.</th></tr></thead>
+          <tbody>${rows.map((r,i)=>`<tr style="border-top:1px solid #e2e8f0;"><td style="padding:8px 9px;">${i+1}</td><td style="padding:8px 9px;">${esc(r.party || '—')}</td><td style="padding:8px 9px;text-align:right;font-weight:700;">₹ ${money(r.amount)}</td><td style="padding:8px 9px;">${esc(r.remark || '—')}</td></tr>`).join('') || '<tr><td colspan="4" style="padding:16px;text-align:center;color:#64748b;">No matching entries</td></tr>'}</tbody>
+        </table></div>`;
+      panel.querySelector('#paymentModeEntriesTotal').textContent = `Total: ${rows.length} ${rows.length === 1 ? 'Entry' : 'Entries'} | ₹ ${money(total)}`;
+      panel.style.display = 'flex';
+      panel.setAttribute('aria-hidden', 'false');
+    };
+
+    // One delegated listener survives summary re-renders; outside clicks close the panel.
+    if (!window.__paymentModeEntriesEventsBound) {
+      window.__paymentModeEntriesEventsBound = true;
+      document.addEventListener('click', function (e) {
+        const target = e.target && e.target.closest ? e.target : e.target && e.target.parentElement;
+        if (!target) return;
+        const panel = document.getElementById('paymentModeEntriesPanel');
+        const closeBtn = target.closest('#paymentModeEntriesPanel [data-pm-close]');
+        if (closeBtn) {
+          e.preventDefault();
+          closePaymentModeEntriesPanel();
+          return;
+        }
+        const entryBtn = target.closest('.mode-entries-btn');
+        if (entryBtn) {
+          e.preventDefault();
+          const mode = entryBtn.getAttribute('data-payment-mode') || entryBtn.getAttribute('data-mode') || '';
+          window.showPaymentModeEntriesModal(mode);
+          return;
+        }
+        if (panel && panel.style.display !== 'none' &&
+            !target.closest('#paymentModeEntriesPanel') && !target.closest('.mode-entries-btn')) {
+          closePaymentModeEntriesPanel();
+        }
+      }, true);
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closePaymentModeEntriesPanel();
+      });
     }
 
     function getDsmMatchingLabel() {
@@ -3672,6 +3999,11 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       if (fGrand) fGrand.textContent = 'Total: ₹ ' + fmtINR(Math.round(sumTotal));
     }
 
+    function toggleDsmPartyDepositInline() {
+      window.__dsmPartyDepositOpen = !window.__dsmPartyDepositOpen;
+      renderAll();
+    }
+
     function renderPartyDepositCardHtml() {
       const t = getTotals();
       const modes = state.paymentModes || ['Cash', 'Credit', 'UPI', 'UFill', 'POS', 'Wallet / Fleet Card', 'Bank Transfer', 'Cheque'];
@@ -3701,8 +4033,6 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
         `;
       }).join('');
 
-      const modeSummaryStr = Object.entries(t.modeTotals).map(([k, v]) => `${k}: ₹ ${fmtINR(v)}`).join(' | ') || 'No entries';
-
       const html = `
         <div class="card-box">
           <div class="card-head">
@@ -3724,12 +4054,42 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
               <tbody>${rowsHtml}</tbody>
               <tfoot>
                 <tr>
-                  <td colspan="3" id="partyFooterBreakdown">Total Party Entries (${escAttr(modeSummaryStr)})</td>
-                  <td class="u-tac" id="partyFooterTotal">₹ ${fmtINR(t.totalParty)}</td>
+                  <td colspan="3" id="partyFooterBreakdown">Total Party Entries</td>
+                  <td class="u-tac" id="partyFooterTotal"><span style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:6px;padding:3px 10px;font-weight:800;white-space:nowrap;">₹ ${fmtINR(t.totalParty)}</span></td>
                   <td colspan="2"></td>
                 </tr>
               </tfoot>
             </table>
+          </div>
+          <div style="padding:10px 12px;background:#fff;border-top:1px solid #e5e7eb;">
+            <div style="font-size:13px;font-weight:800;margin-bottom:8px;color:#334155;">Payment Mode Summary</div>
+            <div class="payment-mode-summary-layout" style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;">
+              <div class="table-wrap" style="max-height:220px;overflow:auto;border:1px solid #e2e8f0;border-radius:7px;width:100%;max-width:440px;flex:0 0 auto;margin:0;">
+                <table class="ledger-table" style="font-size:12px;width:100%;min-width:0;table-layout:auto;">
+                  <thead><tr><th>Payment Mode</th><th style="text-align:center;">Entries</th><th style="text-align:right;">Total (₹)</th></tr></thead>
+                  <tbody>${Object.entries(t.modeTotals).map(([mode, amount]) => {
+                    const count = (state.partyRows || []).filter(r => (((r.mode === 'Other' && r.customMode) ? r.customMode : (r.mode || 'Cash')) === mode)).length;
+                    const label = count === 1 ? '1 Entry 👁️' : `${count} Entries 👁️`;
+                    const modeKey = String(mode).toLowerCase();
+                    const amountBadgeStyle = /cash/.test(modeKey)
+                      ? 'background:#dcfce7;color:#166534;border:1px solid #86efac;'
+                      : 'background:#dbeafe;color:#1e40af;border:1px solid #93c5fd;';
+                    return `<tr><td>${escAttr(mode)}</td><td style="text-align:center;">${count > 0 ? `<button type="button" class="mode-entries-btn" data-payment-mode="${escAttr(mode)}" data-mode="${escAttr(mode)}" style="border:1px solid #cbd5e1;background:#f8fafc;color:#1d4ed8;border-radius:14px;padding:3px 9px;text-decoration:underline;font-weight:600;cursor:pointer;pointer-events:auto;">${label}</button>` : '0 Entries'}</td><td style="text-align:right;font-weight:700;white-space:nowrap;"><span style="display:inline-block;${amountBadgeStyle}border-radius:6px;padding:3px 8px;font-weight:800;white-space:nowrap;">₹ ${fmtINR(amount)}</span></td></tr>`;
+                  }).join('') || '<tr><td colspan="3" style="text-align:center;color:#64748b;">No payment entries</td></tr>'}</tbody>
+                </table>
+              </div>
+              <section id="paymentModeEntriesPanel" aria-hidden="true" style="display:none;flex:1;min-width:280px;max-height:360px;overflow-y:auto;flex-direction:column;border:1px solid #dbe3ee;border-radius:10px;background:#fff;box-shadow:0 3px 12px rgba(15,23,42,.08);">
+                <header style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px;background:#f8fafc;border-bottom:1px solid #e2e8f0;">
+                  <strong id="paymentModeEntriesTitle" style="font-size:14px;color:#0f172a;">Deposit Entries Breakdown</strong>
+                  <button type="button" data-pm-close aria-label="Close" style="border:0;background:transparent;font-size:23px;line-height:1;cursor:pointer;color:#475569;">×</button>
+                </header>
+                <div id="paymentModeEntriesContent" style="padding:10px 12px;overflow:auto;"></div>
+                <footer style="display:flex;justify-content:flex-end;align-items:center;gap:12px;flex-wrap:wrap;padding:7px 10px;border-top:1px solid #e2e8f0;background:#f8fafc;">
+                  <strong id="paymentModeEntriesTotal" style="display:inline-block;font-size:12px;color:#166534;background:#dcfce7;border:1px solid #86efac;border-radius:6px;padding:4px 9px;white-space:nowrap;line-height:1.2;"></strong>
+                  <button type="button" data-pm-close style="border:1px solid #cbd5e1;background:#fff;border-radius:7px;padding:6px 14px;font-weight:700;cursor:pointer;">Close</button>
+                </footer>
+              </section>
+            </div>
           </div>
         </div>
       `;
@@ -3744,9 +4104,8 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       const t = getTotals();
       const bEl = document.getElementById('partyFooterBreakdown');
       const tEl = document.getElementById('partyFooterTotal');
-      const modeSummaryStr = Object.entries(t.modeTotals).map(([k, v]) => `${k}: ₹ ${fmtINR(v)}`).join(' | ') || 'No entries';
-      if (bEl) bEl.textContent = `Total Party Entries (${modeSummaryStr})`;
-      if (tEl) tEl.textContent = '₹ ' + fmtINR(t.totalParty);
+      if (bEl) bEl.textContent = 'Total Party Entries';
+      if (tEl) tEl.innerHTML = '<span style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:6px;padding:3px 10px;font-weight:800;white-space:nowrap;">₹ ' + fmtINR(t.totalParty) + '</span>';
       renderCards();
     }
 
@@ -4615,6 +4974,27 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       }
       return true;
     }
+    function renderDsmWithScroll(containerId, behavior = 'preserve', focusNewRow = false) {
+      const oldWrap = containerId ? document.getElementById(containerId) : null;
+      const oldScrollTop = oldWrap ? oldWrap.scrollTop : 0;
+      const oldWindowY = window.scrollY || window.pageYOffset || 0;
+      renderAll();
+      const restore = () => {
+        const wrap = containerId ? document.getElementById(containerId) : null;
+        if (wrap) {
+          if (behavior === 'bottom') wrap.scrollTop = wrap.scrollHeight;
+          else wrap.scrollTop = oldScrollTop;
+          if (focusNewRow && behavior === 'bottom') {
+            const inputs = wrap.querySelectorAll('.dsm-entry-row input.dsm-mini-name, .dsm-entry-row input.dsm-minus-name');
+            if (inputs.length) inputs[inputs.length - 1].focus({ preventScroll: true });
+          }
+        }
+        window.scrollTo(window.scrollX || 0, oldWindowY);
+      };
+      restore();
+      requestAnimationFrame(restore);
+    }
+
     function toggleAdjSign(listKey, legacyKey, idx) {
       const defaultSign = listKey === 'creditMinusList' ? '-' : '+';
       const list = getAdjList(listKey, legacyKey);
@@ -4646,7 +5026,7 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       const hasReusableBlank = list.some(item => (parseFloat(item.amount) || 0) === 0 && !(item.name || '').trim());
       if (hasReusableBlank) {
         persistOnly();
-        renderAll();
+        renderDsmWithScroll(listKey === 'creditMinusList' ? 'creditMinusListWrap' : 'extraCashListWrap', 'bottom', true);
         return;
       }
       addAdjEntry(listKey, legacyKey, forcedSign);
@@ -4658,17 +5038,11 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       list.push({ name: '', amount: 0, sign: defaultSign });
       state[legacyKey] = sumAdjList(list, defaultSign);
       persistOnly();
-      renderAll();
+      renderDsmWithScroll(listKey === 'creditMinusList' ? 'creditMinusListWrap' : 'extraCashListWrap', 'bottom', true);
     }
     function removeCreditAdjEntry(idx) {
-      if (!ensureWritable()) return;
-      const list = getAdjList('creditMinusList', 'creditMinus');
-      if (!Array.isArray(list) || idx < 0 || idx >= list.length) return;
-      pushUndoSnapshot();
-      list.splice(idx, 1);
-      state.creditMinus = sumAdjList(list, '-');
-      persistOnly();
-      renderAll();
+      // Use the same confirmation and scroll-preservation path as Net + Party Cash.
+      removeAdjEntry('creditMinusList', 'creditMinus', idx);
     }
 
     function removeAdjEntry(listKey, legacyKey, idx) {
@@ -4682,9 +5056,9 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
         list.splice(idx, 1);
         state[legacyKey] = sumAdjList(list, defaultSign);
         persistOnly();
-        renderAll();
+        renderDsmWithScroll(listKey === 'creditMinusList' ? 'creditMinusListWrap' : 'extraCashListWrap', 'preserve');
       };
-      const hasData = (parseFloat(entry.amount) || 0) !== 0 || !!(entry.name && entry.name.trim());
+      const hasData = Boolean((entry.name && entry.name.trim()) || (parseFloat(entry.amount) || 0) !== 0);
       if (!hasData) { doDelete(); return; }
       const label = (entry.name && entry.name.trim()) ? entry.name.trim() : ('₹ ' + (parseFloat(entry.amount) || 0));
       showConfirmModal('Are you sure you want to delete "' + label + '"?', doDelete, 'Delete');
@@ -4695,6 +5069,42 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       persistOnly();
       refreshPartyNumbersOnly();
     }
+    function openQuickPartyDepositModal() {
+      if (isPastReadOnly) { if (typeof showToast === 'function') showToast('🔒 View Only mode — बदलाव करने के लिए पहले ✏️ Edit दबाएँ।', true); return; }
+      const old = document.getElementById('quickPartyDepositOverlay'); if (old) old.remove();
+      const parties = (state.partyList || []).filter(Boolean);
+      const modes = (state.paymentModes || ['Cash','Credit','UPI','Bank Transfer','Cheque']).filter(Boolean);
+      const overlay = document.createElement('div');
+      overlay.id = 'quickPartyDepositOverlay';
+      overlay.style.cssText = 'position:fixed;inset:0;z-index:10050;background:rgba(15,23,42,.48);display:flex;align-items:center;justify-content:center;padding:16px;';
+      overlay.innerHTML = `<form id="quickPartyDepositForm" style="width:min(420px,100%);background:#fff;border-radius:12px;padding:18px;box-shadow:0 18px 50px rgba(0,0,0,.25);display:grid;gap:11px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:16px;color:#1e293b;"><span>＋ Add Party Deposit</span><button type="button" id="quickPartyDepositClose" aria-label="Close" style="border:0;background:#f1f5f9;border-radius:6px;padding:4px 9px;font-size:18px;">×</button></div>
+        <label style="display:grid;gap:5px;font-size:12px;font-weight:700;color:#475569;">Party Name<input id="quickPartyName" list="quickPartyNameOptions" required autocomplete="off" placeholder="Select or type party name" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #cbd5e1;border-radius:7px;font-size:14px;"><datalist id="quickPartyNameOptions">${parties.map(x=>`<option value="${escAttr(x)}"></option>`).join('')}</datalist></label>
+        <label style="display:grid;gap:5px;font-size:12px;font-weight:700;color:#475569;">Payment Mode<select id="quickPartyMode" required style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #cbd5e1;border-radius:7px;font-size:14px;">${modes.map(x=>`<option value="${escAttr(x)}">${escAttr(x)}</option>`).join('')}<option value="Other">Other</option></select></label>
+        <input id="quickPartyCustomMode" placeholder="Enter payment mode" style="display:none;width:100%;box-sizing:border-box;padding:9px;border:1px solid #cbd5e1;border-radius:7px;font-size:14px;">
+        <label style="display:grid;gap:5px;font-size:12px;font-weight:700;color:#475569;">Amount (₹)<input id="quickPartyAmount" type="number" min="0.01" step="0.01" required placeholder="Enter amount" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #cbd5e1;border-radius:7px;font-size:14px;"></label>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:3px;"><button type="button" id="quickPartyDepositCancel" style="padding:8px 14px;border:1px solid #cbd5e1;border-radius:7px;background:#fff;">Cancel</button><button type="submit" style="padding:8px 18px;border:0;border-radius:7px;background:#15803d;color:#fff;font-weight:800;">Save</button></div>
+      </form>`;
+      document.body.appendChild(overlay);
+      const close=()=>overlay.remove();
+      overlay.querySelector('#quickPartyDepositClose').onclick=close; overlay.querySelector('#quickPartyDepositCancel').onclick=close;
+      overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
+      const modeSel=overlay.querySelector('#quickPartyMode'), custom=overlay.querySelector('#quickPartyCustomMode');
+      modeSel.addEventListener('change',()=>{custom.style.display=modeSel.value==='Other'?'block':'none'; custom.required=modeSel.value==='Other';});
+      overlay.querySelector('#quickPartyDepositForm').addEventListener('submit',e=>{
+        e.preventDefault();
+        const party=overlay.querySelector('#quickPartyName').value.trim();
+        const amount=Number(overlay.querySelector('#quickPartyAmount').value);
+        const selectedMode=modeSel.value; const customMode=selectedMode==='Other'?custom.value.trim():'';
+        const mode=selectedMode==='Other'?'Other':selectedMode;
+        if(!party || !Number.isFinite(amount) || amount<=0 || (selectedMode==='Other' && !customMode)){ if(typeof showToast==='function') showToast('Please enter Party Name, Payment Mode and a valid Amount.',true); return; }
+        pushUndoSnapshot();
+        state.partyRows.push({id:'pr'+Date.now()+'_'+Math.random().toString(36).slice(2,7),party,mode,customMode,amount,remark:''});
+        persistOnly(); close(); renderAll();
+      });
+      overlay.querySelector('#quickPartyName').focus();
+    }
+
     function addPartyRow() {
       if (isPastReadOnly) { if (typeof showToast === 'function') showToast('🔒 View Only mode — बदलाव करने के लिए पहले ✏️ Edit दबाएँ।', true); return; }
       pushUndoSnapshot();
@@ -4710,7 +5120,7 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
         pushUndoSnapshot();
         state.partyRows.splice(idx, 1);
         persistOnly();
-        renderAll();
+        renderDsmWithScroll('dsmPartyLiveScroll', 'preserve');
       };
       const hasData = !!(item.party && item.party.trim()) || (parseFloat(item.amount) || 0) !== 0 || !!(item.remark && item.remark.trim()) || !!(item.customMode && item.customMode.trim());
       if (!hasData) { doDelete(); return; }
@@ -6672,14 +7082,7 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       }
       document.documentElement.style.setProperty('--slim-h', totalStickyH + 'px');
       if (mainWrap) mainWrap.style.paddingTop = (totalStickyH + 10) + 'px';
-      const dBtn = document.getElementById('slim-tab-dsm');
-      const pBtn = document.getElementById('slim-tab-partydep');
-      if (dBtn && pBtn && typeof activeTab !== 'undefined' && activeTab === 'dsm') {
-        dBtn.classList.toggle('active', dsmSubTab !== 'party');
-        pBtn.classList.toggle('active', dsmSubTab === 'party');
-      } else if (pBtn) {
-        pBtn.classList.remove('active');
-      }
+      if (typeof syncTabActiveStates === 'function') syncTabActiveStates();
       const metaStrip = document.querySelector('.meta-strip');
       if (metaStrip) {
         const pdc = document.getElementById('pastDateControls');
@@ -9691,6 +10094,10 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
 
     const EN_EXACT_MAP = {
       '📝 लिखें': '📝 Add/Edit',
+      'सर्च या नई Party जोड़ें...': 'Search or add new party...',
+      'सर्च या नया Mode जोड़ें...': 'Search or add new mode...',
+      'कोई मैच नहीं — "+ Add" दबाकर नया जोड़ें': 'No matches — press "+ Add" to add a new mode',
+      'कोई मैच नहीं — नया नाम सीधे टाइप करें': 'No matches — type a new name directly',
       '📝 Expenses': '📝 Expenses',
       '📝 ✅ Matched': '📝 ✅ Matched',
       '📝 ⚠️ Due': '📝 ⚠️ Due',
@@ -9953,7 +10360,7 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
     }
     function getPartyMetaList(type) {
       if (type === 'party') return Array.isArray(state.partyList) ? state.partyList : (state.partyList = []);
-      if (!Array.isArray(state.paymentModes) || !state.paymentModes.length) {
+      if (!Array.isArray(state.paymentModes)) {
         state.paymentModes = ['Cash', 'Credit', 'UPI', 'UFill', 'POS', 'Wallet / Fleet Card', 'Bank Transfer', 'Cheque'];
       }
       return state.paymentModes;
@@ -9984,15 +10391,52 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
         ? `<button type="button" class="exp-suggest-item" style="color:#6b7280;" onclick="pickPartyMetaItem('')"><span>-- Select Party --</span></button>`
         : '';
       const itemsHtml = filtered.map(x => `
-        <button type="button" class="exp-suggest-item" style="${x === curVal ? 'background:#eff6ff; color:#1d4ed8;' : ''}" onclick="pickPartyMetaItem('${escAttr(x).replace(/'/g, "\'")}')">
-          <span>${escAttr(x)}</span>
-        </button>
+        <div class="party-meta-mode-row" style="display:flex;align-items:center;gap:4px;width:100%;">
+          <button type="button" class="exp-suggest-item party-meta-pick" data-meta-value="${escAttr(x)}" style="flex:1;min-width:0;text-align:left;${x === curVal ? 'background:#eff6ff; color:#1d4ed8;' : ''}">
+            <span>${escAttr(x)}</span>
+          </button>
+          ${type === 'mode' ? `<button type="button" class="party-meta-remove-mode" data-meta-value="${escAttr(x)}" title="${getAppLang() === 'en' ? `Remove ${escAttr(x)} mode` : `${escAttr(x)} mode हटाएं`}" aria-label="${getAppLang() === 'en' ? `Remove ${escAttr(x)} mode` : `${escAttr(x)} mode हटाएं`}" style="flex:0 0 23px;width:23px;height:23px;padding:0;border:1px solid #fecaca;border-radius:5px;background:#fff7f7;color:#dc2626;font-size:16px;font-weight:800;line-height:1;cursor:pointer;">×</button>` : ''}
+        </div>
       `).join('');
       const emptyMsg = (!filtered.length && q)
-        ? `<div style="font-size:11.5px; color:#64748b; padding:6px 8px; font-weight:600;">कोई मैच नहीं — "+ Add" दबाकर नया जोड़ें</div>`
+        ? `<div style="font-size:11.5px; color:#64748b; padding:6px 8px; font-weight:600;">${getAppLang() === 'en' ? 'No matches — press "+ Add" to add a new mode' : 'कोई मैच नहीं — "+ Add" दबाकर नया जोड़ें'}</div>`
         : '';
       return clearBtn + itemsHtml + emptyMsg;
     }
+    function removePartyMetaMode(mode) {
+      if (!partyMetaPopState || partyMetaPopState.type !== 'mode') return;
+      const list = getPartyMetaList('mode');
+      const index = list.findIndex(x => String(x).trim().toLowerCase() === String(mode).trim().toLowerCase());
+      if (index < 0) return;
+      const isEn = getAppLang() === 'en';
+      const confirmMessage = isEn
+        ? `Do you want to remove "${mode}" from the Payment Mode list?\n\nPreviously saved Party Deposit entries will not be affected.`
+        : `क्या आप "${mode}" को Payment Mode सूची से हटाना चाहते हैं?\n\nपहले से सेव की गई Party Deposit entries पर कोई असर नहीं पड़ेगा।`;
+      if (!confirm(confirmMessage)) return;
+      pushUndoSnapshot();
+      list.splice(index, 1);
+      persistOnly();
+      const inp = document.getElementById('partyMetaSearchInp');
+      filterPartyMetaPopover(inp ? inp.value : '');
+      showToast(isEn
+        ? `"${mode}" mode was removed from the list. Previously saved entries are safe.`
+        : `"${mode}" mode सूची से हटा दिया गया। पुराने रिकॉर्ड सुरक्षित हैं।`);
+    }
+    document.addEventListener('click', (e) => {
+      const removeBtn = e.target.closest('.party-meta-remove-mode');
+      if (removeBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        removePartyMetaMode(removeBtn.getAttribute('data-meta-value') || '');
+        return;
+      }
+      const pickBtn = e.target.closest('.party-meta-pick');
+      if (pickBtn) {
+        e.preventDefault();
+        pickPartyMetaItem(pickBtn.getAttribute('data-meta-value') || '');
+      }
+    });
+
     function filterPartyMetaPopover(q) {
       const wrap = document.getElementById('partyMetaListWrap');
       if (wrap) wrap.innerHTML = renderPartyMetaPopoverItems(q);
@@ -10030,7 +10474,9 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       pushUndoSnapshot();
       list.push(val);
       persistOnly();
-      showToast(`✅ "${val}" Master List में जुड़ गया`);
+      showToast(getAppLang() === 'en'
+        ? `✅ "${val}" was added to the Master List`
+        : `✅ "${val}" Master List में जुड़ गया`);
       pickPartyMetaItem(val);
     }
     function openPartyMetaPopover(type, idx, btnEl) {
@@ -10046,7 +10492,10 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       pop.style.left = Math.min(rect.left, window.innerWidth - 285) + 'px';
       pop.style.top = Math.min(rect.bottom + 4, window.innerHeight - 280) + 'px';
       pop.style.width = Math.max(250, rect.width) + 'px';
-      const ph = type === 'party' ? 'सर्च या नई Party जोड़ें...' : 'सर्च या नया Mode जोड़ें...';
+      const isEn = getAppLang() === 'en';
+      const ph = type === 'party'
+        ? (isEn ? 'Search or add new party...' : 'सर्च या नई Party जोड़ें...')
+        : (isEn ? 'Search or add new mode...' : 'सर्च या नया Mode जोड़ें...');
       pop.innerHTML = `
         <div style="display:flex; gap:5px; align-items:center; margin-bottom:5px; padding-bottom:6px; border-bottom:1px dashed #cbd5e1;">
           <input type="text" id="partyMetaSearchInp" placeholder="${ph}" autocomplete="off" style="flex:1; min-width:0; padding:4px 7px; border:1px solid #cbd5e1; border-radius:5px; font-size:12px; font-weight:700;" oninput="filterPartyMetaPopover(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault(); addPartyMetaItem();}" />
@@ -10610,7 +11059,73 @@ window.addEventListener('DOMContentLoaded', async () => {
         th { background: #1e293b; color: #fff; font-size: 11px; }
         .num { text-align: right; white-space: nowrap; }
         .tot { font-weight: 800; background: #f1f5f9; }
-      </style></head><body><h2>${_esc(title)}</h2>${bodyHtml}</body></html>`);
+      
+
+    /* Final fix: keep adjustment-row controls inside the scrollable cards. */
+    #extraCashListWrap .dsm-entry-row,
+    #creditMinusListWrap .dsm-entry-row {
+      display: flex !important;
+      flex-direction: row !important;
+      flex-wrap: nowrap !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      gap: 6px !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      box-sizing: border-box !important;
+      overflow: visible !important;
+      flex-shrink: 0 !important;
+      min-height: 30px !important;
+    }
+    #extraCashListWrap .dsm-entry-row .dsm-mini-name,
+    #creditMinusListWrap .dsm-entry-row .dsm-minus-name {
+      flex: 1 1 auto !important;
+      width: auto !important;
+      min-width: 0 !important;
+      max-width: none !important;
+      box-sizing: border-box !important;
+    }
+    #extraCashListWrap .dsm-entry-row .dsm-sign-btn,
+    #creditMinusListWrap .dsm-entry-row .dsm-sign-btn {
+      position: static !important;
+      flex: 0 0 auto !important;
+      width: 24px !important;
+      min-width: 24px !important;
+      max-width: 24px !important;
+      margin: 0 !important;
+      box-sizing: border-box !important;
+    }
+    #extraCashListWrap .dsm-entry-row .dsm-mini-inp,
+    #creditMinusListWrap .dsm-entry-row .dsm-mini-inp {
+      position: static !important;
+      flex: 0 0 70px !important;
+      width: 70px !important;
+      min-width: 70px !important;
+      max-width: 70px !important;
+      box-sizing: border-box !important;
+    }
+    #extraCashListWrap .dsm-entry-row .dsm-mini-del,
+    #extraCashListWrap .dsm-entry-row .dsm-minus-del,
+    #creditMinusListWrap .dsm-entry-row .dsm-mini-del,
+    #creditMinusListWrap .dsm-entry-row .dsm-minus-del {
+      position: static !important;
+      left: auto !important;
+      right: auto !important;
+      flex: 0 0 26px !important;
+      width: 26px !important;
+      min-width: 26px !important;
+      max-width: 26px !important;
+      height: 28px !important;
+      margin: 0 !important;
+      padding: 2px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      box-sizing: border-box !important;
+      align-self: center !important;
+    }
+
+</style></head><body><h2>${_esc(title)}</h2>${bodyHtml}</body></html>`);
     w.document.close();
     w.focus();
     setTimeout(() => w.print(), 250);
@@ -10780,7 +11295,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     const shifts = _getAllRealShifts().filter(x => x.date.startsWith(month));
 
     const fuelTotals = {};
-    let oilAmt = 0, totalPartyCredit = 0, totalPartyCash = 0, totalPartyDigital = 0, totalExpenses = 0, totalExtraCash = 0;
+    let oilAmt = 0, totalPartyCredit = 0, totalPartyCash = 0, totalPartyDigital = 0, totalPartyOther = 0, totalExpenses = 0, totalExtraCash = 0;
 
     shifts.forEach(({ snap }) => {
       const fts = snap.fuelTypes || (state.fuelTypes || []);
@@ -10802,10 +11317,11 @@ window.addEventListener('DOMContentLoaded', async () => {
       (snap.oils || []).forEach(o => { oilAmt += _calcOilAmount(o); });
       (snap.partyRows || []).forEach(r => {
         const amt = Number(r.amount) || 0;
-        const m = String(r.mode || '').toLowerCase();
+        const m = String(r.mode || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
         if (m === 'credit') totalPartyCredit += amt;
         else if (m === 'cash') totalPartyCash += amt;
-        else totalPartyDigital += amt;
+        else if (/^(upi|.*\bupi\b.*|online.*|.*\bonline\b.*|digital.*|bank.*|.*\bbank\b.*|neft.*|rtgs.*|imps.*|cheque.*|check.*|card.*|.*\bcard\b.*|pos.*|wallet.*|paytm.*|phonepe.*|google pay.*|gpay.*)$/.test(m)) totalPartyDigital += amt;
+        else totalPartyOther += amt;
       });
       (snap.creditMinusList || []).forEach(e => {
         const amt = Math.abs(Number(e.amount) || 0);
@@ -10855,6 +11371,7 @@ window.addEventListener('DOMContentLoaded', async () => {
           <tr><td>Party Credit (उधारी बिक्री)</td><td style="text-align:right; font-weight:700;">${_fmtINR(totalPartyCredit)}</td></tr>
           <tr><td>Party Cash Deposit (नकद वसूली)</td><td style="text-align:right; color:#15803d; font-weight:700;">${_fmtINR(totalPartyCash)}</td></tr>
           <tr><td>Party Digital / Bank / UPI / Cheque</td><td style="text-align:right; color:#0369a1; font-weight:700;">${_fmtINR(totalPartyDigital)}</td></tr>
+          <tr><td>Party Other (अन्य भुगतान)</td><td style="text-align:right; font-weight:700;">${_fmtINR(totalPartyOther)}</td></tr>
           <tr><td>Extra Cash / Other Receipts</td><td class="u-tar">${_fmtINR(totalExtraCash)}</td></tr>
           <tr><td>Net Credit Deductions (−) / Additions (+)</td><td style="text-align:right; color:#b91c1c; font-weight:700;">${_fmtINR(totalExpenses)}</td></tr>
         </tbody>
@@ -10882,6 +11399,7 @@ window.addEventListener('DOMContentLoaded', async () => {
       rows.push(['Party Credit', '', '', '', _fx(totalPartyCredit)]);
       rows.push(['Party Cash Deposit', '', '', '', _fx(totalPartyCash)]);
       rows.push(['Party Digital/UPI/Bank', '', '', '', _fx(totalPartyDigital)]);
+      rows.push(['Party Other', '', '', '', _fx(totalPartyOther)]);
       rows.push(['Extra Cash', '', '', '', _fx(totalExtraCash)]);
       rows.push(['Total Expenses', '', '', '', _fx(totalExpenses)]);
       _downloadCSV(`Monthly_Report_${month}.csv`, rows);
