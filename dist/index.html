@@ -877,34 +877,38 @@
       top: 0;
       left: -285px;
       width: 275px;
-      height: 100%;
+      height: 100vh;
+      max-height: 100vh;
       background: #fff;
       z-index: 100;
       transition: left 0.2s ease;
       display: flex;
       flex-direction: column;
+      overflow: hidden;
       box-shadow: 3px 0 12px rgba(0,0,0,0.2);
     }
     .drawer.show { left: 0; }
     .drawer-top {
       background: #0f172a;
       color: #fff;
-      padding: 12px 14px;
+      padding: 9px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       font-weight: 800;
+      flex-shrink: 0;
     }
-    .drawer-list { padding: 10px; display: flex; flex-direction: column; gap: 7px; overflow-y: auto; }
+    .drawer-list { padding: 6px 8px; display: flex; flex-direction: column; gap: 3px; overflow-y: hidden; flex: 1 1 auto; }
     .drawer-btn {
       width: 100%;
       text-align: left;
-      padding: 9px 11px;
-      border-radius: 6px;
+      padding: 5px 9px;
+      border-radius: 5px;
       border: 1px solid #d1d5db;
       background: #f8fafc;
       font-weight: 700;
-      font-size: 12.5px;
+      font-size: 11.5px;
+      line-height: 1.25;
       cursor: pointer;
       color: #111827;
     }
@@ -2377,17 +2381,27 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       }
     }
 
-    function persistOnly() {
+    function persistOnly(forceSave = false) {
       const bizDate = getActiveBusinessDate();
       const targetDate = viewingDate || bizDate;
       state.meta.date = targetDate;
-      if (masterViewOpen || viewingFullDay || isPastReadOnly) {
+      if (!forceSave && (masterViewOpen || viewingFullDay || isPastReadOnly)) {
         updateUndoRedo();
         return;
       }
       try {
         if (targetDate === bizDate) {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          if (!viewingFullDay && typeof saveShiftToHistory === 'function') {
+            clearTimeout(window._histAutoSaveTimer);
+            window._histAutoSaveTimer = setTimeout(() => {
+              try {
+                if (!masterViewOpen && !viewingFullDay && !isPastReadOnly) {
+                  saveShiftToHistory(true, activeFileName, getWorkingDate());
+                }
+              } catch (err) {}
+            }, 250);
+          }
         } else {
           saveShiftToHistory(true, activeFileName, targetDate);
         }
@@ -2398,7 +2412,10 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
             ? `Saved locally (${now}) • File: ${activeFileName}`
             : `Saved locally at ${now}`;
         }
-      } catch (e) {}
+      } catch (e) {
+        console.warn('persistOnly save failed:', e);
+        if (typeof showToast === 'function') showToast('⚠️ Auto-save fail hua — kripya manual Save karein!', true);
+      }
       updateUndoRedo();
     }
 
@@ -6059,16 +6076,29 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
 
       let prevEntry = null;
       if (curIdx > 0) {
-        // Check earlier shifts on the same date
+        // 1) Strictly check earlier shifts on the SAME date in Shifts History
         for (let i = curIdx - 1; i >= 0; i--) {
           const found = hist.find(h => h.date === targetDate && h.shift === seq[i] && h.snapshot);
           if (found) { prevEntry = found; break; }
         }
+        // 2) Fallback: check current STORAGE_KEY if it holds an earlier shift of the same date
+        if (!prevEntry) {
+          try {
+            const liveRaw = localStorage.getItem(STORAGE_KEY);
+            const liveObj = liveRaw ? JSON.parse(liveRaw) : null;
+            if (liveObj && liveObj.meta && liveObj.meta.date === targetDate) {
+              const liveIdx = seq.indexOf(liveObj.meta.shift);
+              if (liveIdx >= 0 && liveIdx < curIdx) {
+                prevEntry = { date: targetDate, shift: liveObj.meta.shift, snapshot: liveObj };
+              }
+            }
+          } catch (e) {}
+        }
       }
       if (!prevEntry) {
-        // Otherwise look for latest saved shift from an earlier date
+        // 3) Only if NO earlier shift exists on the same date, use latest saved shift from an earlier date
         const earlier = hist
-          .filter(h => h.date && h.date < targetDate && h.snapshot)
+          .filter(h => h.date && h.date < targetDate && !/^full\s*day/i.test(String(h.shift || '').trim()) && h.snapshot)
           .sort((a, b) => (b.date.localeCompare(a.date)) || (b.id - a.id));
         if (earlier.length) prevEntry = earlier[0];
       }
@@ -6089,7 +6119,7 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
             const curList = state.nozzles[ft.key] || [];
             const prevList = (prevSnap.nozzles && prevSnap.nozzles[ft.key]) || [];
             curList.forEach((r, idx) => {
-              const match = prevList.find(p => (p.id && r.id && p.id === r.id) || (p.name && r.name && p.name === r.name)) || prevList[idx];
+              const match = prevList.find(p => (p.id && r.id && p.id === r.id) || (p.name && r.name && String(p.name).trim().toLowerCase() === String(r.name).trim().toLowerCase()));
               if (match) {
                 const closeVal = parseFloat(match.close) || 0;
                 const openVal = parseFloat(match.open) || 0;
@@ -6104,7 +6134,7 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
 
           const prevOils = prevSnap.oils || [];
           (state.oils || []).forEach((o, idx) => {
-            const match = prevOils.find(p => (p.id && o.id && p.id === o.id) || (p.name && o.name && p.name === o.name)) || prevOils[idx];
+            const match = prevOils.find(p => (p.id && o.id && p.id === o.id) || (p.name && o.name && String(p.name).trim().toLowerCase() === String(o.name).trim().toLowerCase()));
             if (match) {
               const closeOil = parseFloat(match.close) || 0;
               if (closeOil > 0) {
@@ -6242,9 +6272,46 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       masterViewOpen = false;
       document.getElementById('masterPageWrap').classList.remove('show');
       document.getElementById('mainWrap').style.display = 'block';
-      persistOnly();
+      try {
+        const bizDate = getActiveBusinessDate();
+        const wd = viewingDate || bizDate;
+        if (wd === bizDate) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } else {
+          // Sync global Master Setup fields into live STORAGE_KEY even when editing a different date
+          const liveRaw = localStorage.getItem(STORAGE_KEY);
+          const liveObj = liveRaw ? safeJsonParse(liveRaw, null) : null;
+          if (liveObj && typeof liveObj === 'object') {
+            ['oilMaster', 'oilUnits', 'mpds', 'nextMpdNumber', 'nextPointNumber', 'fuelTypes', 'rates', 'dsmList', 'partyList', 'shiftList', 'shiftTimings', 'paymentModes', 'dsmShowProducts', 'dsmProductUnit'].forEach(k => {
+              if (state[k] !== undefined) liveObj[k] = JSON.parse(JSON.stringify(state[k]));
+            });
+            liveObj.meta = Object.assign({}, liveObj.meta || {}, {
+              pumpName: state.meta && state.meta.pumpName,
+              dealerCode: state.meta && state.meta.dealerCode,
+              stationSub: state.meta && state.meta.stationSub
+            });
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(liveObj));
+          } else {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          }
+        }
+      } catch (e) {
+        console.warn('Direct STORAGE_KEY save after Master Setup failed:', e);
+      }
+      persistOnly(true);
+      try {
+        const wd = viewingDate || getActiveBusinessDate();
+        if (!viewingFullDay && typeof saveShiftToHistory === 'function') {
+          saveShiftToHistory(true, activeFileName, wd);
+        }
+      } catch (e) {
+        console.warn('History sync after Master Setup failed:', e);
+      }
+      if (typeof window.__pumpLedgerFlushDisk === 'function') {
+        try { window.__pumpLedgerFlushDisk(); } catch (e) {}
+      }
       renderAll();
-      showToast('✅ Master Setup changes applied!');
+      showToast('✅ Master Setup changes saved!');
     }
 
     function ensureShiftList() {
@@ -11824,6 +11891,7 @@ window.addEventListener('DOMContentLoaded', () => {
   const K_FILES = 'pump_ledger_saved_files_v1';
   const K_DATE = 'pump_ledger_business_date_v1';
   const K_LANG = 'pump_ledger_lang_v1';
+  const K_NW = 'pump_ledger_non_working_v1';
   const SYNC_FLAG = '__pump_ledger_disk_synced__';
 
   function getTauriFS() {
@@ -11872,7 +11940,8 @@ window.addEventListener('DOMContentLoaded', () => {
     return JSON.stringify({
       businessDate: localStorage.getItem(K_DATE) || '',
       savedFiles: localStorage.getItem(K_FILES) || '[]',
-      lang: localStorage.getItem(K_LANG) || ''
+      lang: localStorage.getItem(K_LANG) || '',
+      nonWorking: localStorage.getItem(K_NW) || '{}'
     }, null, 2);
   }
 
@@ -11926,6 +11995,7 @@ window.addEventListener('DOMContentLoaded', () => {
             if (m.businessDate && m.businessDate !== origGetItem.call(localStorage, K_DATE)) { origSetItem.call(localStorage, K_DATE, m.businessDate); needReload = true; }
             if (m.savedFiles && m.savedFiles !== origGetItem.call(localStorage, K_FILES)) { origSetItem.call(localStorage, K_FILES, m.savedFiles); needReload = true; }
             if (m.lang && m.lang !== origGetItem.call(localStorage, K_LANG)) { origSetItem.call(localStorage, K_LANG, m.lang); needReload = true; }
+            if (m.nonWorking && m.nonWorking !== origGetItem.call(localStorage, K_NW)) { origSetItem.call(localStorage, K_NW, m.nonWorking); needReload = true; }
           }
         } catch (e) {}
       } else {
@@ -11956,10 +12026,23 @@ window.addEventListener('DOMContentLoaded', () => {
         scheduleWrite(K_CUR, () => writeDisk(api, FILE_CURRENT, strVal));
       } else if (k === K_HIST) {
         scheduleWrite(K_HIST, () => writeDisk(api, FILE_HISTORY, strVal));
-      } else if (k === K_DATE || k === K_FILES || k === K_LANG) {
+      } else if (k === K_DATE || k === K_FILES || k === K_LANG || k === K_NW) {
         scheduleWrite('meta', () => writeDisk(api, FILE_META, buildMetaJson()));
       }
     };
+
+    const flushPendingDiskWrites = () => {
+      try {
+        const cur = origGetItem.call(localStorage, K_CUR);
+        if (cur) writeDisk(api, FILE_CURRENT, cur).catch(() => {});
+        const hist = origGetItem.call(localStorage, K_HIST);
+        if (hist) writeDisk(api, FILE_HISTORY, hist).catch(() => {});
+        writeDisk(api, FILE_META, buildMetaJson()).catch(() => {});
+      } catch (e) {}
+    };
+    window.__pumpLedgerFlushDisk = flushPendingDiskWrites;
+    window.addEventListener('beforeunload', flushPendingDiskWrites);
+    window.addEventListener('pagehide', flushPendingDiskWrites);
   });
 })();
 
