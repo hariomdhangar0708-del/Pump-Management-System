@@ -1775,8 +1775,8 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
     let _lastStorageWarnAt = 0;
     function safeSetStorage(key, value) {
       try {
-        localStorage.setItem(key, value);
-        return true;
+        if (AppStorage.setItem(key, value)) return true;
+        throw new Error('AppStorage write returned false');
       } catch (err) {
         console.warn('Storage save failed:', key, err);
         const now = Date.now();
@@ -1793,11 +1793,11 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       catch (_) { return fallback; }
     }
     function getHistoryList() {
-      const a = safeJsonParse(localStorage.getItem(HISTORY_KEY), []);
+      const a = safeJsonParse(AppStorage.getItem(HISTORY_KEY), []);
       return Array.isArray(a) ? a : [];
     }
     function getFileMetaList() {
-      const a = safeJsonParse(localStorage.getItem(FILE_META_KEY), []);
+      const a = safeJsonParse(AppStorage.getItem(FILE_META_KEY), []);
       return Array.isArray(a) ? a : [];
     }
     function num(v) {
@@ -1856,14 +1856,81 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
         el.blur();
       }
     }, { passive: true });
+
+    // Unified AppStorage: Desktop (Tauri) uses app-owned disk/memory storage; Web/Chrome uses localStorage + IDB backup.
+    const __IS_TAURI_APP__ = !!(typeof window !== 'undefined' && window.__TAURI__);
+    const __APP_MEM_STORE__ = Object.create(null);
+    const __APP_IDB_NAME__ = 'PumpLedgerWebStoreDB';
+    const __APP_IDB_STORE__ = 'kv';
+
+    function __appIdbPut(key, val) {
+      try {
+        if (!window.indexedDB) return;
+        const req = indexedDB.open(__APP_IDB_NAME__, 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains(__APP_IDB_STORE__)) {
+            req.result.createObjectStore(__APP_IDB_STORE__);
+          }
+        };
+        req.onsuccess = () => {
+          const tx = req.result.transaction(__APP_IDB_STORE__, 'readwrite');
+          tx.objectStore(__APP_IDB_STORE__).put(String(val), String(key));
+        };
+      } catch (e) {}
+    }
+
+    const AppStorage = {
+      getItem(key) {
+        const k = String(key);
+        if (__IS_TAURI_APP__) {
+          return Object.prototype.hasOwnProperty.call(__APP_MEM_STORE__, k) ? __APP_MEM_STORE__[k] : null;
+        }
+        try {
+          return window.localStorage.getItem(k);
+        } catch (e) {
+          return Object.prototype.hasOwnProperty.call(__APP_MEM_STORE__, k) ? __APP_MEM_STORE__[k] : null;
+        }
+      },
+      setItem(key, value) {
+        const k = String(key);
+        const v = String(value);
+        __APP_MEM_STORE__[k] = v;
+        if (__IS_TAURI_APP__) {
+          try {
+            if (typeof window.__pumpLedgerWriteKeyToDisk === 'function') {
+              window.__pumpLedgerWriteKeyToDisk(k, v);
+            }
+          } catch (e) {}
+          return true;
+        }
+        try {
+          window.localStorage.setItem(k, v);
+          __appIdbPut(k, v);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      },
+      removeItem(key) {
+        const k = String(key);
+        delete __APP_MEM_STORE__[k];
+        if (!__IS_TAURI_APP__) {
+          try { window.localStorage.removeItem(k); } catch (e) {}
+        }
+      }
+    };
+    window.AppStorage = AppStorage;
+
     const STORAGE_KEY = 'pump_ledger_offline_v1';
+    // Master Setup is stored separately so its changes are not lost when viewing a historical day.
+    const MASTER_STORAGE_KEY = 'pump_ledger_master_v1';
     const HISTORY_KEY = 'pump_ledger_history_v1';
     const FILE_META_KEY = 'pump_ledger_saved_files_v1';
     const BUSINESS_DATE_KEY = 'pump_ledger_business_date_v1';
 
     function getActiveBusinessDate() {
       const realToday = getTodayISO();
-      const saved = localStorage.getItem(BUSINESS_DATE_KEY);
+      const saved = AppStorage.getItem(BUSINESS_DATE_KEY);
       if (!saved) return realToday;
       if (saved > realToday) {
         safeSetStorage(BUSINESS_DATE_KEY, realToday);
@@ -2166,12 +2233,10 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
         dsmShowProducts: false,
         dsmProductUnit: 'L',
         nozzles: {
-          MS: [
-            { id: 'ms1', name: 'MS-1', point: 1, dsm: 'Ramesh', open: 2525.01, close: 2563.00, test: 5.00 },
-            { id: 'ms2', name: 'MS-2', point: 2, dsm: 'Suresh', open: 2530.00, close: 2563.00, test: 0 },
-            { id: 'ms3', name: 'MS-3', point: 3, dsm: '', open: 0, close: 0, test: 0 },
-            { id: 'ms4', name: 'MS-4', point: 4, dsm: '', open: 0, close: 0, test: 0 }
-          ],
+          // Start with no hard-coded MS nozzle rows. This prevents the four
+          // sample nozzles from being recreated when browser storage is empty
+          // or unavailable. Users can add only the nozzles they actually use.
+          MS: [],
           Speed: [
             { id: 'sp1', name: 'Speed-1', point: 1, dsm: 'Ramesh', open: 0, close: 0, test: 0 },
             { id: 'sp2', name: 'Speed-2', point: 2, dsm: 'Suresh', open: 0, close: 0, test: 0 }
@@ -2265,11 +2330,38 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
     compactMpdPoints();
 
     function loadState() {
+      let loaded;
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return migrateState(JSON.parse(raw));
-      } catch (e) {}
-      return getDefaultState();
+        const raw = AppStorage.getItem(STORAGE_KEY);
+        loaded = raw ? migrateState(JSON.parse(raw)) : getDefaultState();
+      } catch (e) { loaded = getDefaultState(); }
+      // The master lists are global configuration, not part of an individual day's history snapshot.
+      try {
+        const masterRaw = AppStorage.getItem(MASTER_STORAGE_KEY);
+        if (masterRaw) {
+          const master = JSON.parse(masterRaw);
+          if (master && typeof master === 'object') {
+            ['fuelTypes','nozzles','mpds','oilMaster','rates','nextMpdNumber','nextPointNumber'].forEach(k => {
+              if (master[k] !== undefined) loaded[k] = master[k];
+            });
+            loaded = migrateState(loaded);
+          }
+        }
+      } catch (e) { console.warn('Master data load failed:', e); }
+      return loaded;
+    }
+
+    function persistMasterState() {
+      try {
+        const master = {};
+        ['fuelTypes','nozzles','mpds','oilMaster','rates','nextMpdNumber','nextPointNumber'].forEach(k => { master[k] = state[k]; });
+        AppStorage.setItem(MASTER_STORAGE_KEY, JSON.stringify(master));
+        return true;
+      } catch (e) {
+        console.warn('Master Setup save failed:', e);
+        if (typeof showToast === 'function') showToast('⚠️ Master Setup सेव नहीं हुआ — Chrome storage जाँचें और Backup लें।', true);
+        return false;
+      }
     }
 
     function getAllPoints() {
@@ -2385,13 +2477,14 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       const bizDate = getActiveBusinessDate();
       const targetDate = viewingDate || bizDate;
       state.meta.date = targetDate;
-      if (!forceSave && (masterViewOpen || viewingFullDay || isPastReadOnly)) {
+      if (!forceSave && (viewingFullDay || isPastReadOnly)) {
         updateUndoRedo();
         return;
       }
       try {
         if (targetDate === bizDate) {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          AppStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          if (!viewingFullDay && !isPastReadOnly) persistMasterState();
           if (!viewingFullDay && typeof saveShiftToHistory === 'function') {
             clearTimeout(window._histAutoSaveTimer);
             window._histAutoSaveTimer = setTimeout(() => {
@@ -2499,6 +2592,20 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       commitEditEnd();
       if (document.activeElement && typeof document.activeElement.blur === 'function') {
         document.activeElement.blur();
+      }
+      state._savedAt = Date.now();
+      if (state.meta) state.meta._savedAt = state._savedAt;
+      if (window.__TAURI__) {
+        persistOnly(true);
+        if (typeof persistMasterState === 'function') persistMasterState();
+        if (!viewingFullDay && typeof saveShiftToHistory === 'function') {
+          saveShiftToHistory(true, activeFileName, state.meta.date);
+        }
+        if (typeof window.__pumpLedgerFlushDisk === 'function') {
+          try { window.__pumpLedgerFlushDisk(); } catch (e) {}
+        }
+        showToast('✓ Saved inside Desktop App local storage');
+        return;
       }
       if (activeFileHandle) {
         try {
@@ -3058,7 +3165,7 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
 
       // Also update live today's STORAGE_KEY if it is strictly after startDate/startShift
       try {
-        const liveRaw = localStorage.getItem(STORAGE_KEY);
+        const liveRaw = AppStorage.getItem(STORAGE_KEY);
         if (liveRaw) {
           const live = JSON.parse(liveRaw);
           const lDate = (live.meta && live.meta.date) || '';
@@ -3480,8 +3587,9 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
             row.closingPending = false;
             row.masterIndexes.forEach(i => { if (state.oilMaster[i]) state.oilMaster[i].pendingClose = false; });
           }
+          const savedOpening = row.masterIndexes.reduce((s, i) => s + (parseFloat(state.oilMaster[i] && state.oilMaster[i].shiftOpening) || 0), 0);
           row.sales = rawSales;
-          row.opening = row.closing + row.sales;
+          row.opening = savedOpening > 0 ? savedOpening : (row.closing + row.sales);
           row.amount = row.sales * row.rate;
         }
       });
@@ -3543,7 +3651,8 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       counters.slice(1).forEach(o=>state.oils.splice(state.oils.indexOf(o),1));
     }
     function oilSetRowSales(row, desired, opening) {
-      desired = Math.max(0,Math.min(parseFloat(desired)||0,Math.max(0,parseFloat(opening)||0)));
+      const openVal = Math.max(0, parseFloat(opening) || 0);
+      desired = Math.max(0, Math.min(parseFloat(desired) || 0, openVal));
       let remaining = desired;
       const entries = oilRowEntries(row).filter(o => (Number(o.point)||0)>0);
       entries.forEach(o => {
@@ -3552,7 +3661,13 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       });
       state.oils = (state.oils || []).filter(o => !(oilRegisterKey(o.name,o.rate,o.packSize)===row.key && (Number(o.point)||0)>0 && (calcOilItem(o).q||0)<=0.000001));
       oilSyncCounter(row,desired);
-      row.masterIndexes.forEach(i => { if (state.oilMaster[i]) state.oilMaster[i].stock = Math.max(0,(parseFloat(opening)||0)-desired); });
+      const nextStock = Math.max(0, openVal - desired);
+      row.masterIndexes.forEach((mIdx, k) => {
+        if (state.oilMaster[mIdx]) {
+          state.oilMaster[mIdx].stock = (k === 0) ? nextStock : 0;
+          state.oilMaster[mIdx].pendingClose = false;
+        }
+      });
     }
     function updateOilRegister(idx, field, raw) {
       const row = buildOilRegisterRows()[idx]; if (!row) return;
@@ -3588,7 +3703,12 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
           sales = Math.min(val,row.opening);
           if (val > row.opening) showToast('Sales cannot exceed Opening Stock; quantity was limited.',true);
         }
-        row.masterIndexes.forEach(i => { if (state.oilMaster[i]) state.oilMaster[i].pendingClose = false; });
+        row.masterIndexes.forEach(i => {
+          if (state.oilMaster[i]) {
+            state.oilMaster[i].pendingClose = false;
+            if (i === row.masterIndexes[0]) state.oilMaster[i].shiftOpening = opening;
+          }
+        });
         oilSetRowSales(row,sales,opening);
       }
       persistOnly(); refreshOilRegisterDom(); renderCards();
@@ -3982,8 +4102,24 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       window._oilDsmTargetSales=null;window._oilDsmOpeningStock=null;window._oilDsmClosingStock=null;
     }
     function saveCloseOilDsmPanel(){
-      // Keep the edited DSM quantities and immediately refresh every shared oil view.
-      persistOnly();
+      const idx = window._activeOilDsmIndex;
+      const target = parseFloat(window._oilDsmTargetSales);
+      if (idx >= 0 && Number.isFinite(target)) {
+        const row = buildOilRegisterRows()[idx];
+        if (row) {
+          const entered = oilAssignedDsmQty(row);
+          if (entered > target + 0.000001) {
+            const opening = parseFloat(window._oilDsmOpeningStock) || row.opening || 0;
+            oilSetRowSales(row, target, opening);
+            if (typeof showToast === 'function') {
+              showToast(`⚠️ DSM Qty (${fmtQty(entered)}) Target (${fmtQty(target)}) से ज़्यादा थी — Extra quantity हटा दी गई।`, true);
+            }
+          }
+        }
+      }
+      state._savedAt = Date.now();
+      if (state.meta) state.meta._savedAt = state._savedAt;
+      persistOnly(true);
       finishOilDsmPanel();
       renderAll();
       refreshSalesNumbersOnly();
@@ -5121,7 +5257,7 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
     /* In-place Updaters */
     const NOZZLE_NW_KEY = 'pump_ledger_non_working_v1';
     function getNozzleNonWorkingMap() {
-      const m = safeJsonParse(localStorage.getItem(NOZZLE_NW_KEY), {});
+      const m = safeJsonParse(AppStorage.getItem(NOZZLE_NW_KEY), {});
       return (m && typeof m === 'object' && !Array.isArray(m)) ? m : {};
     }
     function saveNozzleNonWorkingState(row, isNonWorking) {
@@ -6084,7 +6220,7 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
         // 2) Fallback: check current STORAGE_KEY if it holds an earlier shift of the same date
         if (!prevEntry) {
           try {
-            const liveRaw = localStorage.getItem(STORAGE_KEY);
+            const liveRaw = AppStorage.getItem(STORAGE_KEY);
             const liveObj = liveRaw ? JSON.parse(liveRaw) : null;
             if (liveObj && liveObj.meta && liveObj.meta.date === targetDate) {
               const liveIdx = seq.indexOf(liveObj.meta.shift);
@@ -6248,6 +6384,8 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
         const _parsedMaster = safeJsonParse(masterBackupSnapshot, null);
         if (_parsedMaster) state = migrateState(_parsedMaster);
         masterBackupSnapshot = null;
+        // Cancel means discard edits: restore the saved snapshot in persistent storage too.
+        try { persistOnly(true); } catch (e) { console.warn('Master Setup rollback save failed:', e); }
       }
       masterViewOpen = false;
       document.getElementById('masterPageWrap').classList.remove('show');
@@ -6269,6 +6407,8 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
         masterBackupSnapshot = null;
       }
       pendingUndoSnapshot = null;
+      state._savedAt = Date.now();
+      if (state.meta) state.meta._savedAt = state._savedAt;
       masterViewOpen = false;
       document.getElementById('masterPageWrap').classList.remove('show');
       document.getElementById('mainWrap').style.display = 'block';
@@ -6276,10 +6416,10 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
         const bizDate = getActiveBusinessDate();
         const wd = viewingDate || bizDate;
         if (wd === bizDate) {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          AppStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } else {
           // Sync global Master Setup fields into live STORAGE_KEY even when editing a different date
-          const liveRaw = localStorage.getItem(STORAGE_KEY);
+          const liveRaw = AppStorage.getItem(STORAGE_KEY);
           const liveObj = liveRaw ? safeJsonParse(liveRaw, null) : null;
           if (liveObj && typeof liveObj === 'object') {
             ['oilMaster', 'oilUnits', 'mpds', 'nextMpdNumber', 'nextPointNumber', 'fuelTypes', 'rates', 'dsmList', 'partyList', 'shiftList', 'shiftTimings', 'paymentModes', 'dsmShowProducts', 'dsmProductUnit'].forEach(k => {
@@ -6290,9 +6430,9 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
               dealerCode: state.meta && state.meta.dealerCode,
               stationSub: state.meta && state.meta.stationSub
             });
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(liveObj));
+            AppStorage.setItem(STORAGE_KEY, JSON.stringify(liveObj));
           } else {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            AppStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           }
         }
       } catch (e) {
@@ -6428,7 +6568,7 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       const oilMasterRowsHtml = (state.oilMaster || []).map((om, idx) => {
         const ps = splitPackSize(om);
         const curStock = parseFloat(om.stock) || 0;
-        const isLow = curStock <= 5;
+        const isLow = curStock < 5;
         return `
         <tr draggable="true" ondragstart="onOilMasterDragStart(event, ${idx})" ondragover="onOilMasterDragOver(event)" ondrop="onOilMasterDrop(event, ${idx})" ondragend="onOilMasterDragEnd(event)" data-om-idx="${idx}" style="transition:background 0.12s;">
           <td class="col-sn" style="white-space:nowrap; width:82px; min-width:82px;">
@@ -6450,12 +6590,12 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
           </td>
           <td style="width:138px; min-width:130px;">
             <div style="display:flex; align-items:center; gap:4px;">
-              <input type="number" min="0" step="1" style="flex:1; min-width:56px; text-align:center; ${isLow ? 'color:#b91c1c; font-weight:800;' : ''}" value="${curStock}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOilMaster(${idx}, 'stock', this.value)" />
+              <input type="text" inputmode="decimal" data-om-stock-idx="${idx}" style="flex:1; min-width:56px; text-align:center; ${isLow ? 'color:#b91c1c; font-weight:800;' : ''}" value="${curStock}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOilMaster(${idx}, 'stock', this.value)" />
               <button type="button" onclick="openAddOilStockModal(${idx})" title="नया स्टॉक जोड़ें (जैसे +50)" style="background:#ecfdf5; color:#047857; border:1px solid #6ee7b7; border-radius:4px; padding:2px 6px; font-size:12px; font-weight:900; cursor:pointer; width:auto; flex-shrink:0;">+</button>
               ${isLow ? '<span style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; border-radius:99px; padding:1px 5px; font-size:9.5px; font-weight:800; flex-shrink:0;">Low</span>' : ''}
             </div>
           </td>
-          <td style="width:100px;"><input type="number" min="0" step="0.01" class="u-tac" value="${parseFloat(om.rate) || 0}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOilMaster(${idx}, 'rate', this.value)" /></td>
+          <td style="width:100px;"><input type="text" inputmode="decimal" class="u-tac" value="${parseFloat(om.rate) || 0}" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOilMaster(${idx}, 'rate', this.value)" /></td>
           <td class="col-del"><button type="button" class="btn-del" onclick="deleteOilMaster(${idx})">🗑️</button></td>
         </tr>
       `;
@@ -6532,7 +6672,7 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       const _totAddedToday = (state.oilMaster || []).reduce((s, om) => s + (parseFloat(om.addedToday) || 0), 0);
       const _totClosingStock = (state.oilMaster || []).reduce((s, om) => s + (parseFloat(om.stock) || 0), 0);
       const _totOpeningStock = Math.max(0, _totClosingStock + _totSoldToday - _totAddedToday);
-      const _lowCount = (state.oilMaster || []).filter(om => (parseFloat(om.stock) || 0) <= 5).length;
+      const _lowCount = (state.oilMaster || []).filter(om => (parseFloat(om.stock) || 0) < 5).length;
 
       const msOilHtml = `
             <datalist id="oilUnitDatalist">${oilUnitDatalistHtml}</datalist>
@@ -6545,8 +6685,8 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
                 </div>
               </div>
               <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; background:#f8fafc; padding:7px 12px; border-bottom:1px solid #e2e8f0; font-size:12px; font-weight:700; color:#334155;">
-                <span>📦 Opening Stock: <b>${Math.round(_totOpeningStock * 100) / 100}</b> &nbsp;+&nbsp; ${(typeof getAppLang === 'function' && getAppLang() === 'en') ? 'Added' : 'नया आया'}: <b style="color:#047857;">${Math.round(_totAddedToday * 100) / 100}</b> &nbsp;−&nbsp; ${(typeof getAppLang === 'function' && getAppLang() === 'en') ? 'Sold Today' : 'आज की सेल'}: <b style="color:#1d4ed8;">${Math.round(_totSoldToday * 100) / 100}</b> &nbsp;=&nbsp; Closing Stock: <b style="color:#0f172a;">${Math.round(_totClosingStock * 100) / 100}</b></span>
-                ${_lowCount > 0 ? `<span style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; border-radius:99px; padding:2px 8px; font-size:11px; font-weight:800;">⚠️ ${_lowCount} Low Stock</span>` : '<span style="color:#15803d; font-size:11px; font-weight:800;">✅ Stock OK</span>'}
+                <span id="oilMasterStockSummary">📦 Opening Stock: <b>${Math.round(_totOpeningStock * 100) / 100}</b> &nbsp;+&nbsp; ${(typeof getAppLang === 'function' && getAppLang() === 'en') ? 'Added' : 'नया आया'}: <b style="color:#047857;">${Math.round(_totAddedToday * 100) / 100}</b> &nbsp;−&nbsp; ${(typeof getAppLang === 'function' && getAppLang() === 'en') ? 'Sold Today' : 'आज की सेल'}: <b style="color:#1d4ed8;">${Math.round(_totSoldToday * 100) / 100}</b> &nbsp;=&nbsp; Closing Stock: <b style="color:#0f172a;">${Math.round(_totClosingStock * 100) / 100}</b></span>
+                <span id="oilMasterLowSummary">${_lowCount > 0 ? `<span style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; border-radius:99px; padding:2px 8px; font-size:11px; font-weight:800;">⚠️ ${_lowCount} Low Stock</span>` : '<span style="color:#15803d; font-size:11px; font-weight:800;">✅ Stock OK</span>'}</span>
               </div>
               <div class="table-wrap">
                 <table class="ledger-table sales-sticky-table">
@@ -7135,10 +7275,58 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
         });
       }
       oilPruneInactiveProducts();
-      persistOnly();
+      state._savedAt = Date.now();
+      if (state.meta) state.meta._savedAt = state._savedAt;
+      try { AppStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      persistOnly(true);
+      refreshOilMasterLiveBadges();
       refreshOilRegisterDom();
       refreshAllNozzleOilButtons();
       if (document.getElementById('tabBody')) renderCards();
+    }
+    function refreshOilMasterLiveBadges() {
+      const list = state.oilMaster || [];
+      let lowCnt = 0;
+      list.forEach((om, i) => {
+        const st = parseFloat(om.stock) || 0;
+        const isLow = st < 5;
+        if (isLow) lowCnt++;
+        const inp = document.querySelector(`#masterPageWrap input[data-om-stock-idx="${i}"]`);
+        if (inp) {
+          inp.style.color = isLow ? '#b91c1c' : '';
+          inp.style.fontWeight = isLow ? '800' : '';
+          const parent = inp.parentElement;
+          if (parent) {
+            let badge = parent.querySelector('.om-low-badge');
+            if (isLow) {
+              if (!badge) {
+                badge = document.createElement('span');
+                badge.className = 'om-low-badge';
+                badge.style.cssText = 'background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; border-radius:99px; padding:1px 5px; font-size:9.5px; font-weight:800; flex-shrink:0;';
+                badge.textContent = 'Low';
+                parent.appendChild(badge);
+              }
+            } else if (badge) {
+              badge.remove();
+            }
+          }
+        }
+      });
+      const lowSum = document.getElementById('oilMasterLowSummary');
+      if (lowSum) {
+        lowSum.innerHTML = lowCnt > 0
+          ? `<span style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; border-radius:99px; padding:2px 8px; font-size:11px; font-weight:800;">⚠️ ${lowCnt} Low Stock</span>`
+          : '<span style="color:#15803d; font-size:11px; font-weight:800;">✅ Stock OK</span>';
+      }
+      const stockSum = document.getElementById('oilMasterStockSummary');
+      if (stockSum) {
+        const soldToday = (state.oils || []).reduce((s, o) => s + (isOilItemActive(o) ? (calcOilItem(o).q || 0) : 0), 0);
+        const addedToday = list.reduce((s, om) => s + (parseFloat(om.addedToday) || 0), 0);
+        const closingStock = list.reduce((s, om) => s + (parseFloat(om.stock) || 0), 0);
+        const openingStock = Math.max(0, closingStock + soldToday - addedToday);
+        const isEn = (typeof getAppLang === 'function' && getAppLang() === 'en');
+        stockSum.innerHTML = `📦 Opening Stock: <b>${Math.round(openingStock * 100) / 100}</b> &nbsp;+&nbsp; ${isEn ? 'Added' : 'नया आया'}: <b style="color:#047857;">${Math.round(addedToday * 100) / 100}</b> &nbsp;−&nbsp; ${isEn ? 'Sold Today' : 'आज की सेल'}: <b style="color:#1d4ed8;">${Math.round(soldToday * 100) / 100}</b> &nbsp;=&nbsp; Closing Stock: <b style="color:#0f172a;">${Math.round(closingStock * 100) / 100}</b>`;
+      }
     }
     function closeOilUnitPopover() {
       const pop = document.getElementById('oilUnitPopover');
@@ -7170,7 +7358,33 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       document.body.appendChild(pop);
       setTimeout(() => {
         const inp = document.getElementById('oilUnitCustomInp');
-        if (inp) { inp.focus(); inp.select(); }
+        const unitBtns = Array.from(pop.querySelectorAll('div[style*="border-top"] button'));
+        let activeUnitIdx = unitBtns.findIndex(b => b.style.background && b.style.background.includes('dbeafe'));
+        const paintUnitIdx = (nextIdx) => {
+          unitBtns.forEach((b, bi) => {
+            b.style.background = bi === nextIdx ? '#dbeafe' : 'transparent';
+            b.style.fontWeight = bi === nextIdx ? '800' : '600';
+          });
+          if (unitBtns[nextIdx]) unitBtns[nextIdx].scrollIntoView({ block: 'nearest' });
+        };
+        if (inp) {
+          inp.focus();
+          inp.select();
+          inp.addEventListener('keydown', (ke) => {
+            if (!unitBtns.length) return;
+            if (ke.key === 'ArrowDown') {
+              ke.preventDefault();
+              activeUnitIdx = (activeUnitIdx + 1) % unitBtns.length;
+              paintUnitIdx(activeUnitIdx);
+              inp.value = unitBtns[activeUnitIdx].textContent.trim();
+            } else if (ke.key === 'ArrowUp') {
+              ke.preventDefault();
+              activeUnitIdx = (activeUnitIdx - 1 + unitBtns.length) % unitBtns.length;
+              paintUnitIdx(activeUnitIdx);
+              inp.value = unitBtns[activeUnitIdx].textContent.trim();
+            }
+          });
+        }
         if (window._oilUnitOnOut) document.removeEventListener('mousedown', window._oilUnitOnOut);
         const onOut = (ev) => {
           if (!pop.contains(ev.target) && ev.target !== anchorEl && !anchorEl.contains(ev.target)) {
@@ -7564,7 +7778,7 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       if (existingIdx !== -1) hist.splice(existingIdx, 1);
       hist.unshift(entry);
       try {
-        localStorage.setItem(HISTORY_KEY, JSON.stringify(hist));
+        AppStorage.setItem(HISTORY_KEY, JSON.stringify(hist));
       } catch (e) {
         if (!silent) showToast('⚠️ Browser storage full! कृपया Save As से कंप्यूटर फ़ाइल बैकअप लें।', true);
       }
@@ -10709,13 +10923,33 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
         const point = parseInt(fuelKey, 10) || 0;
         const chosen = String(dsmName || '').trim();
         if (state.dsmRows && state.dsmRows[idx]) state.dsmRows[idx].dsm = chosen;
-        if (point > 0) syncSalesPointDsmToReport(point, chosen);
+        if (point > 0 && chosen) {
+          // Legacy/unassigned oil rows can have point ''/0. When a DSM is
+          // selected for a point in the split panel, move matching zero-point
+          // rows into that point so Daily Sales and DSM reports include them.
+          const activeRow = buildOilRegisterRows()[window._activeOilDsmIndex];
+          if (activeRow) {
+            const zeroPointEntries = oilRowEntries(activeRow).filter(o =>
+              (parseInt(o.point, 10) || 0) <= 0 && !String(o.dsm || '').trim() &&
+              calcOilItem(o).q > 0 && calcOilItem(o).amt > 0
+            );
+            zeroPointEntries.forEach(o => {
+              o.point = point;
+              o.dsm = chosen;
+              delete o._oilSalesTarget;
+            });
+          }
+          syncSalesPointDsmToReport(point, chosen);
+        }
         persistOnly();
-        const btn = document.querySelector(`#oilDsmPanel tr[data-oil-dsm-point="${point}"] button[data-oil-dsm-picker="1"]`);
-        if (btn) btn.textContent = (chosen || ((typeof getAppLang==='function'&&getAppLang()==='en')?'Select DSM':'DSM चुनें')) + ' ▾';
         refreshSalesNumbersOnly();
         refreshAllNozzleOilButtons();
         renderCards();
+        // Rebuild the split panel from shared state so migrated entries appear
+        // in their newly assigned point row with their exact quantity/amount.
+        if (point > 0 && document.getElementById('oilDsmPanel')) {
+          openOilDsmPanel(window._activeOilDsmIndex);
+        }
       } else if (mode === 'dsmReport') {
         updateDsmRow(idx, 'dsm', dsmName);
       } else {
@@ -10989,6 +11223,7 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
         state.oilMaster.push({ id: 'om' + Date.now(), name: nm, packSize: '', stock: 0, rate: rt });
       }
       const chosenName = existing ? existing.name : nm;
+      persistOnly();
       pickOilSuggestion(chosenName);
       showToast(existing ? `✅ "${chosenName}" सिलेक्ट हो गया` : `✅ नया Oil "${chosenName}" जुड़ गया`);
     }
@@ -11878,174 +12113,10 @@ window.addEventListener('DOMContentLoaded', () => {
 
   </script>
   <script>
-
-// Optional Tauri Desktop File-System Storage (Documents/PumpLedgerData/*.json)
-// Runs ONLY inside Tauri Desktop App when tauri-plugin-fs is enabled; browser falls back to localStorage unchanged.
-(function () {
-  const DATA_DIR = 'PumpLedgerData';
-  const FILE_CURRENT = DATA_DIR + '/current_shift.json';
-  const FILE_HISTORY = DATA_DIR + '/shifts_history.json';
-  const FILE_META = DATA_DIR + '/meta_settings.json';
-  const K_CUR = 'pump_ledger_offline_v1';
-  const K_HIST = 'pump_ledger_history_v1';
-  const K_FILES = 'pump_ledger_saved_files_v1';
-  const K_DATE = 'pump_ledger_business_date_v1';
-  const K_LANG = 'pump_ledger_lang_v1';
-  const K_NW = 'pump_ledger_non_working_v1';
-  const SYNC_FLAG = '__pump_ledger_disk_synced__';
-
-  function getTauriFS() {
-    const t = window.__TAURI__;
-    if (!t || !t.fs) return null;
-    const fs = t.fs;
-    if (typeof fs.writeTextFile !== 'function' || typeof fs.readTextFile !== 'function') return null;
-    const baseDir = (fs.BaseDirectory && fs.BaseDirectory.Document !== undefined)
-      ? fs.BaseDirectory.Document
-      : 10; // Tauri v2 BaseDirectory.Document
-    return { fs, baseDir };
-  }
-
-  async function ensureDir(api) {
-    try {
-      if (typeof api.fs.exists === 'function') {
-        const ok = await api.fs.exists(DATA_DIR, { baseDir: api.baseDir });
-        if (ok) return;
-      }
-      if (typeof api.fs.mkdir === 'function') {
-        await api.fs.mkdir(DATA_DIR, { baseDir: api.baseDir, recursive: true });
-      }
-    } catch (e) {
-      // Directory may already exist
-    }
-  }
-
-  async function writeDisk(api, relPath, content) {
-    await ensureDir(api);
-    await api.fs.writeTextFile(relPath, content, { baseDir: api.baseDir });
-  }
-
-  async function readDisk(api, relPath) {
-    try {
-      if (typeof api.fs.exists === 'function') {
-        const ok = await api.fs.exists(relPath, { baseDir: api.baseDir });
-        if (!ok) return null;
-      }
-      return await api.fs.readTextFile(relPath, { baseDir: api.baseDir });
-    } catch (e) {
-      return null;
-    }
-  }
-
-  function buildMetaJson() {
-    return JSON.stringify({
-      businessDate: localStorage.getItem(K_DATE) || '',
-      savedFiles: localStorage.getItem(K_FILES) || '[]',
-      lang: localStorage.getItem(K_LANG) || '',
-      nonWorking: localStorage.getItem(K_NW) || '{}'
-    }, null, 2);
-  }
-
-  window.addEventListener('DOMContentLoaded', async () => {
-    const api = getTauriFS();
-    if (!api) return; // Not in Tauri or fs plugin not yet enabled
-
-    const timers = {};
-    const scheduleWrite = (key, fn) => {
-      clearTimeout(timers[key]);
-      timers[key] = setTimeout(() => { fn().catch(err => console.warn('Disk sync failed:', err)); }, 350);
-    };
-
-    const origSetItem = Storage.prototype.setItem;
-    const origGetItem = Storage.prototype.getItem;
-
-    // 1. Hydrate from disk if present, otherwise migrate existing localStorage data to disk
-    try {
-      await ensureDir(api);
-      const diskCur = await readDisk(api, FILE_CURRENT);
-      const diskHist = await readDisk(api, FILE_HISTORY);
-      const diskMeta = await readDisk(api, FILE_META);
-
-      const alreadyReloaded = sessionStorage.getItem(SYNC_FLAG) === '1';
-      let needReload = false;
-
-      if (diskCur !== null && diskCur.trim()) {
-        const localCur = origGetItem.call(localStorage, K_CUR) || '';
-        if (!alreadyReloaded && diskCur !== localCur) {
-          try { origSetItem.call(localStorage, K_CUR, diskCur); needReload = true; } catch (e) {}
-        }
-      } else {
-        const localCur = origGetItem.call(localStorage, K_CUR);
-        if (localCur) await writeDisk(api, FILE_CURRENT, localCur);
-      }
-
-      if (diskHist !== null && diskHist.trim()) {
-        const localHist = origGetItem.call(localStorage, K_HIST) || '';
-        if (!alreadyReloaded && diskHist !== localHist) {
-          try { origSetItem.call(localStorage, K_HIST, diskHist); needReload = true; } catch (e) {}
-        }
-      } else {
-        const localHist = origGetItem.call(localStorage, K_HIST);
-        if (localHist) await writeDisk(api, FILE_HISTORY, localHist);
-      }
-
-      if (diskMeta !== null && diskMeta.trim()) {
-        try {
-          const m = JSON.parse(diskMeta);
-          if (!alreadyReloaded) {
-            if (m.businessDate && m.businessDate !== origGetItem.call(localStorage, K_DATE)) { origSetItem.call(localStorage, K_DATE, m.businessDate); needReload = true; }
-            if (m.savedFiles && m.savedFiles !== origGetItem.call(localStorage, K_FILES)) { origSetItem.call(localStorage, K_FILES, m.savedFiles); needReload = true; }
-            if (m.lang && m.lang !== origGetItem.call(localStorage, K_LANG)) { origSetItem.call(localStorage, K_LANG, m.lang); needReload = true; }
-            if (m.nonWorking && m.nonWorking !== origGetItem.call(localStorage, K_NW)) { origSetItem.call(localStorage, K_NW, m.nonWorking); needReload = true; }
-          }
-        } catch (e) {}
-      } else {
-        await writeDisk(api, FILE_META, buildMetaJson());
-      }
-
-      if (needReload) {
-        sessionStorage.setItem(SYNC_FLAG, '1');
-        location.reload();
-        return;
-      }
-      sessionStorage.removeItem(SYNC_FLAG);
-    } catch (initErr) {
-      console.warn('Tauri PumpLedgerData init skipped:', initErr);
-    }
-
-    // 2. Mirror all future saves to Documents/PumpLedgerData/*.json automatically
-    Storage.prototype.setItem = function (k, v) {
-      const strVal = String(v);
-      try {
-        origSetItem.call(this, k, strVal);
-      } catch (quotaErr) {
-        // Even if localStorage hits 5MB quota, keep saving to disk folder safely
-        console.warn('localStorage quota warning for', k, quotaErr);
-      }
-      if (this !== localStorage) return;
-      if (k === K_CUR) {
-        scheduleWrite(K_CUR, () => writeDisk(api, FILE_CURRENT, strVal));
-      } else if (k === K_HIST) {
-        scheduleWrite(K_HIST, () => writeDisk(api, FILE_HISTORY, strVal));
-      } else if (k === K_DATE || k === K_FILES || k === K_LANG || k === K_NW) {
-        scheduleWrite('meta', () => writeDisk(api, FILE_META, buildMetaJson()));
-      }
-    };
-
-    const flushPendingDiskWrites = () => {
-      try {
-        const cur = origGetItem.call(localStorage, K_CUR);
-        if (cur) writeDisk(api, FILE_CURRENT, cur).catch(() => {});
-        const hist = origGetItem.call(localStorage, K_HIST);
-        if (hist) writeDisk(api, FILE_HISTORY, hist).catch(() => {});
-        writeDisk(api, FILE_META, buildMetaJson()).catch(() => {});
-      } catch (e) {}
-    };
-    window.__pumpLedgerFlushDisk = flushPendingDiskWrites;
-    window.addEventListener('beforeunload', flushPendingDiskWrites);
-    window.addEventListener('pagehide', flushPendingDiskWrites);
-  });
-})();
-
+// Storage policy v24:
+// Keep app data in the app-origin localStorage immediately (survives refresh/reopen).
+// Do not mirror to Documents/PumpLedgerData and do not hydrate/reload the page at startup.
+// Existing browser/desktop localStorage remains the source of truth.
   </script>
   <script>
 
