@@ -1722,6 +1722,7 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       <button type="button" class="drawer-btn" onclick="toggleDrawer(false); window.print()">🖨️ Print Shift Sheet</button>
       <button type="button" class="drawer-btn" onclick="toggleDrawer(false); openMasterFullPage()">⚙️ Master Setup Settings</button>
       <button type="button" class="drawer-btn" onclick="toggleDrawer(false); openShortcutsGuideModal()">⌨️ Keyboard Shortcuts</button>
+      <button type="button" class="drawer-btn" onclick="toggleDrawer(false); checkPumpLedgerUpdate(true)">🔄 Check for Updates</button>
     </div>
     <div style="padding:10px 14px; border-top:1px solid #e5e7eb; margin-top:auto; background:#f8fafc;">
       <div id="drawerPumpName" style="font-size:11.5px; font-weight:800; color:#1e293b; margin-bottom:3px;"></div>
@@ -2244,6 +2245,7 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
         ...p,
         mode: p.mode === 'Online/UPI' ? 'UPI' : (p.mode || 'Cash')
       }));
+      if (typeof applyNozzleNonWorkingFromMap === 'function') applyNozzleNonWorkingFromMap(s);
       return s;
     }
 
@@ -2863,16 +2865,24 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
             if (effClose > 0) r.open = effClose;
             r.close = 0;
             r.test = 0;
+            r.dsm = '';
           });
         });
-        (state.oils || []).forEach(o => {
-          const closeOil = parseFloat(o.close) || 0;
-          if (closeOil > 0) o.open = closeOil;
-          o.close = '';
-          o.qty = 0;
-          o.customAmount = null;
-        });
-        (state.dsmRows || []).forEach(d => { d.credit = 0; d.creditDetails = []; });
+        // Carry Oil closing stock from oilRegister -> next shift opening (sales = 0) and clear previous shift DSM assignments
+        if (typeof buildOilRegisterRows === 'function') {
+          const prevOilRows = buildOilRegisterRows();
+          prevOilRows.forEach(orow => {
+            const closeStk = Math.max(0, (orow.closingPending || (parseFloat(orow.closing) || 0) <= 0) ? (parseFloat(orow.opening) || 0) : (parseFloat(orow.closing) || 0));
+            (orow.masterIndexes || []).forEach((mIdx, k) => {
+              if (state.oilMaster && state.oilMaster[mIdx]) {
+                state.oilMaster[mIdx].stock = (k === 0) ? closeStk : 0;
+                state.oilMaster[mIdx].pendingClose = (k === 0 && closeStk > 0);
+              }
+            });
+          });
+        }
+        state.oils = [];
+        (state.dsmRows || []).forEach(d => { d.dsm = ''; d.credit = 0; d.creditDetails = []; });
         state.partyRows = [];
         state.extraCash = 0;
         state.extraCashList = [{ name: '', amount: 0, sign: '+' }];
@@ -3184,6 +3194,7 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
         const rows = state.nozzles[key] || [];
         let subGrossL = 0, subTest = 0, subL = 0, subAmt = 0;
 
+        if (typeof applyNozzleNonWorkingFromMap === 'function') applyNozzleNonWorkingFromMap(state);
         const visibleRows = rows.map((r, idx) => ({r, idx}))
           .filter(({r}) => !r.masterOnly)
           .sort((a, b) => Number(!!a.r.nonWorking) - Number(!!b.r.nonWorking)
@@ -3286,7 +3297,7 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
         <tr data-oil-register-row="${idx}">
           <td style="font-weight:700; min-width:150px;">${escAttr(r.name)}${r.packSize ? `<div style="font-size:10px;color:#64748b;font-weight:500;">${escAttr(r.packSize)}</div>` : ''}</td>
           <td><input class="oil-reg-input" type="text" inputmode="decimal" value="${r.opening || ''}" placeholder="0" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOilRegister(${idx}, 'opening', this.value)" /></td>
-          <td><input class="oil-reg-input" type="text" inputmode="decimal" value="${r.closing || ''}" placeholder="0" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOilRegister(${idx}, 'closing', this.value)" /></td>
+          <td><input class="oil-reg-input" type="text" inputmode="decimal" value="${r.closingPending ? '0' : (r.closing || '')}" placeholder="0" onfocus="captureEditStart(); if(this.value==='0') this.value='';" onblur="commitEditEnd(); if(this.value==='' && (buildOilRegisterRows()[${idx}]||{}).closingPending) this.value='0';" oninput="updateOilRegister(${idx}, 'closing', this.value)" /></td>
           <td><div style="display:flex;align-items:center;justify-content:center;gap:5px;min-width:94px;"><input id="oilRegSales-${idx}" class="oil-reg-input" type="text" inputmode="decimal" value="${r.sales || ''}" placeholder="0" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOilRegister(${idx}, 'sales', this.value)" />${r.sales > 0 ? `<button type="button" id="oilRegInfo-${idx}" title="DSM Breakdown" onclick="openOilDsmPanel(${idx})" style="width:20px;height:20px;min-width:20px;border-radius:50%;border:1px solid #2563eb;background:#dbeafe;color:#1d4ed8;font-size:12px;font-weight:900;line-height:18px;padding:0;cursor:pointer;">i</button>` : `<span id="oilRegInfo-${idx}" style="display:inline-block;width:20px;height:20px;min-width:20px;visibility:hidden;"></span>`}</div></td>
           <td><input class="oil-reg-input" type="text" inputmode="decimal" value="${r.rate || ''}" placeholder="0" onfocus="captureEditStart()" onblur="commitEditEnd()" oninput="updateOilRegister(${idx}, 'rate', this.value)" /></td>
           <td id="oilRegAmount-${idx}" style="text-align:right;font-weight:800;white-space:nowrap;">₹ ${fmtINR(r.amount)}</td>
@@ -3434,15 +3445,28 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
         }
         const row = byKey.get(key); row.masterIndexes.push(masterIdx); row.masterIds.push(om.id);
         row.closing += parseFloat(om.stock) || 0;
+        if (om.pendingClose !== false) row.closingPending = true;
         if (!row.packSize && om.packSize) row.packSize = String(om.packSize);
       });
       rows.forEach(row => {
         row.entries = (state.oils || []).filter(o => oilRegisterKey(o.name, o.rate, o.packSize) === row.key);
         const savedTargetEntry = row.entries.find(o => (Number(o.point)||0)===0 && o._oilSalesTarget !== undefined && o._oilSalesTarget !== null && o._oilSalesTarget !== '');
         const calculatedSales = row.entries.reduce((sum,o) => sum + (calcOilItem(o).q || 0),0);
-        row.sales = savedTargetEntry ? Math.max(0,parseFloat(savedTargetEntry._oilSalesTarget)||0) : calculatedSales;
-        row.opening = row.closing + row.sales;
-        row.amount = row.sales * row.rate;
+        const rawSales = savedTargetEntry ? Math.max(0,parseFloat(savedTargetEntry._oilSalesTarget)||0) : calculatedSales;
+        if (row.closingPending && rawSales <= 0.000001) {
+          row.opening = row.closing;
+          row.closing = 0;
+          row.sales = 0;
+          row.amount = 0;
+        } else {
+          if (row.closingPending && rawSales > 0.000001) {
+            row.closingPending = false;
+            row.masterIndexes.forEach(i => { if (state.oilMaster[i]) state.oilMaster[i].pendingClose = false; });
+          }
+          row.sales = rawSales;
+          row.opening = row.closing + row.sales;
+          row.amount = row.sales * row.rate;
+        }
       });
       return rows;
     }
@@ -3518,19 +3542,36 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
       const val = raw === '' ? 0 : Math.max(0,parseFloat(raw) || 0);
       const opening = field === 'opening' ? val : row.opening;
       let sales = row.sales;
-      if (field === 'opening') { sales = Math.min(row.sales,opening); if (val < row.sales) showToast('Opening Stock cannot be below existing Sales; Sales was limited.',true); }
-      if (field === 'closing') {
-        const close = Math.min(val,opening); sales = Math.max(0,opening-close);
-        if (val > opening) showToast('Closing Stock cannot exceed Opening Stock.',true);
-      }
-      if (field === 'sales') {
-        sales = Math.min(val,row.opening);
-        if (val > row.opening) showToast('Sales cannot exceed Opening Stock; quantity was limited.',true);
-      }
       if (field === 'rate') {
         row.masterIndexes.forEach(i=>{if(state.oilMaster[i])state.oilMaster[i].rate=val;});
         (state.oils||[]).forEach(o=>{if(oilRegisterKey(o.name,o.rate,o.packSize)===row.key)o.rate=val;});
+      } else if (field === 'opening' && row.closingPending && row.sales <= 0.000001) {
+        row.masterIndexes.forEach((mIdx, k) => {
+          if (state.oilMaster[mIdx]) {
+            state.oilMaster[mIdx].stock = (k === 0) ? val : 0;
+            state.oilMaster[mIdx].pendingClose = (k === 0 && val > 0);
+          }
+        });
+      } else if (field === 'closing' && raw === '') {
+        // Keep Closing blank/pending (do NOT dump full Opening into Sales)
+        row.masterIndexes.forEach((mIdx, k) => {
+          if (state.oilMaster[mIdx]) {
+            state.oilMaster[mIdx].stock = (k === 0) ? opening : 0;
+            state.oilMaster[mIdx].pendingClose = (k === 0 && opening > 0);
+          }
+        });
+        oilSyncCounter(row, 0);
       } else {
+        if (field === 'opening') { sales = Math.min(row.sales,opening); if (val < row.sales) showToast('Opening Stock cannot be below existing Sales; Sales was limited.',true); }
+        if (field === 'closing') {
+          const close = Math.min(val,opening); sales = Math.max(0,opening-close);
+          if (val > opening) showToast('Closing Stock cannot exceed Opening Stock.',true);
+        }
+        if (field === 'sales') {
+          sales = Math.min(val,row.opening);
+          if (val > row.opening) showToast('Sales cannot exceed Opening Stock; quantity was limited.',true);
+        }
+        row.masterIndexes.forEach(i => { if (state.oilMaster[i]) state.oilMaster[i].pendingClose = false; });
         oilSetRowSales(row,sales,opening);
       }
       persistOnly(); refreshOilRegisterDom(); renderCards();
@@ -3557,7 +3598,7 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
         const tr=document.querySelector(`[data-oil-register-row="${i}"]`); if(!tr)return;
         const inputs=tr.querySelectorAll('input');
         if(inputs[0] && document.activeElement!==inputs[0])inputs[0].value=r.opening||'';
-        if(inputs[1] && document.activeElement!==inputs[1])inputs[1].value=r.closing||'';
+        if(inputs[1] && document.activeElement!==inputs[1])inputs[1].value=r.closingPending?'0':(r.closing||'');
         if(inputs[2] && document.activeElement!==inputs[2])inputs[2].value=r.sales||'';
         if(inputs[3] && document.activeElement!==inputs[3])inputs[3].value=r.rate||'';
         const amount=document.getElementById(`oilRegAmount-${i}`);if(amount)amount.textContent='₹ '+fmtINR(r.amount);
@@ -5061,12 +5102,43 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
     }
 
     /* In-place Updaters */
+    const NOZZLE_NW_KEY = 'pump_ledger_non_working_v1';
+    function getNozzleNonWorkingMap() {
+      const m = safeJsonParse(localStorage.getItem(NOZZLE_NW_KEY), {});
+      return (m && typeof m === 'object' && !Array.isArray(m)) ? m : {};
+    }
+    function saveNozzleNonWorkingState(row, isNonWorking) {
+      if (!row) return;
+      const m = getNozzleNonWorkingMap();
+      if (row.id) m['id:' + row.id] = !!isNonWorking;
+      if (row.name) m['name:' + String(row.name).trim().toLowerCase()] = !!isNonWorking;
+      safeSetStorage(NOZZLE_NW_KEY, JSON.stringify(m));
+    }
+    function applyNozzleNonWorkingFromMap(targetState) {
+      if (!targetState || !targetState.nozzles) return;
+      const m = getNozzleNonWorkingMap();
+      const hasKeys = Object.keys(m).length > 0;
+      if (!hasKeys) return;
+      (targetState.fuelTypes || []).forEach(ft => {
+        (targetState.nozzles[ft.key] || []).forEach(r => {
+          if (!r) return;
+          const idKey = r.id ? 'id:' + r.id : '';
+          const nameKey = r.name ? 'name:' + String(r.name).trim().toLowerCase() : '';
+          if (idKey && Object.prototype.hasOwnProperty.call(m, idKey)) {
+            r.nonWorking = !!m[idKey];
+          } else if (nameKey && Object.prototype.hasOwnProperty.call(m, nameKey)) {
+            r.nonWorking = !!m[nameKey];
+          }
+        });
+      });
+    }
     function setSalesNonWorking(type, idx, checked) {
       if (!ensureWritable()) { renderAll(); return; }
       const row = (state.nozzles[type] || [])[idx];
       if (!row || row.masterOnly) return;
       pushUndoSnapshot();
       row.nonWorking = !checked;
+      saveNozzleNonWorkingState(row, row.nonWorking);
       persistOnly();
       renderAll();
     }
@@ -5799,16 +5871,24 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
           if (effClose > 0) r.open = effClose;
           r.close = 0;
           r.test = 0;
+          r.dsm = '';
         });
       });
-      (state.oils || []).forEach(o => {
-        const closeOil = parseFloat(o.close) || 0;
-        if (closeOil > 0) o.open = closeOil;
-        o.close = 0;
-        o.qty = 0;
-        o.customAmount = null;
-      });
-      (state.dsmRows || []).forEach(d => { d.credit = 0; d.creditDetails = []; });
+      // Carry Oil closing stock from oilRegister -> next shift opening (sales = 0) and clear previous shift DSM assignments
+      if (typeof buildOilRegisterRows === 'function') {
+        const prevOilRows = buildOilRegisterRows();
+        prevOilRows.forEach(orow => {
+          const closeStk = Math.max(0, (orow.closingPending || (parseFloat(orow.closing) || 0) <= 0) ? (parseFloat(orow.opening) || 0) : (parseFloat(orow.closing) || 0));
+          (orow.masterIndexes || []).forEach((mIdx, k) => {
+            if (state.oilMaster && state.oilMaster[mIdx]) {
+              state.oilMaster[mIdx].stock = (k === 0) ? closeStk : 0;
+                state.oilMaster[mIdx].pendingClose = (k === 0 && closeStk > 0);
+            }
+          });
+        });
+      }
+      state.oils = [];
+      (state.dsmRows || []).forEach(d => { d.dsm = ''; d.credit = 0; d.creditDetails = []; });
       state.partyRows = [];
       state.extraCash = 0;
       state.extraCashList = [{ name: '', amount: 0, sign: '+' }];
@@ -5922,16 +6002,24 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
               if (effClose > 0) r.open = effClose;
               r.close = 0;
               r.test = 0;
+              r.dsm = '';
             });
           });
-          (state.oils || []).forEach(o => {
-            const closeOil = parseFloat(o.close) || 0;
-            if (closeOil > 0) o.open = closeOil;
-            o.close = '';
-            o.qty = 0;
-            o.customAmount = null;
-          });
-          (state.dsmRows || []).forEach(d => { d.credit = 0; d.creditDetails = []; });
+          // Carry Oil closing stock from oilRegister -> next shift opening (sales = 0) and clear previous shift DSM assignments
+          if (typeof buildOilRegisterRows === 'function') {
+            const prevOilRows = buildOilRegisterRows();
+            prevOilRows.forEach(orow => {
+              const closeStk = Math.max(0, (orow.closingPending || (parseFloat(orow.closing) || 0) <= 0) ? (parseFloat(orow.opening) || 0) : (parseFloat(orow.closing) || 0));
+              (orow.masterIndexes || []).forEach((mIdx, k) => {
+                if (state.oilMaster && state.oilMaster[mIdx]) {
+                  state.oilMaster[mIdx].stock = (k === 0) ? closeStk : 0;
+                state.oilMaster[mIdx].pendingClose = (k === 0 && closeStk > 0);
+                }
+              });
+            });
+          }
+          state.oils = [];
+          (state.dsmRows || []).forEach(d => { d.dsm = ''; d.credit = 0; d.creditDetails = []; });
           state.partyRows = [];
           state.extraCash = 0;
           state.extraCashList = [{ name: '', amount: 0, sign: '+' }];
@@ -6045,7 +6133,7 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
         const clearedNozzles = {};
         (state.fuelTypes || []).forEach(ft => {
           const list = (state.nozzles && Array.isArray(state.nozzles[ft.key])) ? state.nozzles[ft.key] : [];
-          clearedNozzles[ft.key] = list.map(n => ({ id: n.id, name: n.name, point: n.point || 1, dsm: '', open: 0, close: 0, test: 0 }));
+          clearedNozzles[ft.key] = list.map(n => ({ ...n, id: n.id, name: n.name, point: n.point || 1, dsm: '', open: 0, close: 0, test: 0, nonWorking: !!n.nonWorking }));
         });
         const clearedOils = (state.oils || []).map(o => ({ id: o.id, point: o.point || 1, name: o.name, dsm: '', open: 0, close: '', qty: 0, rate: o.rate || 0, customAmount: null }));
 
@@ -11610,60 +11698,115 @@ tr:hover .sales-nw-toggle, .sales-nw-toggle:focus-within { opacity:1; }
   <script>
 
 // Optional Tauri Desktop Auto-Updater (runs only inside Windows Desktop App)
-window.addEventListener('DOMContentLoaded', async () => {
-  try {
-    if (window.__TAURI__ && window.__TAURI__.updater) {
-      const update = await window.__TAURI__.updater.check();
-      if (update) {
-        const yes = await window.__TAURI__.dialog.ask(
-          `New version ${update.version} is available. Download and install now?`,
-          { title: 'Pump Ledger Update', kind: 'info' }
-        );
-        if (yes) {
-          const toast = document.createElement('div');
-          toast.id = 'tauriUpdateToast';
-          toast.style.cssText = 'position:fixed;right:18px;bottom:18px;z-index:999999;background:#0f172a;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,0.28);border:1px solid #334155;';
-          toast.textContent = `Downloading update v${update.version}...`;
-          document.body.appendChild(toast);
+window._pendingTauriUpdate = null;
 
-          let downloaded = 0;
-          let contentLength = 0;
-          try {
-            await update.downloadAndInstall((event) => {
-              if (!event || !event.event) return;
-              if (event.event === 'Started') {
-                contentLength = (event.data && event.data.contentLength) || 0;
-                toast.textContent = `Downloading update v${update.version}... 0%`;
-              } else if (event.event === 'Progress') {
-                downloaded += (event.data && event.data.chunkLength) || 0;
-                if (contentLength > 0) {
-                  const pct = Math.min(100, Math.round((downloaded / contentLength) * 100));
-                  toast.textContent = `Downloading update v${update.version}... ${pct}%`;
-                } else {
-                  const mb = (downloaded / (1024 * 1024)).toFixed(1);
-                  toast.textContent = `Downloading update v${update.version}... ${mb} MB`;
-                }
-              } else if (event.event === 'Finished') {
-                toast.textContent = `Installing v${update.version}... Restarting app`;
-              }
-            });
-            await window.__TAURI__.process.relaunch();
-          } catch (installErr) {
-            toast.remove();
-            console.error('Update download/install failed:', installErr);
-            const msg = `Update v${update.version} failed to download or install.\n\nDetails: ${installErr && installErr.message ? installErr.message : String(installErr)}`;
-            if (window.__TAURI__.dialog && typeof window.__TAURI__.dialog.message === 'function') {
-              await window.__TAURI__.dialog.message(msg, { title: 'Pump Ledger Update Error', kind: 'error' });
-            } else if (typeof showToast === 'function') {
-              showToast(msg, true);
-            }
-          }
-        }
+function showTauriUpdateBadge(update) {
+  if (!update) return;
+  window._pendingTauriUpdate = update;
+  let badge = document.getElementById('tauriUpdateBadge');
+  if (!badge) {
+    badge = document.createElement('button');
+    badge.id = 'tauriUpdateBadge';
+    badge.type = 'button';
+    badge.style.cssText = 'position:fixed;left:14px;bottom:14px;z-index:999998;background:linear-gradient(120deg,#1d4ed8,#0284c7);color:#fff;border:1.5px solid #93c5fd;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:800;cursor:pointer;box-shadow:0 8px 20px rgba(29,78,216,0.35);display:inline-flex;align-items:center;gap:6px;';
+    badge.onclick = function () {
+      if (window._pendingTauriUpdate) {
+        promptAndInstallTauriUpdate(window._pendingTauriUpdate);
+      } else {
+        checkPumpLedgerUpdate(true);
       }
+    };
+    document.body.appendChild(badge);
+  }
+  badge.textContent = `⬆️ Update v${update.version} Available`;
+}
+
+function hideTauriUpdateBadge() {
+  const badge = document.getElementById('tauriUpdateBadge');
+  if (badge) badge.remove();
+}
+
+async function promptAndInstallTauriUpdate(update) {
+  if (!update) return;
+  const yes = await window.__TAURI__.dialog.ask(
+    `New version ${update.version} is available. Download and install now?`,
+    { title: 'Pump Ledger Update', kind: 'info' }
+  );
+  if (!yes) {
+    showTauriUpdateBadge(update);
+    return;
+  }
+  hideTauriUpdateBadge();
+  const toast = document.createElement('div');
+  toast.id = 'tauriUpdateToast';
+  toast.style.cssText = 'position:fixed;right:18px;bottom:18px;z-index:999999;background:#0f172a;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,0.28);border:1px solid #334155;';
+  toast.textContent = `Downloading update v${update.version}...`;
+  document.body.appendChild(toast);
+
+  let downloaded = 0;
+  let contentLength = 0;
+  try {
+    await update.downloadAndInstall((event) => {
+      if (!event || !event.event) return;
+      if (event.event === 'Started') {
+        contentLength = (event.data && event.data.contentLength) || 0;
+        toast.textContent = `Downloading update v${update.version}... 0%`;
+      } else if (event.event === 'Progress') {
+        downloaded += (event.data && event.data.chunkLength) || 0;
+        if (contentLength > 0) {
+          const pct = Math.min(100, Math.round((downloaded / contentLength) * 100));
+          toast.textContent = `Downloading update v${update.version}... ${pct}%`;
+        } else {
+          const mb = (downloaded / (1024 * 1024)).toFixed(1);
+          toast.textContent = `Downloading update v${update.version}... ${mb} MB`;
+        }
+      } else if (event.event === 'Finished') {
+        toast.textContent = `Installing v${update.version}... Restarting app`;
+      }
+    });
+    await window.__TAURI__.process.relaunch();
+  } catch (installErr) {
+    toast.remove();
+    showTauriUpdateBadge(update);
+    console.error('Update download/install failed:', installErr);
+    const msg = `Update v${update.version} failed to download or install.
+
+Details: ${installErr && installErr.message ? installErr.message : String(installErr)}`;
+    if (window.__TAURI__.dialog && typeof window.__TAURI__.dialog.message === 'function') {
+      await window.__TAURI__.dialog.message(msg, { title: 'Pump Ledger Update Error', kind: 'error' });
+    } else if (typeof showToast === 'function') {
+      showToast(msg, true);
+    }
+  }
+}
+
+async function checkPumpLedgerUpdate(isManual = false) {
+  try {
+    if (!(window.__TAURI__ && window.__TAURI__.updater)) {
+      if (isManual && typeof showToast === 'function') {
+        showToast('ℹ️ Auto-update केवल Windows Desktop App में काम करता है।');
+      }
+      return;
+    }
+    if (isManual && typeof showToast === 'function') {
+      showToast('🔄 Checking for updates...');
+    }
+    const update = await window.__TAURI__.updater.check();
+    if (update) {
+      await promptAndInstallTauriUpdate(update);
+    } else if (isManual && typeof showToast === 'function') {
+      showToast('✅ आपका ऐप पहले से लेटेस्ट वर्ज़न पर है।');
     }
   } catch (err) {
     console.log('Auto-update check skipped:', err);
+    if (isManual && typeof showToast === 'function') {
+      showToast('⚠️ अपडेट चेक नहीं हो पाया: ' + (err && err.message ? err.message : String(err)), true);
+    }
   }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  checkPumpLedgerUpdate(false);
 });
 
   </script>
